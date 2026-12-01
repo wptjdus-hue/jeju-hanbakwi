@@ -62,5 +62,9 @@ class SupabaseRepo:
         return result.data[0] if result.data else None
 
 
-def get_repo() -> SupabaseRepo:
+def get_repo():
+    """DB 연결 정보가 있으면 진짜 DB, 없으면 api/data 의 샘플 파일(샘플 모드)."""
+    if not settings.supabase_url or not settings.supabase_service_role_key:
+        from sample_repo import SampleRepo
+        return SampleRepo()
     return SupabaseRepo(get_client())

@@ -14,7 +14,8 @@ load_dotenv(Path(__file__).parent / ".env")
 
 
 def _env(name: str, default: str = "") -> str:
-    return os.getenv(name, default).strip()
+    # 붙여 넣거나 파이프로 넣을 때 섞이는 BOM · 따옴표까지 지웁니다.
+    return os.getenv(name, default).strip().strip("﻿").strip().strip('"').strip()
 
 
 class Settings:

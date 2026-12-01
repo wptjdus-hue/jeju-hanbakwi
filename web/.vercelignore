@@ -1,0 +1,5 @@
+# Vercel 에 올리지 않을 것
+# 내 PC 전용 설정(localhost 백엔드 주소 · Vercel 토큰). 배포 화면은 Vercel 환경변수 NEXT_PUBLIC_API_URL 을 씁니다.
+.env.local
+node_modules/
+.next/

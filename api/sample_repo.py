@@ -1,0 +1,52 @@
+"""DB 없이 도는 저장소(샘플 모드). api/data 의 JSON 파일을 DB 처럼 읽습니다.
+
+언제 쓰나: SUPABASE_URL · SUPABASE_SERVICE_ROLE_KEY 가 비어 있을 때 (repo.get_repo 가 고릅니다).
+  - 인터넷에 올린 서버가 아직 클라우드 DB 없이도 화면에 데이터를 보여 줄 수 있게.
+  - 로컬에서는 api/.env 에 Docker DB 주소가 있으니 지금처럼 진짜 DB(SupabaseRepo)를 씁니다.
+
+함수 이름과 돌려주는 모양은 repo.SupabaseRepo 와 같습니다. (읽기 전용)
+"""
+
+import json
+from functools import lru_cache
+from pathlib import Path
+
+from constants import ALL_SEASONS
+
+DATA_DIR = Path(__file__).parent / "data"
+
+
+@lru_cache
+def _load(name: str):
+    return json.loads((DATA_DIR / name).read_text(encoding="utf-8"))
+
+
+def _page(rows: list[dict], page: int, size: int):
+    start = (page - 1) * size
+    return rows[start : start + size], len(rows)
+
+
+class SampleRepo:
+    def __init__(self):
+        self.spots = _load("sample_spots.json")
+        # DB 처럼 id 를 1 부터 붙입니다 (시드 SQL 이 넣는 순서와 같음).
+        self.wellness = [{"id": i, **item} for i, item in enumerate(_load("wellness_programs.json")["items"], start=1)]
+
+    # ---------- 관광지 ----------
+    def list_spots(self, page=1, size=20):
+        return _page(self.spots, page, size)
+
+    def get_spot(self, spot_id: int):
+        return next((s for s in self.spots if s["id"] == spot_id), None)
+
+    # ---------- 내 주제: 제주 웰니스 ----------
+    def list_wellness(self, category=None, season=None, page=1, size=20):
+        rows = [
+            w for w in self.wellness
+            if (not category or w["category"] == category)
+            and (not season or season in w["seasons"] or ALL_SEASONS in w["seasons"])
+        ]
+        return _page(rows, page, size)
+
+    def get_wellness(self, program_id: int):
+        return next((w for w in self.wellness if w["id"] == program_id), None)
