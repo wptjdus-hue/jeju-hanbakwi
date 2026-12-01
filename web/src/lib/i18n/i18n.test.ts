@@ -1,7 +1,6 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import programs from "../../../../api/data/wellness_programs.json";
-import stays from "../../../../api/data/wellness_stays.json";
-import places from "../../../../api/data/wellness_places.json";
 import spots from "../sample-spots.json";
 import { CONTENT } from "./content";
 import { en } from "./en";
@@ -11,6 +10,16 @@ import { ko } from "./ko";
 import { zh } from "./zh";
 
 const OTHERS = { en, zh, ja } as const;
+
+// 서버 데이터(api/data)는 웹 폴더 밖이라 import 하지 않고, 테스트할 때만 파일로 읽습니다.
+// (Vercel 에는 웹 폴더만 올라가므로, import 하면 배포 빌드의 타입 검사가 실패합니다)
+type Items<T> = { items: T[] };
+function apiData<T>(name: string): Items<T> {
+  return JSON.parse(readFileSync(join(process.cwd(), "..", "api", "data", name), "utf8"));
+}
+const programs = apiData<{ source_id: string }>("wellness_programs.json");
+const stays = apiData<{ source_id: string; amenities: string[] }>("wellness_stays.json");
+const places = apiData<{ source_id: string }>("wellness_places.json");
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
 describe("사전: 영어 · 중국어 · 일본어가 한국어와 같은 모양", () => {
