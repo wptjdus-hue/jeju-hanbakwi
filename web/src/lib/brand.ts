@@ -8,3 +8,9 @@ export const BRAND = {
   // 메인 화면에 보이는 만든 사람 이름
   author: "이상용",
 };
+
+// 상단 메뉴·하단 탭에서 함께 쓰는 메뉴 목록
+export const NAV_ITEMS = [
+  { href: "/", label: "홈", icon: "home" },
+  { href: "/explore", label: "탐색", icon: "compass" },
+] as const;
