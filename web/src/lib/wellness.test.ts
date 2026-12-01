@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_REQUEST, formatWon, mapsLink, toggleCategory } from "./wellness";
+import { DEFAULT_REQUEST, formatWon, mapsLink, parseCategory, parseSeason, toggleCategory } from "./wellness";
+
+describe("parseCategory / parseSeason", () => {
+  it("아는 값만 받고, 모르는 값이나 없는 값은 null", () => {
+    expect(parseCategory("sea")).toBe("sea");
+    expect(parseCategory("mountain")).toBeNull();
+    expect(parseCategory(null)).toBeNull();
+    expect(parseSeason("겨울")).toBe("겨울");
+    expect(parseSeason("장마")).toBeNull();
+  });
+});
 
 describe("toggleCategory", () => {
   it("누르면 켜지고 다시 누르면 꺼진다", () => {

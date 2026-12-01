@@ -13,5 +13,6 @@ export const BRAND = {
 export const NAV_ITEMS = [
   { href: "/", label: "홈", icon: "home" },
   { href: "/explore", label: "탐색", icon: "compass" },
-  { href: "/course", label: "웰니스 코스", icon: "leaf" },
+  { href: "/wellness", label: "웰니스", icon: "leaf" },
+  { href: "/course", label: "맞춤 코스", icon: "sparkles" },
 ] as const;

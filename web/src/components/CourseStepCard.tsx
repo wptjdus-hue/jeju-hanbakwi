@@ -1,7 +1,9 @@
 // 맞춤 코스의 한 단계. 시간대 · 사진 · 고른 이유 · 가격 · 이동 거리를 한 장에 보여 줍니다.
 import { Clock, Footprints, MapPin, Moon, Star, Sun, Sunrise, type LucideIcon } from "lucide-react";
 import { formatWon, mapsLink, type CourseStep, type TimeSlot } from "@/lib/wellness";
+import Link from "next/link";
 import { SpotImage } from "./SpotImage";
+import { FALLBACK_TAGS } from "./WellnessCard";
 
 const SLOT: Record<TimeSlot, { Icon: LucideIcon; tone: string }> = {
   아침: { Icon: Sunrise, tone: "bg-amber-100 text-amber-800" },
@@ -9,8 +11,6 @@ const SLOT: Record<TimeSlot, { Icon: LucideIcon; tone: string }> = {
   저녁: { Icon: Moon, tone: "bg-indigo-50 text-indigo-700" },
 };
 
-// SpotImage 의 대체 그림 색을 분류에 맞추기 위한 태그
-const FALLBACK_TAGS: Record<string, string[]> = { sea: ["바다"], forest: ["숲"], oreum: ["오름"], tea: [] };
 
 export function CourseStepCard({ step, isLast }: { step: CourseStep; isLast: boolean }) {
   const { program } = step;
@@ -53,7 +53,11 @@ export function CourseStepCard({ step, isLast }: { step: CourseStep; isLast: boo
             )}
           </div>
 
-          <h3 className="text-lg font-bold">{program.title}</h3>
+          <h3 className="text-lg font-bold">
+            <Link href={`/wellness/${program.id}`} className="hover:text-primary hover:underline">
+              {program.title}
+            </Link>
+          </h3>
           <p className="text-sm text-muted">{program.program}</p>
 
           <p className="rounded-xl bg-teal-50 px-3 py-2 text-sm text-secondary">💚 {step.reason}</p>

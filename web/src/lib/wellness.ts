@@ -27,6 +27,13 @@ export type WellnessProgram = {
   tel: string;
 };
 
+export type WellnessList = {
+  items: WellnessProgram[];
+  total: number;
+  page: number;
+  size: number;
+};
+
 export type WellnessTopic = {
   title: string;
   question: string;
@@ -127,6 +134,16 @@ export function toggleCategory(
     [list]: has ? request[list].filter((c) => c !== id) : [...request[list], id],
     [other]: request[other].filter((c) => c !== id),
   };
+}
+
+/** 주소의 ?category= 값이 아는 분류인지. 모르는 값이면 null (전체) */
+export function parseCategory(value: string | null): WellnessCategoryId | null {
+  return CATEGORIES.some((c) => c.id === value) ? (value as WellnessCategoryId) : null;
+}
+
+/** 주소의 ?season= 값이 아는 계절인지. 모르는 값이면 null (상관없음) */
+export function parseSeason(value: string | null): Season | null {
+  return SEASONS.includes(value as Season) ? (value as Season) : null;
 }
 
 /** 12000 → "12,000원", 0 → "무료" */
