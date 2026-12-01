@@ -1,5 +1,8 @@
 """테스트용 가짜 DB. repo.SupabaseRepo 와 같은 함수를 메모리 안에서 흉내 냅니다."""
 
+import json
+from pathlib import Path
+
 
 def make_spot(spot_id: int, title: str, category: str, area: str, theme_tags: list[str], indoor: bool) -> dict:
     """필드는 schemas.Spot 과 같습니다."""
@@ -38,9 +41,26 @@ SPOTS = [
 ]
 
 
+def load_wellness() -> list[dict]:
+    """진짜 샘플(api/data/wellness_programs.json)에 DB 처럼 id 를 1 부터 붙입니다."""
+    data = json.loads((Path(__file__).parent.parent / "data" / "wellness_programs.json").read_text(encoding="utf-8"))
+    return [{"id": i, **item} for i, item in enumerate(data["items"], start=1)]
+
+
 class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
+        self.wellness = load_wellness()
+
+    def list_wellness(self, category=None, season=None, page=1, size=20):
+        rows = [w for w in self.wellness
+                if (not category or w["category"] == category)
+                and (not season or season in w["seasons"] or "사계절" in w["seasons"])]
+        start = (page - 1) * size
+        return rows[start : start + size], len(rows)
+
+    def get_wellness(self, program_id):
+        return next((w for w in self.wellness if w["id"] == program_id), None)
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size

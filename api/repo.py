@@ -6,6 +6,8 @@
 다른 파일이 기대하는 함수는 아래가 전부입니다. 가짜 DB 도 이 이름과 모양만 맞추면 됩니다.
   list_spots(page, size) → (목록, 전체 개수)
   get_spot(spot_id) → 한 곳 또는 None
+  list_wellness(category, season, page, size) → (목록, 전체 개수)
+  get_wellness(program_id) → 한 프로그램 또는 None
 """
 
 from functools import lru_cache
@@ -13,6 +15,7 @@ from functools import lru_cache
 from supabase import Client, create_client
 
 from config import settings
+from constants import ALL_SEASONS
 
 
 @lru_cache
@@ -37,6 +40,25 @@ class SupabaseRepo:
 
     def get_spot(self, spot_id: int):
         result = self.db.table("spots").select("*").eq("id", spot_id).limit(1).execute()
+        return result.data[0] if result.data else None
+
+    # ---------- 내 주제: 제주 웰니스 ----------
+    def list_wellness(self, category=None, season=None, page=1, size=20):
+        """웰니스 프로그램을 id 순서로. category · season 으로 거를 수 있습니다. → (목록, 전체 개수)
+
+        season 을 주면 그 계절 프로그램과 '사계절' 프로그램을 함께 돌려줍니다.
+        """
+        query = self.db.table("wellness_programs").select("*", count="exact")
+        if category:
+            query = query.eq("category", category)
+        if season:
+            query = query.or_(f"seasons.cs.{{{season}}},seasons.cs.{{{ALL_SEASONS}}}")
+        start = (page - 1) * size
+        result = query.order("id").range(start, start + size - 1).execute()
+        return result.data, result.count or 0
+
+    def get_wellness(self, program_id: int):
+        result = self.db.table("wellness_programs").select("*").eq("id", program_id).limit(1).execute()
         return result.data[0] if result.data else None
 
 

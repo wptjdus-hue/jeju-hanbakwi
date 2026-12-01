@@ -31,3 +31,44 @@ class Meta(BaseModel):
     themes: list[str]
     areas: list[str]
     categories: list[str]
+
+
+# ---------- 내 주제: 제주 웰니스 ----------
+
+class WellnessProgram(BaseModel):
+    id: int
+    source_id: str
+    category: str                 # forest · sea · oreum · tea
+    category_label: str           # 숲 · 바다 · 오름 · 차·온천·스파
+    title: str
+    program: str = ""
+    address: str = ""
+    lat: float | None = None
+    lng: float | None = None
+    image_url: str | None = None
+    image_credit: str | None = None
+    overview: str = ""
+    duration: str = ""
+    level: str = ""
+    price: int = 0
+    rating: float | None = None
+    seasons: list[str] = []
+    tel: str = ""
+
+
+class WellnessList(BaseModel):
+    items: list[WellnessProgram]
+    total: int
+    page: int
+    size: int
+
+
+class WellnessCategory(BaseModel):
+    id: str
+    label: str
+
+
+class WellnessMeta(BaseModel):
+    categories: list[WellnessCategory]
+    seasons: list[str]
+    notice: str

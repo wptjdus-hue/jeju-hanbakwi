@@ -1,0 +1,44 @@
+"""내 주제 주소: 제주 웰니스 프로그램. 선택지, 목록(거르기 · 쪽 나눔), 상세. 누구나 볼 수 있습니다.
+
+  GET /wellness/meta                         분류 · 계절 · 학습용 안내 글
+  GET /wellness?category=sea&season=여름      목록 (category, season 은 없어도 됨)
+  GET /wellness/{id}                         한 프로그램
+"""
+
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+
+from constants import SEASONS, WELLNESS_CATEGORIES, WELLNESS_NOTICE
+from repo import get_repo
+from schemas import WellnessList, WellnessMeta, WellnessProgram
+
+router = APIRouter(prefix="/wellness", tags=["제주 웰니스"])
+
+Category = Literal["forest", "sea", "oreum", "tea"]
+Season = Literal["봄", "여름", "가을", "겨울"]
+
+
+@router.get("/meta", response_model=WellnessMeta)
+def wellness_meta():
+    return {"categories": WELLNESS_CATEGORIES, "seasons": SEASONS, "notice": WELLNESS_NOTICE}
+
+
+@router.get("", response_model=WellnessList)
+def list_wellness(
+    category: Category | None = Query(default=None, description="forest · sea · oreum · tea"),
+    season: Season | None = Query(default=None, description="봄 · 여름 · 가을 · 겨울 ('사계절' 프로그램도 함께 나옴)"),
+    page: int = Query(default=1, ge=1),
+    size: int = Query(default=20, ge=1, le=50),
+    repo=Depends(get_repo),
+):
+    items, total = repo.list_wellness(category=category, season=season, page=page, size=size)
+    return {"items": items, "total": total, "page": page, "size": size}
+
+
+@router.get("/{program_id}", response_model=WellnessProgram)
+def get_wellness(program_id: int, repo=Depends(get_repo)):
+    program = repo.get_wellness(program_id)
+    if program is None:
+        raise HTTPException(status_code=404, detail="웰니스 프로그램을 찾을 수 없습니다.")
+    return program
