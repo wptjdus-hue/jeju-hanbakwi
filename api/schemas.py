@@ -1,5 +1,7 @@
 """주고받는 자료의 모양. docs/api.md 와 같아야 합니다."""
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -81,4 +83,39 @@ class WellnessMeta(BaseModel):
     topic: WellnessTopic
     categories: list[WellnessCategory]
     seasons: list[str]
+    notice: str
+
+
+# ---------- 나만의 웰니스 코스 ----------
+WellnessCategoryId = Literal["forest", "sea", "oreum", "tea"]
+Season = Literal["봄", "여름", "가을", "겨울"]
+
+
+class WellnessCourseRequest(BaseModel):
+    """오늘의 컨디션(1~5)과 선호도. 컨디션만 넣어도 코스가 나옵니다."""
+    energy: int = Field(default=3, ge=1, le=5, description="활력. 1 = 많이 지침, 5 = 활기참")
+    stress: int = Field(default=3, ge=1, le=5, description="스트레스. 1 = 편안함, 5 = 매우 높음")
+    sleep: int = Field(default=3, ge=1, le=5, description="어젯밤 잠. 1 = 거의 못 잠, 5 = 푹 잠")
+    mobility: Literal["easy", "normal"] = Field(default="normal", description="easy = 걷기 부담 적게")
+    prefer: list[WellnessCategoryId] = Field(default=[], description="좋아하는 분류")
+    avoid: list[WellnessCategoryId] = Field(default=[], description="빼고 싶은 분류")
+    season: Season | None = None
+    length: Literal["half", "day", "long"] = Field(default="day", description="half 2곳 · day 3곳 · long 4곳(1박 포함 가능)")
+    budget: int | None = Field(default=None, ge=0, description="1인 총예산(원). 없으면 제한 없음")
+
+
+class WellnessCourseStep(BaseModel):
+    order: int
+    slot: Literal["아침", "낮", "저녁"]
+    move_km: float                 # 앞 장소에서 직선거리
+    reason: str                    # 이 사람에게 고른 이유
+    program: WellnessProgram
+
+
+class WellnessCourse(BaseModel):
+    understood: list[str]          # 컨디션을 이렇게 이해했어요
+    steps: list[WellnessCourseStep]
+    total_price: int
+    total_move_km: float
+    tips: list[str]
     notice: str

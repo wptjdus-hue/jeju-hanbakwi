@@ -3,20 +3,25 @@
   GET /wellness/meta                         주제 요약 · 분류 · 계절 · 학습용 안내 글
   GET /wellness?category=sea&season=여름      목록 (category, season 은 없어도 됨)
   GET /wellness/{id}                         한 프로그램
+  POST /wellness/course                      컨디션 · 선호도로 나만의 웰니스 코스 (일은 services/wellness_course.py)
 """
-
-from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from constants import SEASONS, WELLNESS_CATEGORIES, WELLNESS_NOTICE, WELLNESS_TOPIC
 from repo import get_repo
-from schemas import WellnessList, WellnessMeta, WellnessProgram
+from schemas import (
+    Season,
+    WellnessCategoryId as Category,
+    WellnessCourse,
+    WellnessCourseRequest,
+    WellnessList,
+    WellnessMeta,
+    WellnessProgram,
+)
+from services.wellness_course import make_course
 
 router = APIRouter(prefix="/wellness", tags=["제주 웰니스 체험 프로그램, 치유 관광"])
-
-Category = Literal["forest", "sea", "oreum", "tea"]
-Season = Literal["봄", "여름", "가을", "겨울"]
 
 
 @router.get("/meta", response_model=WellnessMeta)
@@ -42,3 +47,10 @@ def get_wellness(program_id: int, repo=Depends(get_repo)):
     if program is None:
         raise HTTPException(status_code=404, detail="웰니스 프로그램을 찾을 수 없습니다.")
     return program
+
+
+@router.post("/course", response_model=WellnessCourse)
+def wellness_course(request: WellnessCourseRequest, repo=Depends(get_repo)):
+    """오늘 컨디션(활력 · 스트레스 · 수면)과 선호도(분류 · 계절 · 예산 · 길이)로 하루 코스를 짭니다."""
+    programs, _ = repo.list_wellness(season=request.season, size=50)
+    return {**make_course(programs, request), "notice": WELLNESS_NOTICE}
