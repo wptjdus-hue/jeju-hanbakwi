@@ -23,6 +23,8 @@ services:
       # 내 주제(제주 웰니스): 테이블과 샘플 20건. DB 를 처음 만들 때(down -v 뒤) 자동으로 들어갑니다.
       - ../supabase/migrations/100_wellness.sql:/docker-entrypoint-initdb.d/10_wellness.sql:ro
       - ../supabase/seed_wellness.sql:/docker-entrypoint-initdb.d/11_seed_wellness.sql:ro
+      - ../supabase/migrations/101_wellness_stays.sql:/docker-entrypoint-initdb.d/12_wellness_stays.sql:ro
+      - ../supabase/seed_wellness_stays.sql:/docker-entrypoint-initdb.d/13_seed_wellness_stays.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 2s

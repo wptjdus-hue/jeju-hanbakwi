@@ -5,10 +5,10 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, Sparkles } from "lucide-react";
+import { AlertCircle, BedDouble, Sparkles } from "lucide-react";
 import { Empty, Loading } from "@/components/States";
 import { TopicHeader } from "@/components/TopicHeader";
-import { btnPrimary, chip } from "@/components/ui";
+import { btnOutline, btnPrimary, chip } from "@/components/ui";
 import { WellnessCard } from "@/components/WellnessCard";
 import { errorMessage, getWellnessMeta, listWellness } from "@/lib/api";
 import { buildQuery } from "@/lib/format";
@@ -61,10 +61,16 @@ function WellnessBrowse() {
   return (
     <div className="space-y-6">
       <TopicHeader topic={meta?.topic ?? null} notice={meta?.notice} title="제주 웰니스 체험 프로그램">
-        <Link href="/course" className={btnPrimary}>
-          <Sparkles size={16} aria-hidden="true" />
-          컨디션 맞춤 코스 만들기
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/stays" className={btnOutline}>
+            <BedDouble size={16} aria-hidden="true" />
+            웰니스 숙소 보기
+          </Link>
+          <Link href="/course" className={btnPrimary}>
+            <Sparkles size={16} aria-hidden="true" />
+            컨디션 맞춤 코스 만들기
+          </Link>
+        </div>
       </TopicHeader>
 
       <div className="space-y-3">

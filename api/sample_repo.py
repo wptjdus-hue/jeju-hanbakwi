@@ -31,6 +31,7 @@ class SampleRepo:
         self.spots = _load("sample_spots.json")
         # DB 처럼 id 를 1 부터 붙입니다 (시드 SQL 이 넣는 순서와 같음).
         self.wellness = [{"id": i, **item} for i, item in enumerate(_load("wellness_programs.json")["items"], start=1)]
+        self.stays = [{"id": i, **item} for i, item in enumerate(_load("wellness_stays.json")["items"], start=1)]
 
     # ---------- 관광지 ----------
     def list_spots(self, page=1, size=20):
@@ -50,3 +51,13 @@ class SampleRepo:
 
     def get_wellness(self, program_id: int):
         return next((w for w in self.wellness if w["id"] == program_id), None)
+
+    def list_wellness_by_source_ids(self, source_ids: list[str]):
+        return [w for w in self.wellness if w["source_id"] in source_ids]
+
+    # ---------- 웰니스 숙소 ----------
+    def list_stays(self, category=None, page=1, size=20):
+        return _page([s for s in self.stays if not category or s["category"] == category], page, size)
+
+    def get_stay(self, stay_id: int):
+        return next((s for s in self.stays if s["id"] == stay_id), None)

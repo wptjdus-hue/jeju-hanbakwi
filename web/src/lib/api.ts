@@ -1,7 +1,17 @@
 // 서버(FastAPI)와 통하는 유일한 문입니다. 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다.
 // (main 브랜치의 web/src/lib/api.ts 와 같은 방식. 새 서버 주소를 쓰려면 여기에 함수를 하나 더하세요)
 import { buildQuery } from "./format";
-import type { Course, CourseRequest, Season, WellnessCategoryId, WellnessList, WellnessMeta, WellnessProgram } from "./wellness";
+import type {
+  Course,
+  CourseRequest,
+  Season,
+  WellnessCategoryId,
+  WellnessList,
+  WellnessMeta,
+  WellnessProgram,
+  WellnessStayDetail,
+  WellnessStayList,
+} from "./wellness";
 
 // web/.env.local 에 NEXT_PUBLIC_API_URL 을 넣으면 그 주소를, 없으면 내 PC 의 서버를 씁니다.
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
@@ -51,6 +61,16 @@ export function listWellness(params: { category?: WellnessCategoryId | null; sea
 /** 웰니스 프로그램 하나. 없는 번호면 ApiError(404) */
 export function getWellness(id: number | string): Promise<WellnessProgram> {
   return request<WellnessProgram>(`/wellness/${encodeURIComponent(String(id))}`);
+}
+
+/** 웰니스 프로그램을 운영하는 숙소 목록 */
+export function listStays(params: { category?: WellnessCategoryId | null } = {}): Promise<WellnessStayList> {
+  return request<WellnessStayList>(`/wellness/stays${buildQuery({ ...params, size: 50 })}`);
+}
+
+/** 숙소 하나 + 운영하는 프로그램. 없는 번호면 ApiError(404) */
+export function getStay(id: number | string): Promise<WellnessStayDetail> {
+  return request<WellnessStayDetail>(`/wellness/stays/${encodeURIComponent(String(id))}`);
 }
 
 /** 컨디션 · 선호도로 나만의 웰니스 코스 */

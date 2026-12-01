@@ -1,6 +1,6 @@
 -- seed_wellness.sql — 제주 웰니스 샘플 프로그램 (자동 생성: api/tools/make_wellness_seed.py)
 -- 100_wellness.sql 다음에 실행합니다. 여러 번 실행해도 안전합니다.
--- 학습용 더미 데이터: 장소 이름 외의 프로그램 · 가격 · 평점 · 전화번호는 지어낸 값입니다.
+-- 학습용 더미 데이터입니다(이름 · 가격 · 평점 · 전화번호 등은 지어낸 값).
 
 insert into public.wellness_programs (source_id, category, category_label, title, program, address, lat, lng, image_url, image_credit, overview, duration, level, price, rating, seasons, tel) values
   ('JW001', 'forest', '숲', '사려니숲길 숲 명상 걷기', '안개 숲 걷기 명상', '제주특별자치도 제주시 조천읍 교래리', 33.4223, 126.6215, 'https://images.unsplash.com/photo-1673963853464-516106d51635?w=800&q=80&auto=format&fit=crop', 'Unsplash License', '삼나무가 빽빽한 숲길을 천천히 걸으며 호흡과 발걸음에 집중하는 걷기 명상입니다.', '2시간', '쉬움', 25000, 4.8, array['봄', '여름', '가을']::text[], '064-000-0001'),

@@ -34,6 +34,31 @@ export type WellnessList = {
   size: number;
 };
 
+/** 웰니스 프로그램을 운영하는 숙소 (서버 schemas.WellnessStay) */
+export type WellnessStay = {
+  id: number;
+  source_id: string;
+  category: WellnessCategoryId;
+  category_label: string;
+  stay_type: string;
+  title: string;
+  address: string;
+  lat: number | null;
+  lng: number | null;
+  image_url: string | null;
+  image_credit: string | null;
+  overview: string;
+  price_per_night: number;
+  rating: number | null;
+  amenities: string[];
+  program_ids: string[];
+  tel: string;
+};
+
+export type WellnessStayList = { items: WellnessStay[]; total: number; page: number; size: number };
+
+export type WellnessStayDetail = WellnessStay & { programs: WellnessProgram[] };
+
 export type WellnessTopic = {
   title: string;
   question: string;

@@ -3,7 +3,9 @@
   GET /wellness/meta                         주제 요약 · 분류 · 계절 · 학습용 안내 글
   GET /wellness?category=sea&season=여름      목록 (category, season 은 없어도 됨)
   GET /wellness/{id}                         한 프로그램
-  POST /wellness/course                      컨디션 · 선호도로 나만의 웰니스 코스 (일은 services/wellness_course.py)
+  GET /wellness/stays?category=sea           웰니스 프로그램을 운영하는 숙소 목록
+  GET /wellness/stays/{id}                   숙소 하나 + 운영하는 프로그램
+  POST /wellness/course                     컨디션 · 선호도로 나만의 웰니스 코스 (일은 services/wellness_course.py)
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -18,6 +20,8 @@ from schemas import (
     WellnessList,
     WellnessMeta,
     WellnessProgram,
+    WellnessStayDetail,
+    WellnessStayList,
 )
 from services.wellness_course import make_course
 
@@ -39,6 +43,28 @@ def list_wellness(
 ):
     items, total = repo.list_wellness(category=category, season=season, page=page, size=size)
     return {"items": items, "total": total, "page": page, "size": size}
+
+
+# 주의: /stays 는 /{program_id} 보다 먼저 적어야 합니다. 뒤에 두면 "stays" 를 프로그램 번호로 읽으려다 422 가 납니다.
+@router.get("/stays", response_model=WellnessStayList)
+def list_stays(
+    category: Category | None = Query(default=None, description="대표 분류: forest · sea · oreum · tea"),
+    page: int = Query(default=1, ge=1),
+    size: int = Query(default=20, ge=1, le=50),
+    repo=Depends(get_repo),
+):
+    """웰니스 프로그램을 운영하는 숙소 목록"""
+    items, total = repo.list_stays(category=category, page=page, size=size)
+    return {"items": items, "total": total, "page": page, "size": size}
+
+
+@router.get("/stays/{stay_id}", response_model=WellnessStayDetail)
+def get_stay(stay_id: int, repo=Depends(get_repo)):
+    """숙소 하나와, 그 숙소가 운영하는 웰니스 프로그램"""
+    stay = repo.get_stay(stay_id)
+    if stay is None:
+        raise HTTPException(status_code=404, detail="숙소를 찾을 수 없습니다.")
+    return {**stay, "programs": repo.list_wellness_by_source_ids(stay["program_ids"])}
 
 
 @router.get("/{program_id}", response_model=WellnessProgram)

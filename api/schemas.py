@@ -65,6 +65,38 @@ class WellnessList(BaseModel):
     size: int
 
 
+class WellnessStay(BaseModel):
+    """웰니스 프로그램을 운영하는 숙소"""
+    id: int
+    source_id: str
+    category: str                 # 대표 분류: forest · sea · oreum · tea
+    category_label: str
+    stay_type: str = ""           # 리조트 · 호텔 · 펜션 · 게스트하우스 · 리트릿 · 민박 ...
+    title: str
+    address: str = ""
+    lat: float | None = None
+    lng: float | None = None
+    image_url: str | None = None
+    image_credit: str | None = None
+    overview: str = ""
+    price_per_night: int = 0
+    rating: float | None = None
+    amenities: list[str] = []
+    program_ids: list[str] = []   # 함께 운영하는 프로그램의 source_id
+    tel: str = ""
+
+
+class WellnessStayList(BaseModel):
+    items: list[WellnessStay]
+    total: int
+    page: int
+    size: int
+
+
+class WellnessStayDetail(WellnessStay):
+    programs: list[WellnessProgram] = []   # program_ids 를 실제 프로그램으로 풀어 둔 것
+
+
 class WellnessCategory(BaseModel):
     id: str
     label: str

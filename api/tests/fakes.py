@@ -41,9 +41,9 @@ SPOTS = [
 ]
 
 
-def load_wellness() -> list[dict]:
-    """진짜 샘플(api/data/wellness_programs.json)에 DB 처럼 id 를 1 부터 붙입니다."""
-    data = json.loads((Path(__file__).parent.parent / "data" / "wellness_programs.json").read_text(encoding="utf-8"))
+def load_wellness(name: str = "wellness_programs.json") -> list[dict]:
+    """진짜 샘플(api/data 의 json)에 DB 처럼 id 를 1 부터 붙입니다."""
+    data = json.loads((Path(__file__).parent.parent / "data" / name).read_text(encoding="utf-8"))
     return [{"id": i, **item} for i, item in enumerate(data["items"], start=1)]
 
 
@@ -51,6 +51,18 @@ class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
         self.wellness = load_wellness()
+        self.stays = load_wellness("wellness_stays.json")
+
+    def list_wellness_by_source_ids(self, source_ids):
+        return [w for w in self.wellness if w["source_id"] in source_ids]
+
+    def list_stays(self, category=None, page=1, size=20):
+        rows = [s for s in self.stays if not category or s["category"] == category]
+        start = (page - 1) * size
+        return rows[start : start + size], len(rows)
+
+    def get_stay(self, stay_id):
+        return next((s for s in self.stays if s["id"] == stay_id), None)
 
     def list_wellness(self, category=None, season=None, page=1, size=20):
         rows = [w for w in self.wellness

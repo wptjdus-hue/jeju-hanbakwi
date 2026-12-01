@@ -1,9 +1,10 @@
 "use client";
 
-// 홈: 인사 + 검색바 → 테마 칩 → "지금 가기 좋은 곳"
+// 홈: 인사 + 검색바 → 웰니스 코스 입구 → 테마 칩 → 관광지 → 웰니스 프로그램 → 웰니스 숙소
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Leaf } from "lucide-react";
+import { HomeWellnessRows } from "@/components/HomeWellnessRows";
 import { SearchBar } from "@/components/SearchBar";
 import { SpotCard } from "@/components/SpotCard";
 import { ThemeChips } from "@/components/ThemeChips";
@@ -43,13 +44,16 @@ export default function HomePage() {
       </section>
 
       <section aria-label="지금 가기 좋은 곳" className="space-y-3">
-        <h2 className="text-lg font-bold">지금 가기 좋은 곳</h2>
+        <h2 className="text-lg font-bold">지금 가기 좋은 관광지</h2>
         <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2">
           {recommended.map((spot) => (
             <SpotCard key={spot.id} spot={spot} className="w-64 shrink-0 snap-start" />
           ))}
         </div>
       </section>
+
+      {/* 내 주제: 웰니스 프로그램 · 웰니스 숙소 (서버에서 받아 옴) */}
+      <HomeWellnessRows />
     </div>
   );
 }

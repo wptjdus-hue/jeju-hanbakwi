@@ -8,6 +8,9 @@
   get_spot(spot_id) → 한 곳 또는 None
   list_wellness(category, season, page, size) → (목록, 전체 개수)
   get_wellness(program_id) → 한 프로그램 또는 None
+  list_wellness_by_source_ids(source_ids) → 프로그램 목록
+  list_stays(category, page, size) → (숙소 목록, 전체 개수)
+  get_stay(stay_id) → 한 숙소 또는 None
 """
 
 from functools import lru_cache
@@ -59,6 +62,25 @@ class SupabaseRepo:
 
     def get_wellness(self, program_id: int):
         result = self.db.table("wellness_programs").select("*").eq("id", program_id).limit(1).execute()
+        return result.data[0] if result.data else None
+
+    def list_wellness_by_source_ids(self, source_ids: list[str]):
+        """숙소가 운영하는 프로그램처럼, source_id 목록으로 프로그램을 찾습니다."""
+        if not source_ids:
+            return []
+        return self.db.table("wellness_programs").select("*").in_("source_id", source_ids).order("id").execute().data
+
+    # ---------- 웰니스 숙소 ----------
+    def list_stays(self, category=None, page=1, size=20):
+        query = self.db.table("wellness_stays").select("*", count="exact")
+        if category:
+            query = query.eq("category", category)
+        start = (page - 1) * size
+        result = query.order("id").range(start, start + size - 1).execute()
+        return result.data, result.count or 0
+
+    def get_stay(self, stay_id: int):
+        result = self.db.table("wellness_stays").select("*").eq("id", stay_id).limit(1).execute()
         return result.data[0] if result.data else None
 
 

@@ -1,4 +1,7 @@
-"""api/data/wellness_programs.json → supabase/seed_wellness.sql 을 만듭니다.
+"""api/data 의 웰니스 JSON → supabase 시드 SQL 을 만듭니다.
+
+  wellness_programs.json → supabase/seed_wellness.sql        (웰니스 프로그램)
+  wellness_stays.json    → supabase/seed_wellness_stays.sql  (웰니스 숙소)
 
 데이터를 고칠 때는 json 만 고치고 이 파일을 다시 실행하세요. (api 폴더에서)
     python tools/make_wellness_seed.py
@@ -10,11 +13,19 @@ import json
 from pathlib import Path
 
 API_DIR = Path(__file__).parent.parent
-SRC = API_DIR / "data" / "wellness_programs.json"
-DST = API_DIR.parent / "supabase" / "seed_wellness.sql"
+SUPABASE_DIR = API_DIR.parent / "supabase"
 
 COLUMNS = ["source_id", "category", "category_label", "title", "program", "address", "lat", "lng",
            "image_url", "image_credit", "overview", "duration", "level", "price", "rating", "seasons", "tel"]
+
+STAY_COLUMNS = ["source_id", "category", "category_label", "stay_type", "title", "address", "lat", "lng",
+                "image_url", "image_credit", "overview", "price_per_night", "rating", "amenities", "program_ids", "tel"]
+
+# (원본 json, 만들 sql, 테이블, 칸, 머리말 설명, 먼저 실행할 마이그레이션)
+TARGETS = [
+    ("wellness_programs.json", "seed_wellness.sql", "wellness_programs", COLUMNS, "제주 웰니스 샘플 프로그램", "100_wellness.sql"),
+    ("wellness_stays.json", "seed_wellness_stays.sql", "wellness_stays", STAY_COLUMNS, "웰니스 프로그램을 운영하는 샘플 숙소", "101_wellness_stays.sql"),
+]
 
 
 def sql_value(value) -> str:
@@ -26,23 +37,27 @@ def sql_value(value) -> str:
     if isinstance(value, (int, float)):
         return str(value)
     if isinstance(value, list):
+        if not value:
+            return "'{}'::text[]"
         return "array[" + ", ".join(sql_value(v) for v in value) + "]::text[]"
     return "'" + str(value).replace("'", "''") + "'"
 
 
-def build_sql(items: list[dict]) -> str:
-    rows = ",\n".join("  (" + ", ".join(sql_value(item[c]) for c in COLUMNS) + ")" for item in items)
-    updates = ",\n  ".join(f"{c} = excluded.{c}" for c in COLUMNS if c != "source_id")
+def build_sql(items: list[dict], table: str = "wellness_programs", columns: list[str] = COLUMNS,
+              title: str = "제주 웰니스 샘플 프로그램", after: str = "100_wellness.sql", out_name: str = "seed_wellness.sql") -> str:
+    rows = ",\n".join("  (" + ", ".join(sql_value(item[c]) for c in columns) + ")" for item in items)
+    updates = ",\n  ".join(f"{c} = excluded.{c}" for c in columns if c != "source_id")
     return (
-        "-- seed_wellness.sql — 제주 웰니스 샘플 프로그램 (자동 생성: api/tools/make_wellness_seed.py)\n"
-        "-- 100_wellness.sql 다음에 실행합니다. 여러 번 실행해도 안전합니다.\n"
-        "-- 학습용 더미 데이터: 장소 이름 외의 프로그램 · 가격 · 평점 · 전화번호는 지어낸 값입니다.\n\n"
-        f"insert into public.wellness_programs ({', '.join(COLUMNS)}) values\n{rows}\n"
+        f"-- {out_name} — {title} (자동 생성: api/tools/make_wellness_seed.py)\n"
+        f"-- {after} 다음에 실행합니다. 여러 번 실행해도 안전합니다.\n"
+        "-- 학습용 더미 데이터입니다(이름 · 가격 · 평점 · 전화번호 등은 지어낸 값).\n\n"
+        f"insert into public.{table} ({', '.join(columns)}) values\n{rows}\n"
         f"on conflict (source, source_id) do update set\n  {updates},\n  updated_at = now();\n"
     )
 
 
 if __name__ == "__main__":
-    data = json.loads(SRC.read_text(encoding="utf-8"))
-    DST.write_text(build_sql(data["items"]), encoding="utf-8")
-    print(f"{len(data['items'])}건 → {DST}")
+    for src, dst, table, columns, title, after in TARGETS:
+        items = json.loads((API_DIR / "data" / src).read_text(encoding="utf-8"))["items"]
+        (SUPABASE_DIR / dst).write_text(build_sql(items, table, columns, title, after, dst), encoding="utf-8")
+        print(f"{len(items)}건 → supabase/{dst}")
