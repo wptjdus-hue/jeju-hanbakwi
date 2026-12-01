@@ -33,6 +33,19 @@ SEASONS = ["봄", "여름", "가을", "겨울"]
 PARTIES = [{"id": "solo", "label": "혼자"}, {"id": "group", "label": "단체"}]
 
 PLACE_KINDS = [{"id": "cafe", "label": "카페"}, {"id": "restaurant", "label": "식당"}]
+
+# 프로그램 성격: 몸을 얼마나 쓰는지 · 사람과 어울리는지 · 무엇에 좋은지 ("나에게 필요한 쉼 찾기"에 씁니다)
+INTENSITIES = [
+    {"id": "static", "label": "정적"},
+    {"id": "light", "label": "가벼운 동적"},
+    {"id": "active", "label": "동적"},
+]
+SOCIALS = [
+    {"id": "solo", "label": "혼자 하는"},
+    {"id": "together", "label": "함께 하는"},
+    {"id": "both", "label": "혼자도 함께도"},
+]
+BENEFITS = ["마음 안정", "수면", "몸 이완", "활력", "기분 전환", "관계·소속감"]
 ALL_SEASONS = "사계절"   # 이 값이 붙은 프로그램은 어느 계절로 걸러도 나옵니다
 
 # 세 기업이 공통으로 요구한 표시

@@ -13,7 +13,7 @@ import { btnOutline, btnPrimary, chip } from "@/components/ui";
 import { WellnessCard } from "@/components/WellnessCard";
 import { errorMessage, getWellnessMeta, listWellness } from "@/lib/api";
 import { buildQuery } from "@/lib/format";
-import { CATEGORIES, parseCategory, parseParty, parseSeason, SEASONS, type WellnessList, type WellnessMeta } from "@/lib/wellness";
+import { CATEGORIES, INTENSITIES, parseCategory, parseIntensity, parseParty, parseSeason, SEASONS, type WellnessList, type WellnessMeta } from "@/lib/wellness";
 
 // useSearchParams 를 쓰는 화면은 Suspense 로 감싸야 빌드가 통과합니다.
 export default function WellnessPage() {
@@ -34,7 +34,8 @@ function WellnessBrowse() {
   const category = parseCategory(searchParams.get("category"));
   const season = parseSeason(searchParams.get("season"));
   const party = parseParty(searchParams.get("party"));
-  const key = `${category ?? ""}|${season ?? ""}|${party ?? ""}`;
+  const intensity = parseIntensity(searchParams.get("intensity"));
+  const key = `${category ?? ""}|${season ?? ""}|${party ?? ""}|${intensity ?? ""}`;
 
   const [meta, setMeta] = useState<WellnessMeta | null>(null);
   const [result, setResult] = useState<Result | null>(null);
@@ -45,16 +46,16 @@ function WellnessBrowse() {
 
   useEffect(() => {
     let alive = true; // 조건을 빨리 바꿨을 때 늦게 온 옛 결과를 버립니다.
-    listWellness({ category, season, party })
+    listWellness({ category, season, party, intensity })
       .then((list) => alive && setResult({ key, list }))
       .catch((e) => alive && setResult({ key, error: errorMessage(e) }));
     return () => {
       alive = false;
     };
-  }, [category, season, party, key]);
+  }, [category, season, party, intensity, key]);
 
-  function update(changes: { category?: string | null; season?: string | null; party?: string | null }) {
-    const next = { category, season, party, ...changes };
+  function update(changes: { category?: string | null; season?: string | null; party?: string | null; intensity?: string | null }) {
+    const next = { category, season, party, intensity, ...changes };
     router.replace(`${pathname}${buildQuery(next)}`, { scroll: false });
   }
 
@@ -93,6 +94,17 @@ function WellnessBrowse() {
           {SEASONS.map((s) => (
             <button key={s} type="button" aria-pressed={season === s} onClick={() => update({ season: s })} className={chip(season === s)}>
               {s}
+            </button>
+          ))}
+        </div>
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="몸을 얼마나 쓰는지">
+          <button type="button" aria-pressed={!intensity} onClick={() => update({ intensity: null })} className={chip(!intensity)}>
+            정적 · 동적 전체
+          </button>
+          {INTENSITIES.map((i) => (
+            <button key={i.id} type="button" aria-pressed={intensity === i.id} onClick={() => update({ intensity: i.id })} className={chip(intensity === i.id)}>
+              {i.label}
+              <span className="ml-1 text-xs opacity-75">{i.hint}</span>
             </button>
           ))}
         </div>

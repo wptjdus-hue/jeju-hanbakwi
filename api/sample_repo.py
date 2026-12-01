@@ -42,12 +42,13 @@ class SampleRepo:
         return next((s for s in self.spots if s["id"] == spot_id), None)
 
     # ---------- 내 주제: 제주 웰니스 ----------
-    def list_wellness(self, category=None, season=None, page=1, size=20, party=None):
+    def list_wellness(self, category=None, season=None, page=1, size=20, party=None, intensity=None):
         rows = [
             w for w in self.wellness
             if (not category or w["category"] == category)
             and (not season or season in w["seasons"] or ALL_SEASONS in w["seasons"])
             and (not party or party in w["party"])
+            and (not intensity or w["intensity"] == intensity)
         ]
         return _page(rows, page, size)
 

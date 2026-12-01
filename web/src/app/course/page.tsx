@@ -1,11 +1,14 @@
 "use client";
 
 // 나만의 웰니스 코스: ① 컨디션 ② 취향 → 서버(POST /wellness/course)가 짠 코스를 타임라인으로 보여 줍니다.
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { AlertCircle, Info, Leaf, Loader2, RotateCcw, Sparkles } from "lucide-react";
 import { CourseStepCard } from "@/components/CourseStepCard";
 import { PartyChips } from "@/components/PartyChips";
 import { PlaceCard } from "@/components/PlaceCard";
+import { Loading } from "@/components/States";
 import { btnOutline, btnPrimary, card, chip } from "@/components/ui";
 import { errorMessage, getWellnessMeta, makeWellnessCourse } from "@/lib/api";
 import {
@@ -15,6 +18,7 @@ import {
   DEFAULT_REQUEST,
   formatWon,
   LENGTHS,
+  requestFromQuery,
   SEASONS,
   toggleCategory,
   type Course,
@@ -22,8 +26,20 @@ import {
   type WellnessMeta,
 } from "@/lib/wellness";
 
+// useSearchParams 를 쓰는 화면은 Suspense 로 감싸야 빌드가 통과합니다.
 export default function CoursePage() {
-  const [form, setForm] = useState<CourseRequest>(DEFAULT_REQUEST);
+  return (
+    <Suspense fallback={<Loading />}>
+      <CourseBuilder />
+    </Suspense>
+  );
+}
+
+function CourseBuilder() {
+  const searchParams = useSearchParams();
+  // "나에게 필요한 쉼 찾기" 결과에서 넘어오면(?energy=&stress=&sleep=&prefer=) 그 값으로 시작합니다.
+  const [form, setForm] = useState<CourseRequest>(() => requestFromQuery((key) => searchParams.get(key)));
+  const fromNeeds = searchParams.has("energy");
   const [meta, setMeta] = useState<WellnessMeta | null>(null);
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(false);
@@ -73,6 +89,16 @@ export default function CoursePage() {
           지금 몸과 마음 상태, 좋아하는 쉼을 알려 주세요. 숲 · 바다 · 오름 · 차밭의 체험 프로그램으로 하루 코스를 짜 드려요.
         </p>
       </section>
+
+      {fromNeeds ? (
+        <p className="rounded-card border border-violet-200 bg-violet-50 p-4 text-sm text-violet-900">
+          💜 &lsquo;나에게 필요한 쉼 찾기&rsquo; 결과로 컨디션과 좋아하는 분류를 미리 채워 두었어요. 바꿔도 돼요.
+        </p>
+      ) : (
+        <Link href="/needs" className="block rounded-card border border-violet-200 bg-violet-50 p-4 text-sm text-violet-900 hover:bg-violet-100">
+          🔍 무엇이 필요한지 모르겠다면 <b>나에게 필요한 쉼 찾기</b>부터 해 보세요 →
+        </Link>
+      )}
 
       {/* ① 컨디션 */}
       <section aria-labelledby="condition-title" className={`${card} space-y-6 p-5 md:p-6`}>

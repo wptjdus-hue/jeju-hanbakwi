@@ -26,6 +26,12 @@
         "solo",
         "group"
       ],
+      "intensity": "light",
+      "social": "both",
+      "benefits": [
+        "마음 안정",
+        "기분 전환"
+      ],
       "tel": "064-000-0001"
     },
     {
@@ -50,6 +56,12 @@
       "party": [
         "solo",
         "group"
+      ],
+      "intensity": "light",
+      "social": "both",
+      "benefits": [
+        "마음 안정",
+        "몸 이완"
       ],
       "tel": "064-000-0002"
     },
@@ -77,6 +89,12 @@
       "party": [
         "solo"
       ],
+      "intensity": "static",
+      "social": "solo",
+      "benefits": [
+        "마음 안정",
+        "수면"
+      ],
       "tel": "064-000-0003"
     },
     {
@@ -101,6 +119,12 @@
       "party": [
         "solo",
         "group"
+      ],
+      "intensity": "active",
+      "social": "together",
+      "benefits": [
+        "활력",
+        "기분 전환"
       ],
       "tel": "064-000-0004"
     },
@@ -127,6 +151,11 @@
       "party": [
         "solo"
       ],
+      "intensity": "static",
+      "social": "solo",
+      "benefits": [
+        "마음 안정"
+      ],
       "tel": "064-000-0005"
     },
     {
@@ -151,6 +180,12 @@
       "party": [
         "solo",
         "group"
+      ],
+      "intensity": "light",
+      "social": "both",
+      "benefits": [
+        "기분 전환",
+        "수면"
       ],
       "tel": "064-000-0006"
     },
@@ -177,6 +212,11 @@
         "solo",
         "group"
       ],
+      "intensity": "static",
+      "social": "both",
+      "benefits": [
+        "마음 안정"
+      ],
       "tel": "064-000-0007"
     },
     {
@@ -202,6 +242,12 @@
       ],
       "party": [
         "group"
+      ],
+      "intensity": "light",
+      "social": "together",
+      "benefits": [
+        "관계·소속감",
+        "기분 전환"
       ],
       "tel": "064-000-0008"
     },
@@ -230,6 +276,13 @@
         "solo",
         "group"
       ],
+      "intensity": "active",
+      "social": "together",
+      "benefits": [
+        "활력",
+        "몸 이완",
+        "관계·소속감"
+      ],
       "tel": "064-000-0009"
     },
     {
@@ -253,6 +306,12 @@
       ],
       "party": [
         "solo"
+      ],
+      "intensity": "active",
+      "social": "both",
+      "benefits": [
+        "활력",
+        "기분 전환"
       ],
       "tel": "064-000-0010"
     },
@@ -279,6 +338,12 @@
         "solo",
         "group"
       ],
+      "intensity": "static",
+      "social": "both",
+      "benefits": [
+        "마음 안정",
+        "기분 전환"
+      ],
       "tel": "064-000-0011"
     },
     {
@@ -303,6 +368,12 @@
       ],
       "party": [
         "group"
+      ],
+      "intensity": "active",
+      "social": "together",
+      "benefits": [
+        "활력",
+        "관계·소속감"
       ],
       "tel": "064-000-0012"
     },
@@ -330,6 +401,12 @@
         "solo",
         "group"
       ],
+      "intensity": "active",
+      "social": "both",
+      "benefits": [
+        "활력",
+        "기분 전환"
+      ],
       "tel": "064-000-0013"
     },
     {
@@ -353,6 +430,12 @@
       ],
       "party": [
         "solo"
+      ],
+      "intensity": "light",
+      "social": "solo",
+      "benefits": [
+        "기분 전환",
+        "마음 안정"
       ],
       "tel": "064-000-0014"
     },
@@ -378,6 +461,12 @@
       ],
       "party": [
         "group"
+      ],
+      "intensity": "light",
+      "social": "together",
+      "benefits": [
+        "관계·소속감",
+        "마음 안정"
       ],
       "tel": "064-000-0015"
     },
@@ -405,6 +494,12 @@
         "solo",
         "group"
       ],
+      "intensity": "static",
+      "social": "both",
+      "benefits": [
+        "마음 안정",
+        "몸 이완"
+      ],
       "tel": "064-000-0016"
     },
     {
@@ -428,6 +523,12 @@
       ],
       "party": [
         "group"
+      ],
+      "intensity": "light",
+      "social": "together",
+      "benefits": [
+        "기분 전환",
+        "관계·소속감"
       ],
       "tel": "064-000-0017"
     },
@@ -455,6 +556,12 @@
         "solo",
         "group"
       ],
+      "intensity": "static",
+      "social": "both",
+      "benefits": [
+        "몸 이완",
+        "수면"
+      ],
       "tel": "064-000-0018"
     },
     {
@@ -480,6 +587,12 @@
       "party": [
         "solo"
       ],
+      "intensity": "static",
+      "social": "solo",
+      "benefits": [
+        "몸 이완",
+        "수면"
+      ],
       "tel": "064-000-0019"
     },
     {
@@ -503,6 +616,12 @@
       ],
       "party": [
         "solo"
+      ],
+      "intensity": "static",
+      "social": "solo",
+      "benefits": [
+        "몸 이완",
+        "수면"
       ],
       "tel": "064-000-0020"
     }

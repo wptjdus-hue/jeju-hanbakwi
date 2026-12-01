@@ -8,6 +8,9 @@ import type {
   WellnessCategoryId,
   WellnessList,
   WellnessMeta,
+  Intensity,
+  NeedsRequest,
+  NeedsResult,
   Party,
   PlaceKind,
   WellnessPlaceList,
@@ -58,7 +61,7 @@ export function getWellnessMeta(): Promise<WellnessMeta> {
 
 /** 웰니스 프로그램 목록. 분류 · 계절로 거를 수 있습니다(계절은 '사계절' 프로그램도 함께). */
 export function listWellness(
-  params: { category?: WellnessCategoryId | null; season?: Season | null; party?: Party | null } = {},
+  params: { category?: WellnessCategoryId | null; season?: Season | null; party?: Party | null; intensity?: Intensity | null } = {},
 ): Promise<WellnessList> {
   return request<WellnessList>(`/wellness${buildQuery({ ...params, size: 50 })}`);
 }
@@ -81,6 +84,11 @@ export function listPlaces(params: { kind?: PlaceKind | null; party?: Party | nu
 /** 숙소 하나 + 운영하는 프로그램. 없는 번호면 ApiError(404) */
 export function getStay(id: number | string): Promise<WellnessStayDetail> {
   return request<WellnessStayDetail>(`/wellness/stays/${encodeURIComponent(String(id))}`);
+}
+
+/** 나에게 필요한 쉼 찾기 (몸 · 마음 · 관계 → 유형 + 혼자/함께 추천). 답변은 서버에 저장되지 않습니다. */
+export function findNeeds(body: NeedsRequest): Promise<NeedsResult> {
+  return request<NeedsResult>("/wellness/needs", { method: "POST", body: JSON.stringify(body) });
 }
 
 /** 컨디션 · 선호도로 나만의 웰니스 코스 */

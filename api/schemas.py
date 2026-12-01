@@ -55,7 +55,10 @@ class WellnessProgram(BaseModel):
     price: int = 0
     rating: float | None = None
     seasons: list[str] = []
-    party: list[str] = ["solo", "group"]   # solo 혼자 · group 단체
+    party: list[str] = ["solo", "group"]   # solo 혼자 · group 단체 (누구와 여행 가는지)
+    intensity: str = "light"               # static 정적 · light 가벼운 동적 · active 동적
+    social: str = "both"                   # solo 혼자 하는 · together 함께 하는 · both 둘 다 (프로그램 안에서 어울리는지)
+    benefits: list[str] = []               # 마음 안정 · 수면 · 몸 이완 · 활력 · 기분 전환 · 관계·소속감
     tel: str = ""
 
 
@@ -150,6 +153,8 @@ class WellnessMeta(BaseModel):
     seasons: list[str]
     parties: list[WellnessCategory]       # 혼자 · 단체
     place_kinds: list[WellnessCategory]   # 카페 · 식당
+    intensities: list[WellnessCategory]   # 정적 · 가벼운 동적 · 동적
+    socials: list[WellnessCategory]       # 혼자 하는 · 함께 하는 · 혼자도 함께도
     notice: str
 
 
@@ -196,4 +201,67 @@ class WellnessCourse(BaseModel):
     total_price: int
     total_move_km: float
     tips: list[str]
+    notice: str
+
+
+# ---------- 나에게 필요한 쉼 찾기 ----------
+Intensity = Literal["static", "light", "active"]
+
+
+def _scale(description: str):
+    return Field(default=3, ge=1, le=5, description=description)
+
+
+class NeedsRequest(BaseModel):
+    """몸 · 마음 · 관계 상태 체크(각 1~5). 답변은 저장하지 않고 추천 계산에만 씁니다."""
+    energy: int = _scale("몸의 에너지. 1 바닥 ~ 5 넘침")
+    tension: int = _scale("몸의 긴장 · 뻐근함. 1 없음 ~ 5 심함")
+    sleep: int = _scale("요즘 잠. 1 거의 못 잠 ~ 5 푹 잠")
+    stress: int = _scale("스트레스 · 생각 많음. 1 편안 ~ 5 매우 높음")
+    mood: int = _scale("기분이 가라앉거나 무기력함. 1 전혀 ~ 5 매우 그렇다")
+    interest: int = _scale("좋아하던 일에도 흥미가 줄었음. 1 전혀 ~ 5 매우 그렇다")
+    social_energy: int = _scale("사람을 만나고 싶은 정도. 1 혼자 있고 싶다 ~ 5 어울리고 싶다")
+    loneliness: int = _scale("요즘 외로움. 1 전혀 ~ 5 매우 그렇다")
+    season: Season | None = None
+
+
+class NeedsType(BaseModel):
+    id: str
+    emoji: str
+    title: str
+    description: str
+
+
+class NeedsGauge(BaseModel):
+    label: str
+    value: int                # 0 ~ 100
+    hint: str
+
+
+class NeedsPick(BaseModel):
+    reason: str
+    program: WellnessProgram
+
+
+class NeedsCare(BaseModel):
+    message: str
+    contacts: list[str]
+
+
+class NeedsCourseHint(BaseModel):
+    """'이 결과로 하루 코스 만들기'에 넘길 값 (POST /wellness/course 의 일부)"""
+    energy: int
+    stress: int
+    sleep: int
+    prefer: list[WellnessCategoryId]
+
+
+class NeedsResult(BaseModel):
+    type: NeedsType
+    understood: list[str]
+    gauges: list[NeedsGauge]
+    solo: list[NeedsPick]          # 혼자 하는 쉼
+    together: list[NeedsPick]      # 함께 하는 쉼
+    care: NeedsCare | None = None  # 기분 · 흥미 점수가 모두 높을 때만
+    course_hint: NeedsCourseHint
     notice: str

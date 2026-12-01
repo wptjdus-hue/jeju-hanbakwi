@@ -5,7 +5,9 @@ export type WellnessCategoryId = "forest" | "sea" | "oreum" | "tea";
 export type Season = "봄" | "여름" | "가을" | "겨울";
 export type CourseLength = "half" | "day" | "long";
 export type TimeSlot = "아침" | "낮" | "저녁";
-export type Party = "solo" | "group"; // 혼자 · 단체
+export type Party = "solo" | "group"; // 혼자 · 단체 (누구와 여행 가는지)
+export type Intensity = "static" | "light" | "active"; // 정적 · 가벼운 동적 · 동적
+export type Social = "solo" | "together" | "both"; // 혼자 하는 · 함께 하는 · 둘 다 (프로그램 안에서 어울리는지)
 export type PlaceKind = "cafe" | "restaurant";
 
 export type WellnessProgram = {
@@ -27,6 +29,9 @@ export type WellnessProgram = {
   rating: number | null;
   seasons: string[];
   party: Party[];
+  intensity: Intensity;
+  social: Social;
+  benefits: string[];
   tel: string;
 };
 
@@ -242,4 +247,112 @@ export function formatWon(value: number): string {
 export function mapsLink(program: Pick<WellnessProgram, "lat" | "lng">): string | null {
   if (program.lat === null || program.lng === null) return null;
   return `https://www.google.com/maps/search/?api=1&query=${program.lat},${program.lng}`;
+}
+
+// ---------- 정적 / 동적 · 혼자 / 함께 ----------
+export const INTENSITIES: { id: Intensity; label: string; hint: string }[] = [
+  { id: "static", label: "정적", hint: "앉거나 누워서" },
+  { id: "light", label: "가벼운 동적", hint: "천천히 걷기" },
+  { id: "active", label: "동적", hint: "땀나는 활동" },
+];
+
+export const SOCIAL_LABEL: Record<Social, string> = { solo: "혼자 하는", together: "함께 하는", both: "혼자도 함께도" };
+
+/** 주소의 ?intensity= 값이 아는 값인지. 모르는 값이면 null (전체) */
+export function parseIntensity(value: string | null): Intensity | null {
+  return INTENSITIES.some((i) => i.id === value) ? (value as Intensity) : null;
+}
+
+export function intensityLabel(intensity: Intensity): string {
+  return INTENSITIES.find((i) => i.id === intensity)?.label ?? intensity;
+}
+
+// ---------- 나에게 필요한 쉼 찾기 ----------
+export type NeedsRequest = {
+  energy: number;
+  tension: number;
+  sleep: number;
+  stress: number;
+  mood: number;
+  interest: number;
+  social_energy: number;
+  loneliness: number;
+  season: Season | null;
+};
+
+export type NeedsPick = { reason: string; program: WellnessProgram };
+
+export type NeedsResult = {
+  type: { id: string; emoji: string; title: string; description: string };
+  understood: string[];
+  gauges: { label: string; value: number; hint: string }[];
+  solo: NeedsPick[];
+  together: NeedsPick[];
+  care: { message: string; contacts: string[] } | null;
+  course_hint: { energy: number; stress: number; sleep: number; prefer: WellnessCategoryId[] };
+  notice: string;
+};
+
+type NeedsKey = Exclude<keyof NeedsRequest, "season">;
+
+/** 몸 · 마음 · 관계 세 묶음, 질문 8개. words 는 1~5 각각을 사람 말로. */
+export const NEEDS_GROUPS: { title: string; emoji: string; questions: { key: NeedsKey; label: string; words: string[] }[] }[] = [
+  {
+    title: "몸",
+    emoji: "🫁",
+    questions: [
+      { key: "energy", label: "지금 몸의 에너지는?", words: ["바닥", "조금 지침", "보통", "괜찮음", "넘침"] },
+      { key: "tension", label: "어깨 · 허리가 뻐근한가요?", words: ["전혀", "조금", "보통", "꽤", "많이"] },
+      { key: "sleep", label: "요즘 잠은 잘 자나요?", words: ["거의 못 잠", "뒤척임", "보통", "잘 잠", "푹 잠"] },
+    ],
+  },
+  {
+    title: "마음",
+    emoji: "🫧",
+    questions: [
+      { key: "stress", label: "생각이 많고 머리가 복잡한가요?", words: ["편안", "조금", "보통", "많이", "매우"] },
+      { key: "mood", label: "요즘 기분이 가라앉거나 무기력한가요?", words: ["전혀", "가끔", "보통", "자주", "거의 매일"] },
+      { key: "interest", label: "좋아하던 일에도 흥미가 줄었나요?", words: ["전혀", "가끔", "보통", "자주", "거의 매일"] },
+    ],
+  },
+  {
+    title: "관계",
+    emoji: "🤝",
+    questions: [
+      { key: "social_energy", label: "지금은 사람을 만나고 싶나요?", words: ["혼자 있고 싶다", "조금 혼자", "반반", "조금 만나고 싶다", "어울리고 싶다"] },
+      { key: "loneliness", label: "요즘 외롭다고 느끼나요?", words: ["전혀", "가끔", "보통", "자주", "많이"] },
+    ],
+  },
+];
+
+export const DEFAULT_NEEDS: NeedsRequest = {
+  energy: 3,
+  tension: 3,
+  sleep: 3,
+  stress: 3,
+  mood: 2,
+  interest: 2,
+  social_energy: 3,
+  loneliness: 2,
+  season: null,
+};
+
+/** 쉼 찾기 결과를 맞춤 코스로 넘기는 주소. 예: /course?energy=2&stress=5&sleep=2&prefer=forest,sea */
+export function courseLink(hint: NeedsResult["course_hint"]): string {
+  const params = new URLSearchParams({ energy: String(hint.energy), stress: String(hint.stress), sleep: String(hint.sleep) });
+  if (hint.prefer.length) params.set("prefer", hint.prefer.join(","));
+  return `/course?${params.toString()}`;
+}
+
+/** 주소의 쿼리로 코스 입력의 처음 값을 만듭니다. 모르는 값 · 범위를 벗어난 값은 기본값으로. */
+export function requestFromQuery(get: (key: string) => string | null): CourseRequest {
+  const level = (key: "energy" | "stress" | "sleep") => {
+    const n = Number(get(key));
+    return Number.isInteger(n) && n >= 1 && n <= 5 ? n : DEFAULT_REQUEST[key];
+  };
+  const prefer = (get("prefer") ?? "")
+    .split(",")
+    .map((c) => parseCategory(c))
+    .filter((c): c is WellnessCategoryId => c !== null);
+  return { ...DEFAULT_REQUEST, energy: level("energy"), stress: level("stress"), sleep: level("sleep"), prefer, party: parseParty(get("party")) };
 }

@@ -1,5 +1,48 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_REQUEST, formatWon, mapsLink, parseCategory, parseKind, parseParty, parseSeason, partyLabel, toggleCategory } from "./wellness";
+import {
+  courseLink,
+  DEFAULT_NEEDS,
+  DEFAULT_REQUEST,
+  formatWon,
+  intensityLabel,
+  mapsLink,
+  NEEDS_GROUPS,
+  parseCategory,
+  parseIntensity,
+  parseKind,
+  parseParty,
+  parseSeason,
+  partyLabel,
+  requestFromQuery,
+  toggleCategory,
+} from "./wellness";
+
+describe("나에게 필요한 쉼 찾기 → 맞춤 코스", () => {
+  it("결과를 코스 주소로 넘기고, 코스는 그 주소로 처음 값을 만든다", () => {
+    const link = courseLink({ energy: 2, stress: 5, sleep: 1, prefer: ["forest", "tea"] });
+    expect(link).toBe("/course?energy=2&stress=5&sleep=1&prefer=forest%2Ctea");
+    const params = new URL(link, "http://x").searchParams;
+    const request = requestFromQuery((k) => params.get(k));
+    expect(request).toMatchObject({ energy: 2, stress: 5, sleep: 1, prefer: ["forest", "tea"], party: null });
+  });
+  it("이상한 값은 기본값으로", () => {
+    const params = new URLSearchParams("energy=9&stress=abc&prefer=forest,mountain&party=solo");
+    const request = requestFromQuery((k) => params.get(k));
+    expect(request).toMatchObject({ energy: 3, stress: 3, sleep: 3, prefer: ["forest"], party: "solo" });
+  });
+  it("정적 / 동적 값과 이름", () => {
+    expect(parseIntensity("static")).toBe("static");
+    expect(parseIntensity("extreme")).toBeNull();
+    expect(intensityLabel("light")).toBe("가벼운 동적");
+  });
+  it("질문은 몸 3 · 마음 3 · 관계 2, 모두 기본값이 있다", () => {
+    expect(NEEDS_GROUPS.map((g) => g.questions.length)).toEqual([3, 3, 2]);
+    for (const q of NEEDS_GROUPS.flatMap((g) => g.questions)) {
+      expect(q.words).toHaveLength(5);
+      expect(DEFAULT_NEEDS[q.key]).toBeGreaterThanOrEqual(1);
+    }
+  });
+});
 
 describe("혼자 / 단체", () => {
   it("주소의 ?party= 와 ?kind= 는 아는 값만 받는다", () => {

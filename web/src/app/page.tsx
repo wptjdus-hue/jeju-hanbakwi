@@ -3,7 +3,7 @@
 // 홈: 인사 + 검색바 → 웰니스 코스 입구 → 테마 칩 → 관광지 → 웰니스 프로그램 → 웰니스 숙소
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Leaf } from "lucide-react";
+import { ArrowRight, Leaf, Search } from "lucide-react";
 import { HomeWellnessRows } from "@/components/HomeWellnessRows";
 import { SearchBar } from "@/components/SearchBar";
 import { SpotCard } from "@/components/SpotCard";
@@ -25,7 +25,20 @@ export default function HomePage() {
         <SearchBar onSearch={(q) => router.push(`/explore${buildQuery({ q })}`)} />
       </section>
 
-      {/* 내 주제: 컨디션 맞춤 웰니스 코스로 가는 입구 */}
+      {/* 내 주제: 나에게 필요한 쉼 찾기 → 맞춤 코스 */}
+      <Link
+        href="/needs"
+        className="flex items-center gap-4 rounded-card bg-linear-to-br from-indigo-700 to-fuchsia-700 p-5 text-white transition-opacity hover:opacity-95"
+      >
+        <Search size={32} className="shrink-0" aria-hidden="true" />
+        <span className="flex-1">
+          <span className="block text-xs font-semibold text-violet-100">몸 · 마음 · 관계 1분 점검</span>
+          <span className="block text-lg font-bold">지금 나에게 필요한 쉼 찾기</span>
+          <span className="block text-xs text-violet-100">혼자 하는 쉼 · 함께 하는 쉼, 정적 · 동적으로 추천해 드려요</span>
+        </span>
+        <ArrowRight size={22} aria-hidden="true" />
+      </Link>
+
       <Link
         href="/course"
         className="flex items-center gap-4 rounded-card bg-linear-to-br from-emerald-700 to-teal-700 p-5 text-white transition-opacity hover:opacity-95"

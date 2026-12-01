@@ -1,11 +1,12 @@
 """내 주제(제주 웰니스) 주소와 시드 SQL 만들기."""
 
+import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "tools"))
 
-from make_wellness_seed import build_sql, sql_value  # noqa: E402
+from make_wellness_seed import COLUMNS, build_sql, sql_value  # noqa: E402
 
 
 def test_wellness_meta(client):
@@ -52,7 +53,9 @@ def test_wellness_detail_and_404(client):
 def test_seed_sql_escapes_quotes_and_arrays():
     assert sql_value("제주's") == "'제주''s'"
     assert sql_value(["봄", "여름"]) == "array['봄', '여름']::text[]"
-    sql = build_sql([{c: "x" for c in ["source_id", "category", "category_label", "title", "program", "address",
-                                       "image_url", "image_credit", "overview", "duration", "level", "tel"]}
-                     | {"lat": 33.4, "lng": 126.5, "price": 1000, "rating": 4.5, "seasons": ["봄"], "party": ["solo"]}])
+    assert sql_value([]) == "'{}'::text[]"
+    # 칸이 늘어도 이 테스트가 따라가도록, 진짜 샘플 한 건으로 만듭니다.
+    sample = json.loads((Path(__file__).parent.parent / "data" / "wellness_programs.json").read_text(encoding="utf-8"))["items"][0]
+    sql = build_sql([sample])
     assert "on conflict (source, source_id) do update" in sql
+    assert all(c in sql for c in COLUMNS)

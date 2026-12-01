@@ -7,14 +7,27 @@
   GET /wellness/stays/{id}                   숙소 하나 + 운영하는 프로그램
   GET /wellness/places?kind=cafe&party=solo  웰니스 카페 · 식당 목록
   (목록 세 곳 모두 party=solo|group 으로 혼자 · 단체에 맞는 것만 거를 수 있습니다)
+  POST /wellness/needs                      나에게 필요한 쉼 찾기 (몸 · 마음 · 관계 → 유형 + 혼자/함께 추천, 저장 안 함)
   POST /wellness/course                     컨디션 · 선호도로 나만의 웰니스 코스 (일은 services/wellness_course.py)
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from constants import PARTIES, PLACE_KINDS, SEASONS, WELLNESS_CATEGORIES, WELLNESS_NOTICE, WELLNESS_TOPIC
+from constants import (
+    INTENSITIES,
+    PARTIES,
+    PLACE_KINDS,
+    SEASONS,
+    SOCIALS,
+    WELLNESS_CATEGORIES,
+    WELLNESS_NOTICE,
+    WELLNESS_TOPIC,
+)
 from repo import get_repo
 from schemas import (
+    Intensity,
+    NeedsRequest,
+    NeedsResult,
     Party,
     PlaceKind,
     Season,
@@ -29,6 +42,7 @@ from schemas import (
     WellnessStayList,
 )
 from services.wellness_course import make_course, pick_meals
+from services.wellness_needs import recommend
 
 router = APIRouter(prefix="/wellness", tags=["제주 웰니스 체험 프로그램, 치유 관광"])
 
@@ -36,7 +50,8 @@ router = APIRouter(prefix="/wellness", tags=["제주 웰니스 체험 프로그�
 @router.get("/meta", response_model=WellnessMeta)
 def wellness_meta():
     return {"topic": WELLNESS_TOPIC, "categories": WELLNESS_CATEGORIES, "seasons": SEASONS,
-            "parties": PARTIES, "place_kinds": PLACE_KINDS, "notice": WELLNESS_NOTICE}
+            "parties": PARTIES, "place_kinds": PLACE_KINDS, "intensities": INTENSITIES, "socials": SOCIALS,
+            "notice": WELLNESS_NOTICE}
 
 
 PARTY_QUERY = Query(default=None, description="solo 혼자 · group 단체")
@@ -47,11 +62,12 @@ def list_wellness(
     category: Category | None = Query(default=None, description="forest · sea · oreum · tea"),
     season: Season | None = Query(default=None, description="봄 · 여름 · 가을 · 겨울 ('사계절' 프로그램도 함께 나옴)"),
     party: Party | None = PARTY_QUERY,
+    intensity: Intensity | None = Query(default=None, description="static 정적 · light 가벼운 동적 · active 동적"),
     page: int = Query(default=1, ge=1),
     size: int = Query(default=20, ge=1, le=50),
     repo=Depends(get_repo),
 ):
-    items, total = repo.list_wellness(category=category, season=season, party=party, page=page, size=size)
+    items, total = repo.list_wellness(category=category, season=season, party=party, intensity=intensity, page=page, size=size)
     return {"items": items, "total": total, "page": page, "size": size}
 
 
@@ -97,6 +113,16 @@ def get_wellness(program_id: int, repo=Depends(get_repo)):
     if program is None:
         raise HTTPException(status_code=404, detail="웰니스 프로그램을 찾을 수 없습니다.")
     return program
+
+
+@router.post("/needs", response_model=NeedsResult)
+def wellness_needs(request: NeedsRequest, repo=Depends(get_repo)):
+    """나에게 필요한 쉼 찾기: 몸 · 마음 · 관계 상태 체크 → 유형 + [혼자 하는 쉼] · [함께 하는 쉼] 추천.
+
+    답변은 저장하지 않고 추천 계산에만 씁니다. 여행 추천용 자기 점검이며 의학적 진단이 아닙니다.
+    """
+    programs, _ = repo.list_wellness(season=request.season, size=50)
+    return recommend(programs, request)
 
 
 @router.post("/course", response_model=WellnessCourse)

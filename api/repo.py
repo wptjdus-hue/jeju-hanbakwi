@@ -47,7 +47,7 @@ class SupabaseRepo:
         return result.data[0] if result.data else None
 
     # ---------- 내 주제: 제주 웰니스 ----------
-    def list_wellness(self, category=None, season=None, page=1, size=20, party=None):
+    def list_wellness(self, category=None, season=None, page=1, size=20, party=None, intensity=None):
         """웰니스 프로그램을 id 순서로. category · season · party 로 거를 수 있습니다. → (목록, 전체 개수)
 
         season 을 주면 그 계절 프로그램과 '사계절' 프로그램을 함께 돌려줍니다.
@@ -60,6 +60,8 @@ class SupabaseRepo:
             query = query.or_(f"seasons.cs.{{{season}}},seasons.cs.{{{ALL_SEASONS}}}")
         if party:
             query = query.contains("party", [party])
+        if intensity:
+            query = query.eq("intensity", intensity)
         start = (page - 1) * size
         result = query.order("id").range(start, start + size - 1).execute()
         return result.data, result.count or 0
