@@ -3,7 +3,8 @@
 export const ko = {
   // ---------- 공통 ----------
   "brand.name": "제주 한 바퀴",
-  "brand.greeting": "어디로 한 바퀴 돌까요?",
+  "brand.greeting": "숨 고르러, 제주",
+  "brand.sub": "지금 컨디션에 맞는 숲 · 바다 · 오름의 쉼을 찾아 드려요",
   "brand.author": "만든 사람: {name}",
   "lang.label": "언어",
   "nav.home": "홈",

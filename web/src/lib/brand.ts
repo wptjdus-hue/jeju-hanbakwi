@@ -4,7 +4,8 @@ export const BRAND = {
   tagline: "나만의 제주 여행 길잡이",
   description:
     "취향에 맞는 제주 관광지를 찾아볼 수 있어요.",
-  greeting: "어디로 한 바퀴 돌까요?",
+  greeting: "숨 고르러, 제주", // 화면에는 번역 사전의 brand.greeting · brand.sub 가 보입니다
+  sub: "지금 컨디션에 맞는 숲 · 바다 · 오름의 쉼을 찾아 드려요",
   // 메인 화면에 보이는 만든 사람 이름
   author: "이상용",
 };

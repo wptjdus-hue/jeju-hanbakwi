@@ -4,7 +4,8 @@ import type { Dict } from "./ko";
 export const zh: Dict = {
   // ---------- 通用 ----------
   "brand.name": "济州一圈",
-  "brand.greeting": "今天想去哪里转一圈？",
+  "brand.greeting": "来济州，深呼吸",
+  "brand.sub": "为你找到契合此刻状态的森林 · 大海 · 寄生火山之休憩",
   "brand.author": "制作：{name}",
   "lang.label": "语言",
   "nav.home": "首页",

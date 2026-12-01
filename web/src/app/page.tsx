@@ -23,8 +23,11 @@ export default function HomePage() {
   return (
     <div className="space-y-8">
       <section className="space-y-4 pt-2">
-        <h1 className="text-3xl font-extrabold md:text-4xl">{t("brand.greeting")}</h1>
-        <p className="text-sm text-muted">{t("brand.author", { name: BRAND.author })}</p>
+        <div className="space-y-1.5">
+          <h1 className="text-3xl font-extrabold md:text-4xl">{t("brand.greeting")}</h1>
+          <p className="text-base text-muted md:text-lg">{t("brand.sub")}</p>
+        </div>
+        <p className="text-xs text-muted">{t("brand.author", { name: BRAND.author })}</p>
         <SearchBar onSearch={(q) => router.push(`/explore${buildQuery({ q })}`)} />
       </section>
 

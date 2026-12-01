@@ -4,7 +4,8 @@ import type { Dict } from "./ko";
 export const ja: Dict = {
   // ---------- 共通 ----------
   "brand.name": "済州ひとめぐり",
-  "brand.greeting": "どこをひとめぐりしましょうか？",
+  "brand.greeting": "ひと息つきに、済州へ",
+  "brand.sub": "今のコンディションに合う森・海・オルムの休み方を見つけます",
   "brand.author": "制作: {name}",
   "lang.label": "言語",
   "nav.home": "ホーム",
