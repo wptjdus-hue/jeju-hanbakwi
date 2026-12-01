@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { BedDouble, Leaf, Star } from "lucide-react";
 import { formatWon, type WellnessStay } from "@/lib/wellness";
+import { PartyBadge } from "./PartyBadge";
 import { SpotImage } from "./SpotImage";
 import { FALLBACK_TAGS } from "./WellnessCard";
 
@@ -26,6 +27,7 @@ export function StayCard({ stay, className = "" }: { stay: WellnessStay; classNa
           </div>
           <h3 className="font-bold">{stay.title}</h3>
           <p className="line-clamp-2 text-sm text-muted">{stay.overview}</p>
+          <PartyBadge party={stay.party} />
           <div className="flex items-center justify-between gap-2 pt-1 text-sm">
             <span className="inline-flex items-center gap-1 whitespace-nowrap text-secondary">
               <Leaf size={13} aria-hidden="true" />

@@ -28,6 +28,11 @@ WELLNESS_CATEGORIES = [
 ]
 
 SEASONS = ["봄", "여름", "가을", "겨울"]
+
+# 누구와 가는지: 혼자 · 단체. 프로그램 · 숙소 · 카페/식당마다 맞는 쪽을 party 칸에 적어 둡니다.
+PARTIES = [{"id": "solo", "label": "혼자"}, {"id": "group", "label": "단체"}]
+
+PLACE_KINDS = [{"id": "cafe", "label": "카페"}, {"id": "restaurant", "label": "식당"}]
 ALL_SEASONS = "사계절"   # 이 값이 붙은 프로그램은 어느 계절로 걸러도 나옵니다
 
 # 세 기업이 공통으로 요구한 표시

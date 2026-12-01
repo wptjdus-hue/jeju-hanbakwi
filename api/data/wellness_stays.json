@@ -2,68 +2,232 @@
   "notice": "학습용 샘플 더미 데이터입니다. 숙소 이름은 지어낸 이름이며 실제 업체가 아닙니다. 지역(읍 · 리)만 실제 제주 지명입니다.",
   "items": [
     {
-      "source_id": "JS001", "category": "forest", "category_label": "숲", "stay_type": "숲속 스테이",
-      "title": "삼나무숲 웰니스 스테이", "address": "제주특별자치도 제주시 조천읍 교래리", "lat": 33.4310, "lng": 126.6640,
-      "image_url": "https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License",
+      "source_id": "JS001",
+      "category": "forest",
+      "category_label": "숲",
+      "stay_type": "숲속 스테이",
+      "title": "삼나무숲 웰니스 스테이",
+      "address": "제주특별자치도 제주시 조천읍 교래리",
+      "lat": 33.431,
+      "lng": 126.664,
+      "image_url": "https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?w=800&q=80&auto=format&fit=crop",
+      "image_credit": "Unsplash License",
       "overview": "삼나무 숲 가장자리의 나무 오두막. 아침 숲 명상과 저녁 싱잉볼 휴식을 숙박객에게 함께 운영합니다.",
-      "price_per_night": 180000, "rating": 4.8, "amenities": ["숲 산책로", "명상실", "조식(제철 채소)", "개별 테라스"],
-      "program_ids": ["JW001", "JW003"], "tel": "064-000-1001"
+      "price_per_night": 180000,
+      "rating": 4.8,
+      "amenities": [
+        "숲 산책로",
+        "명상실",
+        "조식(제철 채소)",
+        "개별 테라스"
+      ],
+      "program_ids": [
+        "JW001",
+        "JW003"
+      ],
+      "party": [
+        "solo"
+      ],
+      "tel": "064-000-1001"
     },
     {
-      "source_id": "JS002", "category": "sea", "category_label": "바다", "stay_type": "리조트",
-      "title": "일출바다 웰니스 리조트", "address": "제주특별자치도 서귀포시 성산읍 고성리", "lat": 33.4300, "lng": 126.9200,
-      "image_url": "https://images.unsplash.com/photo-1769149255670-aa0ad6428dd6?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License",
+      "source_id": "JS002",
+      "category": "sea",
+      "category_label": "바다",
+      "stay_type": "리조트",
+      "title": "일출바다 웰니스 리조트",
+      "address": "제주특별자치도 서귀포시 성산읍 고성리",
+      "lat": 33.43,
+      "lng": 126.92,
+      "image_url": "https://images.unsplash.com/photo-1769149255670-aa0ad6428dd6?w=800&q=80&auto=format&fit=crop",
+      "image_credit": "Unsplash License",
       "overview": "바다를 내려다보는 수영장이 있는 리조트. 일출 명상과 파도 명상 프로그램을 리조트 안에서 시작합니다.",
-      "price_per_night": 260000, "rating": 4.7, "amenities": ["오션뷰 수영장", "요가 데크", "스파", "조식"],
-      "program_ids": ["JW007", "JW011"], "tel": "064-000-1002"
+      "price_per_night": 260000,
+      "rating": 4.7,
+      "amenities": [
+        "오션뷰 수영장",
+        "요가 데크",
+        "스파",
+        "조식"
+      ],
+      "program_ids": [
+        "JW007",
+        "JW011"
+      ],
+      "party": [
+        "solo",
+        "group"
+      ],
+      "tel": "064-000-1002"
     },
     {
-      "source_id": "JS003", "category": "oreum", "category_label": "오름", "stay_type": "펜션",
-      "title": "오름바람 힐링 펜션", "address": "제주특별자치도 제주시 구좌읍 종달리", "lat": 33.4620, "lng": 126.8650,
-      "image_url": "https://images.unsplash.com/photo-1570793005386-840846445fed?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License",
+      "source_id": "JS003",
+      "category": "oreum",
+      "category_label": "오름",
+      "stay_type": "펜션",
+      "title": "오름바람 힐링 펜션",
+      "address": "제주특별자치도 제주시 구좌읍 종달리",
+      "lat": 33.462,
+      "lng": 126.865,
+      "image_url": "https://images.unsplash.com/photo-1570793005386-840846445fed?w=800&q=80&auto=format&fit=crop",
+      "image_credit": "Unsplash License",
       "overview": "오름이 보이는 작은 펜션. 사장님이 새벽 오름 트레킹을 안내하고, 돌아와 따뜻한 차를 내어 줍니다.",
-      "price_per_night": 120000, "rating": 4.6, "amenities": ["오름 트레킹 안내", "바비큐", "주차"],
-      "program_ids": ["JW013"], "tel": "064-000-1003"
+      "price_per_night": 120000,
+      "rating": 4.6,
+      "amenities": [
+        "오름 트레킹 안내",
+        "바비큐",
+        "주차"
+      ],
+      "program_ids": [
+        "JW013"
+      ],
+      "party": [
+        "group"
+      ],
+      "tel": "064-000-1003"
     },
     {
-      "source_id": "JS004", "category": "tea", "category_label": "차·온천·스파", "stay_type": "티 스테이",
-      "title": "녹차밭 티 스테이", "address": "제주특별자치도 서귀포시 안덕면 서광리", "lat": 33.3050, "lng": 126.2950,
-      "image_url": "https://images.unsplash.com/photo-1675409145919-277c0fc2aa7d?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License",
+      "source_id": "JS004",
+      "category": "tea",
+      "category_label": "차·온천·스파",
+      "stay_type": "티 스테이",
+      "title": "녹차밭 티 스테이",
+      "address": "제주특별자치도 서귀포시 안덕면 서광리",
+      "lat": 33.305,
+      "lng": 126.295,
+      "image_url": "https://images.unsplash.com/photo-1675409145919-277c0fc2aa7d?w=800&q=80&auto=format&fit=crop",
+      "image_credit": "Unsplash License",
       "overview": "큰 창으로 초록 차밭이 보이는 조용한 객실. 숙박객 전용 다도 체험이 포함되어 있습니다.",
-      "price_per_night": 150000, "rating": 4.9, "amenities": ["다도 체험", "차밭 산책", "조식"],
-      "program_ids": ["JW016", "JW017"], "tel": "064-000-1004"
+      "price_per_night": 150000,
+      "rating": 4.9,
+      "amenities": [
+        "다도 체험",
+        "차밭 산책",
+        "조식"
+      ],
+      "program_ids": [
+        "JW016",
+        "JW017"
+      ],
+      "party": [
+        "solo"
+      ],
+      "tel": "064-000-1004"
     },
     {
-      "source_id": "JS005", "category": "tea", "category_label": "차·온천·스파", "stay_type": "호텔",
-      "title": "사계 온천 웰니스 호텔", "address": "제주특별자치도 서귀포시 안덕면 사계리", "lat": 33.2440, "lng": 126.3080,
-      "image_url": "https://images.unsplash.com/photo-1731336479432-3eb5fdb3ab1c?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License",
+      "source_id": "JS005",
+      "category": "tea",
+      "category_label": "차·온천·스파",
+      "stay_type": "호텔",
+      "title": "사계 온천 웰니스 호텔",
+      "address": "제주특별자치도 서귀포시 안덕면 사계리",
+      "lat": 33.244,
+      "lng": 126.308,
+      "image_url": "https://images.unsplash.com/photo-1731336479432-3eb5fdb3ab1c?w=800&q=80&auto=format&fit=crop",
+      "image_credit": "Unsplash License",
       "overview": "실내 온천 수영장과 스파가 있는 호텔. 온천 후 스톤 테라피로 하루를 마무리할 수 있습니다.",
-      "price_per_night": 220000, "rating": 4.6, "amenities": ["실내 온천", "스파", "피트니스", "레스토랑"],
-      "program_ids": ["JW018", "JW020"], "tel": "064-000-1005"
+      "price_per_night": 220000,
+      "rating": 4.6,
+      "amenities": [
+        "실내 온천",
+        "스파",
+        "피트니스",
+        "레스토랑"
+      ],
+      "program_ids": [
+        "JW018",
+        "JW020"
+      ],
+      "party": [
+        "solo",
+        "group"
+      ],
+      "tel": "064-000-1005"
     },
     {
-      "source_id": "JS006", "category": "sea", "category_label": "바다", "stay_type": "게스트하우스",
-      "title": "함덕 요가 게스트하우스", "address": "제주특별자치도 제주시 조천읍 함덕리", "lat": 33.5420, "lng": 126.6700,
-      "image_url": "https://images.unsplash.com/photo-1743305565981-8e15c6ced828?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License",
+      "source_id": "JS006",
+      "category": "sea",
+      "category_label": "바다",
+      "stay_type": "게스트하우스",
+      "title": "함덕 요가 게스트하우스",
+      "address": "제주특별자치도 제주시 조천읍 함덕리",
+      "lat": 33.542,
+      "lng": 126.67,
+      "image_url": "https://images.unsplash.com/photo-1743305565981-8e15c6ced828?w=800&q=80&auto=format&fit=crop",
+      "image_credit": "Unsplash License",
       "overview": "바다가 보이는 나무 베란다가 있는 게스트하우스. 매일 해질녘 해변 요가 모임을 엽니다.",
-      "price_per_night": 60000, "rating": 4.7, "amenities": ["바다 전망 베란다", "공용 주방", "요가 매트 대여"],
-      "program_ids": ["JW009", "JW010"], "tel": "064-000-1006"
+      "price_per_night": 60000,
+      "rating": 4.7,
+      "amenities": [
+        "바다 전망 베란다",
+        "공용 주방",
+        "요가 매트 대여"
+      ],
+      "program_ids": [
+        "JW009",
+        "JW010"
+      ],
+      "party": [
+        "solo"
+      ],
+      "tel": "064-000-1006"
     },
     {
-      "source_id": "JS007", "category": "forest", "category_label": "숲", "stay_type": "리트릿",
-      "title": "곶자왈 명상 리트릿", "address": "제주특별자치도 서귀포시 안덕면 서광리", "lat": 33.3100, "lng": 126.2800,
-      "image_url": "https://images.unsplash.com/photo-1778694276998-4cfd1f84bfe1?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License",
+      "source_id": "JS007",
+      "category": "forest",
+      "category_label": "숲",
+      "stay_type": "리트릿",
+      "title": "곶자왈 명상 리트릿",
+      "address": "제주특별자치도 서귀포시 안덕면 서광리",
+      "lat": 33.31,
+      "lng": 126.28,
+      "image_url": "https://images.unsplash.com/photo-1778694276998-4cfd1f84bfe1?w=800&q=80&auto=format&fit=crop",
+      "image_credit": "Unsplash License",
       "overview": "2박 3일 동안 휴대폰을 맡기고 숲 걷기 · 명상 · 건강식으로 지내는 디지털 디톡스 리트릿입니다.",
-      "price_per_night": 200000, "rating": 4.9, "amenities": ["디지털 디톡스", "명상 수업", "건강 식단 3끼"],
-      "program_ids": ["JW004", "JW001"], "tel": "064-000-1007"
+      "price_per_night": 200000,
+      "rating": 4.9,
+      "amenities": [
+        "디지털 디톡스",
+        "명상 수업",
+        "건강 식단 3끼"
+      ],
+      "program_ids": [
+        "JW004",
+        "JW001"
+      ],
+      "party": [
+        "solo",
+        "group"
+      ],
+      "tel": "064-000-1007"
     },
     {
-      "source_id": "JS008", "category": "sea", "category_label": "바다", "stay_type": "민박",
-      "title": "해녀마을 돌담 민박", "address": "제주특별자치도 제주시 구좌읍 하도리", "lat": 33.5130, "lng": 126.8930,
-      "image_url": "https://images.unsplash.com/photo-1654773385632-eed60e7a8fe6?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License",
+      "source_id": "JS008",
+      "category": "sea",
+      "category_label": "바다",
+      "stay_type": "민박",
+      "title": "해녀마을 돌담 민박",
+      "address": "제주특별자치도 제주시 구좌읍 하도리",
+      "lat": 33.513,
+      "lng": 126.893,
+      "image_url": "https://images.unsplash.com/photo-1654773385632-eed60e7a8fe6?w=800&q=80&auto=format&fit=crop",
+      "image_credit": "Unsplash License",
       "overview": "제주 돌담으로 둘러싸인 옛집 민박. 마을 해녀 이야기 체험을 숙박과 함께 예약할 수 있습니다.",
-      "price_per_night": 90000, "rating": 4.8, "amenities": ["돌담 마당", "해녀 이야기 체험", "자전거 대여"],
-      "program_ids": ["JW008"], "tel": "064-000-1008"
+      "price_per_night": 90000,
+      "rating": 4.8,
+      "amenities": [
+        "돌담 마당",
+        "해녀 이야기 체험",
+        "자전거 대여"
+      ],
+      "program_ids": [
+        "JW008"
+      ],
+      "party": [
+        "group"
+      ],
+      "tel": "064-000-1008"
     }
   ]
 }

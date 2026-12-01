@@ -2,6 +2,9 @@
 
   wellness_programs.json → supabase/seed_wellness.sql        (웰니스 프로그램)
   wellness_stays.json    → supabase/seed_wellness_stays.sql  (웰니스 숙소)
+  wellness_places.json   → supabase/seed_wellness_places.sql (웰니스 카페 · 식당)
+
+party(혼자 · 단체) 칸은 102_wellness_places_party.sql 에서 생기므로, 시드는 모두 102 다음에 실행합니다.
 
 데이터를 고칠 때는 json 만 고치고 이 파일을 다시 실행하세요. (api 폴더에서)
     python tools/make_wellness_seed.py
@@ -16,15 +19,20 @@ API_DIR = Path(__file__).parent.parent
 SUPABASE_DIR = API_DIR.parent / "supabase"
 
 COLUMNS = ["source_id", "category", "category_label", "title", "program", "address", "lat", "lng",
-           "image_url", "image_credit", "overview", "duration", "level", "price", "rating", "seasons", "tel"]
+           "image_url", "image_credit", "overview", "duration", "level", "price", "rating", "seasons", "party", "tel"]
 
 STAY_COLUMNS = ["source_id", "category", "category_label", "stay_type", "title", "address", "lat", "lng",
-                "image_url", "image_credit", "overview", "price_per_night", "rating", "amenities", "program_ids", "tel"]
+                "image_url", "image_credit", "overview", "price_per_night", "rating", "amenities", "program_ids",
+                "party", "tel"]
+
+PLACE_COLUMNS = ["source_id", "kind", "kind_label", "category", "category_label", "title", "menu", "address", "lat", "lng",
+                 "image_url", "image_credit", "overview", "avg_price", "rating", "party", "group_note", "tags", "tel"]
 
 # (원본 json, 만들 sql, 테이블, 칸, 머리말 설명, 먼저 실행할 마이그레이션)
 TARGETS = [
-    ("wellness_programs.json", "seed_wellness.sql", "wellness_programs", COLUMNS, "제주 웰니스 샘플 프로그램", "100_wellness.sql"),
-    ("wellness_stays.json", "seed_wellness_stays.sql", "wellness_stays", STAY_COLUMNS, "웰니스 프로그램을 운영하는 샘플 숙소", "101_wellness_stays.sql"),
+    ("wellness_programs.json", "seed_wellness.sql", "wellness_programs", COLUMNS, "제주 웰니스 샘플 프로그램", "102_wellness_places_party.sql"),
+    ("wellness_stays.json", "seed_wellness_stays.sql", "wellness_stays", STAY_COLUMNS, "웰니스 프로그램을 운영하는 샘플 숙소", "102_wellness_places_party.sql"),
+    ("wellness_places.json", "seed_wellness_places.sql", "wellness_places", PLACE_COLUMNS, "웰니스 카페 · 식당 샘플", "102_wellness_places_party.sql"),
 ]
 
 

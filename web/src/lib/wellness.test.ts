@@ -1,5 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_REQUEST, formatWon, mapsLink, parseCategory, parseSeason, toggleCategory } from "./wellness";
+import { DEFAULT_REQUEST, formatWon, mapsLink, parseCategory, parseKind, parseParty, parseSeason, partyLabel, toggleCategory } from "./wellness";
+
+describe("혼자 / 단체", () => {
+  it("주소의 ?party= 와 ?kind= 는 아는 값만 받는다", () => {
+    expect(parseParty("solo")).toBe("solo");
+    expect(parseParty("group")).toBe("group");
+    expect(parseParty("family")).toBeNull();
+    expect(parseKind("cafe")).toBe("cafe");
+    expect(parseKind("bar")).toBeNull();
+  });
+  it("party 목록을 사람 말로", () => {
+    expect(partyLabel(["solo", "group"])).toBe("혼자 · 단체");
+    expect(partyLabel(["group"])).toBe("단체");
+  });
+  it("코스 기본값은 '상관없음'", () => {
+    expect(DEFAULT_REQUEST.party).toBeNull();
+  });
+});
 
 describe("parseCategory / parseSeason", () => {
   it("아는 값만 받고, 모르는 값이나 없는 값은 null", () => {

@@ -4,6 +4,8 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, Info, Leaf, Loader2, RotateCcw, Sparkles } from "lucide-react";
 import { CourseStepCard } from "@/components/CourseStepCard";
+import { PartyChips } from "@/components/PartyChips";
+import { PlaceCard } from "@/components/PlaceCard";
 import { btnOutline, btnPrimary, card, chip } from "@/components/ui";
 import { errorMessage, getWellnessMeta, makeWellnessCourse } from "@/lib/api";
 import {
@@ -118,6 +120,11 @@ export default function CoursePage() {
           <span className="text-primary">②</span> 좋아하는 쉼
         </h2>
 
+        <div className="space-y-2">
+          <p className="text-sm font-semibold">누구와 가나요?</p>
+          <PartyChips value={form.party} onChange={(p) => set("party", p)} allLabel="상관없음" />
+        </div>
+
         <ChipRow label="좋아요">
           {CATEGORIES.map((c) => (
             <button
@@ -220,6 +227,25 @@ export default function CoursePage() {
                 <CourseStepCard key={step.program.id} step={step} isLast={i === course.steps.length - 1} />
               ))}
             </ol>
+          )}
+
+          {course.meals.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-lg font-bold">코스 근처 웰니스 식당 · 카페</h3>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {course.meals.map((meal) => (
+                  <div key={meal.place.id} className="space-y-2">
+                    <p className="text-sm">
+                      <span className="mr-2 rounded-pill bg-primary px-2.5 py-0.5 text-xs font-bold text-white">{meal.when}</span>
+                      <span className="text-muted">
+                        {meal.reason} · 코스에서 약 {meal.move_km}km
+                      </span>
+                    </p>
+                    <PlaceCard place={meal.place} />
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
 
           <dl className="grid grid-cols-2 gap-3">

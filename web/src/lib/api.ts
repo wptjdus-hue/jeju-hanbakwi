@@ -8,6 +8,9 @@ import type {
   WellnessCategoryId,
   WellnessList,
   WellnessMeta,
+  Party,
+  PlaceKind,
+  WellnessPlaceList,
   WellnessProgram,
   WellnessStayDetail,
   WellnessStayList,
@@ -54,7 +57,9 @@ export function getWellnessMeta(): Promise<WellnessMeta> {
 }
 
 /** 웰니스 프로그램 목록. 분류 · 계절로 거를 수 있습니다(계절은 '사계절' 프로그램도 함께). */
-export function listWellness(params: { category?: WellnessCategoryId | null; season?: Season | null } = {}): Promise<WellnessList> {
+export function listWellness(
+  params: { category?: WellnessCategoryId | null; season?: Season | null; party?: Party | null } = {},
+): Promise<WellnessList> {
   return request<WellnessList>(`/wellness${buildQuery({ ...params, size: 50 })}`);
 }
 
@@ -64,8 +69,13 @@ export function getWellness(id: number | string): Promise<WellnessProgram> {
 }
 
 /** 웰니스 프로그램을 운영하는 숙소 목록 */
-export function listStays(params: { category?: WellnessCategoryId | null } = {}): Promise<WellnessStayList> {
+export function listStays(params: { category?: WellnessCategoryId | null; party?: Party | null } = {}): Promise<WellnessStayList> {
   return request<WellnessStayList>(`/wellness/stays${buildQuery({ ...params, size: 50 })}`);
+}
+
+/** 웰니스 카페 · 식당 목록 (kind: cafe · restaurant, party: solo · group) */
+export function listPlaces(params: { kind?: PlaceKind | null; party?: Party | null } = {}): Promise<WellnessPlaceList> {
+  return request<WellnessPlaceList>(`/wellness/places${buildQuery({ ...params, size: 50 })}`);
 }
 
 /** 숙소 하나 + 운영하는 프로그램. 없는 번호면 ApiError(404) */

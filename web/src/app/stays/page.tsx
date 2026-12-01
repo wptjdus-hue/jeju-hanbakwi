@@ -1,16 +1,17 @@
 "use client";
 
-// 웰니스 숙소 둘러보기: 주제 머리 → 분류 칩(?category=) → 숙소 카드
+// 웰니스 숙소 둘러보기: 주제 머리 → 분류 칩(?category=) → 혼자/단체 칩(?party=) → 숙소 카드
 import { Suspense, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle } from "lucide-react";
+import { PartyChips } from "@/components/PartyChips";
 import { StayCard } from "@/components/StayCard";
 import { Empty, Loading } from "@/components/States";
 import { TopicHeader } from "@/components/TopicHeader";
 import { chip } from "@/components/ui";
 import { errorMessage, getWellnessMeta, listStays } from "@/lib/api";
 import { buildQuery } from "@/lib/format";
-import { CATEGORIES, parseCategory, type WellnessMeta, type WellnessStayList } from "@/lib/wellness";
+import { CATEGORIES, parseCategory, parseParty, type WellnessMeta, type WellnessStayList } from "@/lib/wellness";
 
 export default function StaysPage() {
   return (
@@ -25,8 +26,10 @@ type Result = { key: string; list?: WellnessStayList; error?: string };
 function StaysBrowse() {
   const router = useRouter();
   const pathname = usePathname();
-  const category = parseCategory(useSearchParams().get("category"));
-  const key = category ?? "";
+  const searchParams = useSearchParams();
+  const category = parseCategory(searchParams.get("category"));
+  const party = parseParty(searchParams.get("party"));
+  const key = `${category ?? ""}|${party ?? ""}`;
 
   const [meta, setMeta] = useState<WellnessMeta | null>(null);
   const [result, setResult] = useState<Result | null>(null);
@@ -37,33 +40,34 @@ function StaysBrowse() {
 
   useEffect(() => {
     let alive = true;
-    listStays({ category })
+    listStays({ category, party })
       .then((list) => alive && setResult({ key, list }))
       .catch((e) => alive && setResult({ key, error: errorMessage(e) }));
     return () => {
       alive = false;
     };
-  }, [category, key]);
+  }, [category, party, key]);
+
+  function update(changes: { category?: string | null; party?: string | null }) {
+    router.replace(`${pathname}${buildQuery({ category, party, ...changes })}`, { scroll: false });
+  }
 
   return (
     <div className="space-y-6">
       <TopicHeader topic={meta?.topic ?? null} notice="학습용 결과물입니다(공식 안내 아님). 숙소 이름 · 가격 · 평점은 지어낸 샘플입니다." title="웰니스 숙소" />
 
-      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="분류">
-        <button type="button" aria-pressed={!category} onClick={() => router.replace(pathname, { scroll: false })} className={chip(!category)}>
-          전체
-        </button>
-        {CATEGORIES.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            aria-pressed={category === c.id}
-            onClick={() => router.replace(`${pathname}${buildQuery({ category: c.id })}`, { scroll: false })}
-            className={chip(category === c.id)}
-          >
-            {c.label}
+      <div className="space-y-3">
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="분류">
+          <button type="button" aria-pressed={!category} onClick={() => update({ category: null })} className={chip(!category)}>
+            전체
           </button>
-        ))}
+          {CATEGORIES.map((c) => (
+            <button key={c.id} type="button" aria-pressed={category === c.id} onClick={() => update({ category: c.id })} className={chip(category === c.id)}>
+              {c.label}
+            </button>
+          ))}
+        </div>
+        <PartyChips value={party} onChange={(p) => update({ party: p })} />
       </div>
 
       {result?.key !== key ? (

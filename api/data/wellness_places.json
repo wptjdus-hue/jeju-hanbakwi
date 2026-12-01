@@ -1,0 +1,75 @@
+{
+  "notice": "학습용 샘플 더미 데이터입니다. 카페 · 식당 이름은 지어낸 이름이며 실제 업체가 아닙니다. 지역(읍 · 동 · 리)만 실제 제주 지명입니다.",
+  "items": [
+    {
+      "source_id": "JP001", "kind": "cafe", "kind_label": "카페", "category": "forest", "category_label": "숲",
+      "title": "숲속 허브티 카페", "menu": "제주 허브 블렌딩 티 · 비자 쿠키", "address": "제주특별자치도 제주시 조천읍 교래리", "lat": 33.4280, "lng": 126.6560,
+      "image_url": "https://images.unsplash.com/photo-1775744229016-0979f0c7fc7b?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License",
+      "overview": "숲길 입구의 조용한 찻집. 숲 명상 뒤 몸을 데우는 무카페인 허브티를 내어 줍니다.",
+      "avg_price": 8000, "rating": 4.7, "party": ["solo"], "group_note": "작은 공간 · 4인 이하 권장", "tags": ["무카페인", "조용한 공간"], "tel": "064-000-2001"
+    },
+    {
+      "source_id": "JP002", "kind": "cafe", "kind_label": "카페", "category": "tea", "category_label": "차·온천·스파",
+      "title": "녹차밭 티하우스", "menu": "말차 라테 · 녹차 아이스티 · 다식", "address": "제주특별자치도 서귀포시 안덕면 서광리", "lat": 33.3040, "lng": 126.2910,
+      "image_url": "https://images.unsplash.com/photo-1786783506828-d0f8b16e4fbd?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License",
+      "overview": "차밭이 내려다보이는 넓은 티하우스. 단체 다도 체험 뒤 함께 쉬어 가기 좋습니다.",
+      "avg_price": 9000, "rating": 4.6, "party": ["solo", "group"], "group_note": "단체석 40석 · 예약 가능", "tags": ["차밭 전망", "단체석"], "tel": "064-000-2002"
+    },
+    {
+      "source_id": "JP003", "kind": "cafe", "kind_label": "카페", "category": "sea", "category_label": "바다",
+      "title": "월정 바다 비건 베이커리", "menu": "비건 당근 케이크 · 귀리 라테", "address": "제주특별자치도 제주시 구좌읍 월정리", "lat": 33.5550, "lng": 126.7950,
+      "image_url": "https://images.unsplash.com/photo-1587546728242-4325afd8a3b6?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License",
+      "overview": "아침 요가 뒤 바다를 보며 쉬기 좋은 비건 베이커리. 창가 1인석이 많습니다.",
+      "avg_price": 12000, "rating": 4.8, "party": ["solo"], "group_note": "1인 창가석 · 단체 어려움", "tags": ["비건", "바다 전망", "1인석"], "tel": "064-000-2003"
+    },
+    {
+      "source_id": "JP004", "kind": "cafe", "kind_label": "카페", "category": "oreum", "category_label": "오름",
+      "title": "오름 아래 콤부차 바", "menu": "수제 콤부차 · 제철 과일 요거트", "address": "제주특별자치도 제주시 구좌읍 종달리", "lat": 33.4640, "lng": 126.8600,
+      "image_url": "https://images.unsplash.com/photo-1583396216852-1e1d61137170?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License",
+      "overview": "오름 트레킹 출발점 옆 작은 바. 직접 발효한 콤부차로 걷고 난 몸을 상쾌하게.",
+      "avg_price": 7000, "rating": 4.5, "party": ["solo", "group"], "group_note": "야외 테이블 20석", "tags": ["발효 음료", "야외석"], "tel": "064-000-2004"
+    },
+    {
+      "source_id": "JP005", "kind": "cafe", "kind_label": "카페", "category": "sea", "category_label": "바다",
+      "title": "감귤 착즙 주스바", "menu": "감귤 착즙 주스 · 한라봉 스무디", "address": "제주특별자치도 서귀포시 법환동", "lat": 33.2380, "lng": 126.5150,
+      "image_url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License",
+      "overview": "해안 올레길 중간의 주스바. 그날 짠 제주 감귤 주스를 병에 담아 걸으며 마십니다.",
+      "avg_price": 6000, "rating": 4.6, "party": ["solo", "group"], "group_note": "단체 주문 · 포장 가능", "tags": ["제철 감귤", "포장"], "tel": "064-000-2005"
+    },
+    {
+      "source_id": "JP006", "kind": "restaurant", "kind_label": "식당", "category": "sea", "category_label": "바다",
+      "title": "함덕 제철 채소 밥상", "menu": "제철 나물 정식 · 톳 비빔밥", "address": "제주특별자치도 제주시 조천읍 함덕리", "lat": 33.5410, "lng": 126.6680,
+      "image_url": "https://images.unsplash.com/photo-1498654896293-37aacf113fd9?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License",
+      "overview": "제주 텃밭 채소와 바다 해조류로 차리는 건강 밥상. 1인 정식과 단체 상차림 모두 됩니다.",
+      "avg_price": 14000, "rating": 4.7, "party": ["solo", "group"], "group_note": "1인 정식 · 단체 30명 상차림", "tags": ["1인 정식", "단체 상차림", "저염"], "tel": "064-000-2006"
+    },
+    {
+      "source_id": "JP007", "kind": "restaurant", "kind_label": "식당", "category": "sea", "category_label": "바다",
+      "title": "해녀마을 보말죽집", "menu": "보말죽 · 해초 정식", "address": "제주특별자치도 제주시 구좌읍 하도리", "lat": 33.5140, "lng": 126.8900,
+      "image_url": "https://images.unsplash.com/photo-1555078604-b2379f0e964a?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License",
+      "overview": "속이 편한 보말죽과 해초 반찬. 해녀 이야기 체험 뒤 들르기 좋은 마을 식당입니다.",
+      "avg_price": 13000, "rating": 4.8, "party": ["solo", "group"], "group_note": "단체 예약 시 20명까지", "tags": ["속 편한 죽", "향토 음식"], "tel": "064-000-2007"
+    },
+    {
+      "source_id": "JP008", "kind": "restaurant", "kind_label": "식당", "category": "forest", "category_label": "숲",
+      "title": "곶자왈 자연식 상차림", "menu": "자연식 코스 · 산채 비빔밥", "address": "제주특별자치도 서귀포시 안덕면 서광리", "lat": 33.3120, "lng": 126.2850,
+      "image_url": "https://images.unsplash.com/photo-1708388066828-af75608c3b2f?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License",
+      "overview": "자극적인 양념을 줄인 자연식 코스. 넓은 좌식 방이 있어 리트릿 · 단체 손님이 많이 찾습니다.",
+      "avg_price": 18000, "rating": 4.6, "party": ["group"], "group_note": "코스는 4인 이상 · 단체 50명", "tags": ["자연식", "단체 좌식룸"], "tel": "064-000-2008"
+    },
+    {
+      "source_id": "JP009", "kind": "restaurant", "kind_label": "식당", "category": "sea", "category_label": "바다",
+      "title": "성산 포케 & 샐러드", "menu": "제주 광어 포케 · 퀴노아 샐러드", "address": "제주특별자치도 서귀포시 성산읍 성산리", "lat": 33.4590, "lng": 126.9360,
+      "image_url": "https://images.unsplash.com/photo-1768326119231-bf064c1b8fdf?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License",
+      "overview": "일출 명상 뒤 가볍게 먹는 포케와 샐러드. 혼밥하기 좋은 바 좌석이 있습니다.",
+      "avg_price": 15000, "rating": 4.5, "party": ["solo"], "group_note": "바 좌석 위주 · 혼밥 환영", "tags": ["혼밥", "고단백", "가벼운 한 끼"], "tel": "064-000-2009"
+    },
+    {
+      "source_id": "JP010", "kind": "restaurant", "kind_label": "식당", "category": "forest", "category_label": "숲",
+      "title": "남원 표고버섯 전골", "menu": "표고버섯 약선 전골 · 메밀 수제비", "address": "제주특별자치도 서귀포시 남원읍 수망리", "lat": 33.3420, "lng": 126.6650,
+      "image_url": "https://images.unsplash.com/photo-1682496178113-6275890f1fd7?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License",
+      "overview": "제주 표고와 메밀로 끓이는 따뜻한 전골. 큰 냄비로 나눠 먹어 단체 식사에 알맞습니다.",
+      "avg_price": 16000, "rating": 4.7, "party": ["group"], "group_note": "전골은 2인 이상 · 단체 40명", "tags": ["따뜻한 국물", "메밀", "나눠 먹기"], "tel": "064-000-2010"
+    }
+  ]
+}

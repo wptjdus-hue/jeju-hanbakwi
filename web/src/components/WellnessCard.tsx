@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { Clock, Star } from "lucide-react";
 import { formatWon, type WellnessProgram } from "@/lib/wellness";
+import { PartyBadge } from "./PartyBadge";
 import { SpotImage } from "./SpotImage";
 
 // 사진이 없을 때 대체 그림 색을 분류에 맞추는 태그
@@ -30,6 +31,7 @@ export function WellnessCard({ program, className = "" }: { program: WellnessPro
           </div>
           <h3 className="font-bold">{program.title}</h3>
           <p className="line-clamp-2 text-sm text-muted">{program.overview}</p>
+          <PartyBadge party={program.party} />
           <div className="flex items-center justify-between pt-1 text-sm">
             <span className="inline-flex items-center gap-1 text-muted">
               <Clock size={13} aria-hidden="true" />

@@ -1,18 +1,19 @@
 "use client";
 
-// 웰니스 프로그램 둘러보기: 주제 머리 → 분류 · 계절 칩 → 프로그램 카드.
-// 분류와 계절은 주소의 쿼리(?category=&season=)와 항상 맞춥니다 → 새로고침 · 공유해도 같은 화면.
+// 웰니스 프로그램 둘러보기: 주제 머리 → 분류 · 계절 · 혼자/단체 칩 → 프로그램 카드.
+// 고른 값은 주소의 쿼리(?category=&season=&party=)와 항상 맞춥니다 → 새로고침 · 공유해도 같은 화면.
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, BedDouble, Sparkles } from "lucide-react";
+import { PartyChips } from "@/components/PartyChips";
 import { Empty, Loading } from "@/components/States";
 import { TopicHeader } from "@/components/TopicHeader";
 import { btnOutline, btnPrimary, chip } from "@/components/ui";
 import { WellnessCard } from "@/components/WellnessCard";
 import { errorMessage, getWellnessMeta, listWellness } from "@/lib/api";
 import { buildQuery } from "@/lib/format";
-import { CATEGORIES, parseCategory, parseSeason, SEASONS, type WellnessList, type WellnessMeta } from "@/lib/wellness";
+import { CATEGORIES, parseCategory, parseParty, parseSeason, SEASONS, type WellnessList, type WellnessMeta } from "@/lib/wellness";
 
 // useSearchParams 를 쓰는 화면은 Suspense 로 감싸야 빌드가 통과합니다.
 export default function WellnessPage() {
@@ -32,7 +33,8 @@ function WellnessBrowse() {
   const searchParams = useSearchParams();
   const category = parseCategory(searchParams.get("category"));
   const season = parseSeason(searchParams.get("season"));
-  const key = `${category ?? ""}|${season ?? ""}`;
+  const party = parseParty(searchParams.get("party"));
+  const key = `${category ?? ""}|${season ?? ""}|${party ?? ""}`;
 
   const [meta, setMeta] = useState<WellnessMeta | null>(null);
   const [result, setResult] = useState<Result | null>(null);
@@ -43,16 +45,16 @@ function WellnessBrowse() {
 
   useEffect(() => {
     let alive = true; // 조건을 빨리 바꿨을 때 늦게 온 옛 결과를 버립니다.
-    listWellness({ category, season })
+    listWellness({ category, season, party })
       .then((list) => alive && setResult({ key, list }))
       .catch((e) => alive && setResult({ key, error: errorMessage(e) }));
     return () => {
       alive = false;
     };
-  }, [category, season, key]);
+  }, [category, season, party, key]);
 
-  function update(changes: { category?: string | null; season?: string | null }) {
-    const next = { category, season, ...changes };
+  function update(changes: { category?: string | null; season?: string | null; party?: string | null }) {
+    const next = { category, season, party, ...changes };
     router.replace(`${pathname}${buildQuery(next)}`, { scroll: false });
   }
 
@@ -62,7 +64,7 @@ function WellnessBrowse() {
     <div className="space-y-6">
       <TopicHeader topic={meta?.topic ?? null} notice={meta?.notice} title="제주 웰니스 체험 프로그램">
         <div className="flex flex-wrap gap-2">
-          <Link href="/stays" className={btnOutline}>
+          <Link href={`/stays${buildQuery({ party })}`} className={btnOutline}>
             <BedDouble size={16} aria-hidden="true" />
             웰니스 숙소 보기
           </Link>
@@ -94,6 +96,7 @@ function WellnessBrowse() {
             </button>
           ))}
         </div>
+        <PartyChips value={party} onChange={(p) => update({ party: p })} />
       </div>
 
       {loading ? (

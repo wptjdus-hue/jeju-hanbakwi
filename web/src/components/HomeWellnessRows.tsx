@@ -1,39 +1,67 @@
 "use client";
 
-// 홈의 내 주제 두 줄: "제주 웰니스 프로그램"과 "웰니스 프로그램을 운영하는 숙소".
-// 서버가 꺼져 있어도 홈의 나머지(관광지 · 테마)는 그대로 보이도록, 이 두 줄만 따로 불러오고 따로 실패합니다.
+// 홈의 내 주제 영역: "누구와 가나요?"(누구와든 · 혼자 · 단체)를 고르면
+// 웰니스 프로그램 · 웰니스 숙소 · 웰니스 카페/식당 세 줄이 함께 바뀝니다.
+// 서버가 꺼져 있어도 홈의 나머지(관광지 · 테마)는 그대로 보이도록, 이 영역만 따로 불러오고 따로 실패합니다.
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { errorMessage, listStays, listWellness } from "@/lib/api";
-import type { WellnessProgram, WellnessStay } from "@/lib/wellness";
+import { errorMessage, listPlaces, listStays, listWellness } from "@/lib/api";
+import { buildQuery } from "@/lib/format";
+import type { Party, WellnessPlace, WellnessProgram, WellnessStay } from "@/lib/wellness";
+import { PartyChips } from "./PartyChips";
+import { PlaceCard } from "./PlaceCard";
 import { StayCard } from "./StayCard";
 import { WellnessCard } from "./WellnessCard";
 
-type Loaded<T> = { items?: T[]; error?: string } | null;
+// 어떤 party 로 받은 결과인지 함께 기억합니다. 지금 고른 값과 다르면 "불러오는 중"입니다.
+type Loaded<T> = { key: string; items?: T[]; error?: string };
+
+function useRow<T>(party: Party | null, load: (party: Party | null) => Promise<{ items: T[] }>, limit = 8) {
+  const key = party ?? "";
+  const [state, setState] = useState<Loaded<T> | null>(null);
+  useEffect(() => {
+    let alive = true;
+    load(party)
+      .then((list) => alive && setState({ key, items: list.items.slice(0, limit) }))
+      .catch((e) => alive && setState({ key, error: errorMessage(e) }));
+    return () => {
+      alive = false;
+    };
+  }, [party, key, load, limit]);
+  return state?.key === key ? state : null;
+}
+
+// 함수 모양을 바깥에 두어야 매번 새로 만들어지지 않아 useEffect 가 불필요하게 다시 돌지 않습니다.
+const loadPrograms = (party: Party | null) => listWellness({ party });
+const loadStays = (party: Party | null) => listStays({ party });
+const loadPlaces = (party: Party | null) => listPlaces({ party });
 
 export function HomeWellnessRows() {
-  const [programs, setPrograms] = useState<Loaded<WellnessProgram>>(null);
-  const [stays, setStays] = useState<Loaded<WellnessStay>>(null);
-
-  useEffect(() => {
-    listWellness()
-      .then((list) => setPrograms({ items: list.items.slice(0, 8) }))
-      .catch((e) => setPrograms({ error: errorMessage(e) }));
-    listStays()
-      .then((list) => setStays({ items: list.items }))
-      .catch((e) => setStays({ error: errorMessage(e) }));
-  }, []);
+  const [party, setParty] = useState<Party | null>(null);
+  const programs = useRow<WellnessProgram>(party, loadPrograms);
+  const stays = useRow<WellnessStay>(party, loadStays);
+  const places = useRow<WellnessPlace>(party, loadPlaces);
+  const q = buildQuery({ party });
 
   return (
-    <>
-      <Row title="제주 웰니스 프로그램" subtitle="숲 · 바다 · 오름 · 차밭에서 하는 치유 체험" href="/wellness" state={programs}>
+    <div className="space-y-8 rounded-card bg-emerald-50/50 p-4 ring-1 ring-emerald-100 md:p-5">
+      <div className="space-y-2">
+        <h2 className="text-lg font-bold">누구와 가나요?</h2>
+        <p className="text-sm text-muted">혼자 쉬러 가는지, 여럿이 함께 가는지에 맞춰 프로그램 · 숙소 · 카페와 식당을 골라 드려요.</p>
+        <PartyChips value={party} onChange={setParty} />
+      </div>
+
+      <Row title="제주 웰니스 프로그램" subtitle="숲 · 바다 · 오름 · 차밭에서 하는 치유 체험" href={`/wellness${q}`} state={programs}>
         {(p: WellnessProgram) => <WellnessCard key={p.id} program={p} className="w-64 shrink-0 snap-start" />}
       </Row>
-      <Row title="웰니스 숙소" subtitle="머물면서 웰니스 프로그램을 함께 즐기는 곳" href="/stays" state={stays}>
+      <Row title="웰니스 숙소" subtitle="머물면서 웰니스 프로그램을 함께 즐기는 곳" href={`/stays${q}`} state={stays}>
         {(s: WellnessStay) => <StayCard key={s.id} stay={s} className="w-64 shrink-0 snap-start" />}
       </Row>
-    </>
+      <Row title="웰니스 카페 · 식당" subtitle="몸이 편한 한 끼와 쉬어 가는 차 한 잔" href={`/places${q}`} state={places}>
+        {(p: WellnessPlace) => <PlaceCard key={p.id} place={p} className="w-64 shrink-0 snap-start" />}
+      </Row>
+    </div>
   );
 }
 
@@ -47,14 +75,14 @@ function Row<T>({
   title: string;
   subtitle: string;
   href: string;
-  state: Loaded<T>;
+  state: Loaded<T> | null;
   children: (item: T) => React.ReactNode;
 }) {
   return (
     <section aria-label={title} className="space-y-3">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold">{title}</h2>
+          <h3 className="text-lg font-bold">{title}</h3>
           <p className="text-sm text-muted">{subtitle}</p>
         </div>
         <Link href={href} className="inline-flex shrink-0 items-center text-sm font-semibold text-secondary hover:underline">
@@ -70,8 +98,10 @@ function Row<T>({
         </div>
       ) : state.error ? (
         <p className="rounded-card border border-line bg-surface p-4 text-sm text-muted">{state.error}</p>
+      ) : state.items?.length ? (
+        <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2">{state.items.map(children)}</div>
       ) : (
-        <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2">{state.items?.map(children)}</div>
+        <p className="rounded-card border border-line bg-surface p-4 text-sm text-muted">이 조건에 맞는 곳이 아직 없어요.</p>
       )}
     </section>
   );

@@ -32,6 +32,7 @@ class SampleRepo:
         # DB 처럼 id 를 1 부터 붙입니다 (시드 SQL 이 넣는 순서와 같음).
         self.wellness = [{"id": i, **item} for i, item in enumerate(_load("wellness_programs.json")["items"], start=1)]
         self.stays = [{"id": i, **item} for i, item in enumerate(_load("wellness_stays.json")["items"], start=1)]
+        self.places = [{"id": i, **item} for i, item in enumerate(_load("wellness_places.json")["items"], start=1)]
 
     # ---------- 관광지 ----------
     def list_spots(self, page=1, size=20):
@@ -41,11 +42,12 @@ class SampleRepo:
         return next((s for s in self.spots if s["id"] == spot_id), None)
 
     # ---------- 내 주제: 제주 웰니스 ----------
-    def list_wellness(self, category=None, season=None, page=1, size=20):
+    def list_wellness(self, category=None, season=None, page=1, size=20, party=None):
         rows = [
             w for w in self.wellness
             if (not category or w["category"] == category)
             and (not season or season in w["seasons"] or ALL_SEASONS in w["seasons"])
+            and (not party or party in w["party"])
         ]
         return _page(rows, page, size)
 
@@ -56,8 +58,14 @@ class SampleRepo:
         return [w for w in self.wellness if w["source_id"] in source_ids]
 
     # ---------- 웰니스 숙소 ----------
-    def list_stays(self, category=None, page=1, size=20):
-        return _page([s for s in self.stays if not category or s["category"] == category], page, size)
+    def list_stays(self, category=None, page=1, size=20, party=None):
+        rows = [s for s in self.stays if (not category or s["category"] == category) and (not party or party in s["party"])]
+        return _page(rows, page, size)
 
     def get_stay(self, stay_id: int):
         return next((s for s in self.stays if s["id"] == stay_id), None)
+
+    # ---------- 웰니스 카페 · 식당 ----------
+    def list_places(self, kind=None, party=None, page=1, size=20):
+        rows = [p for p in self.places if (not kind or p["kind"] == kind) and (not party or party in p["party"])]
+        return _page(rows, page, size)

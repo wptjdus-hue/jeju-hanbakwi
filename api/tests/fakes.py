@@ -1,7 +1,10 @@
-"""테스트용 가짜 DB. repo.SupabaseRepo 와 같은 함수를 메모리 안에서 흉내 냅니다."""
+"""테스트용 가짜 DB. repo.SupabaseRepo 와 같은 함수를 메모리 안에서 흉내 냅니다.
 
-import json
-from pathlib import Path
+관광지는 테스트 안에 직접 적은 12건을 쓰고, 웰니스(프로그램 · 숙소 · 카페/식당)는
+샘플 모드(sample_repo.SampleRepo)와 같은 api/data 의 JSON 과 거르기 규칙을 그대로 물려받습니다.
+"""
+
+from sample_repo import SampleRepo
 
 
 def make_spot(spot_id: int, title: str, category: str, area: str, theme_tags: list[str], indoor: bool) -> dict:
@@ -41,42 +44,11 @@ SPOTS = [
 ]
 
 
-def load_wellness(name: str = "wellness_programs.json") -> list[dict]:
-    """진짜 샘플(api/data 의 json)에 DB 처럼 id 를 1 부터 붙입니다."""
-    data = json.loads((Path(__file__).parent.parent / "data" / name).read_text(encoding="utf-8"))
-    return [{"id": i, **item} for i, item in enumerate(data["items"], start=1)]
-
-
-class FakeRepo:
+class FakeRepo(SampleRepo):
     def __init__(self):
+        super().__init__()
+        # 테스트가 고쳐도 다른 테스트에 번지지 않게 복사본을 씁니다.
         self.spots = [dict(spot) for spot in SPOTS]
-        self.wellness = load_wellness()
-        self.stays = load_wellness("wellness_stays.json")
-
-    def list_wellness_by_source_ids(self, source_ids):
-        return [w for w in self.wellness if w["source_id"] in source_ids]
-
-    def list_stays(self, category=None, page=1, size=20):
-        rows = [s for s in self.stays if not category or s["category"] == category]
-        start = (page - 1) * size
-        return rows[start : start + size], len(rows)
-
-    def get_stay(self, stay_id):
-        return next((s for s in self.stays if s["id"] == stay_id), None)
-
-    def list_wellness(self, category=None, season=None, page=1, size=20):
-        rows = [w for w in self.wellness
-                if (not category or w["category"] == category)
-                and (not season or season in w["seasons"] or "사계절" in w["seasons"])]
-        start = (page - 1) * size
-        return rows[start : start + size], len(rows)
-
-    def get_wellness(self, program_id):
-        return next((w for w in self.wellness if w["id"] == program_id), None)
-
-    def list_spots(self, page=1, size=20):
-        start = (page - 1) * size
-        return self.spots[start : start + size], len(self.spots)
-
-    def get_spot(self, spot_id):
-        return next((s for s in self.spots if s["id"] == spot_id), None)
+        self.wellness = [dict(w) for w in self.wellness]
+        self.stays = [dict(s) for s in self.stays]
+        self.places = [dict(p) for p in self.places]

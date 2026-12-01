@@ -54,5 +54,5 @@ def test_seed_sql_escapes_quotes_and_arrays():
     assert sql_value(["봄", "여름"]) == "array['봄', '여름']::text[]"
     sql = build_sql([{c: "x" for c in ["source_id", "category", "category_label", "title", "program", "address",
                                        "image_url", "image_credit", "overview", "duration", "level", "tel"]}
-                     | {"lat": 33.4, "lng": 126.5, "price": 1000, "rating": 4.5, "seasons": ["봄"]}])
+                     | {"lat": 33.4, "lng": 126.5, "price": 1000, "rating": 4.5, "seasons": ["봄"], "party": ["solo"]}])
     assert "on conflict (source, source_id) do update" in sql

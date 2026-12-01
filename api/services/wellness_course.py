@@ -6,6 +6,7 @@ main 브랜치의 services/plan_rule.py 처럼 "점수 매기기 → 고르기 �
   1) 점수  컨디션(활력 · 스트레스 · 수면)과 좋아하는 분류에 맞는 프로그램에 점수를 더합니다.
   2) 고르기 점수 높은 순으로, 같은 분류는 덜 겹치게, 앞 장소와 가까운 곳을, 예산 안에서 고릅니다.
   3) 순서  아침(일출 · 아침) → 낮 → 저녁(노을 · 온천 · 별) 순서로 줄 세웁니다.
+  4) 식사  코스 장소와 가까운 웰니스 식당(점심) 하나, 카페(쉬어 가기) 하나를 붙입니다. (pick_meals)
 """
 
 from math import asin, cos, radians, sin, sqrt
@@ -50,8 +51,12 @@ def read_condition(req) -> list[str]:
         notes.append("잠을 잘 못 잤어요 → 이른 아침 일정은 빼고, 저녁엔 몸을 풀어 주는 곳으로.")
     if req.mobility == "easy":
         notes.append("걷기 부담을 줄여 달라고 했어요 → '쉬움' 프로그램만 골랐어요.")
-    if not notes:
-        notes.append("컨디션이 무난해요 → 좋아하는 분류와 평점을 중심으로 골랐어요.")
+    if getattr(req, "party", None) == "solo":
+        notes.append("혼자 가요 → 혼자서도 편한 프로그램과 1인석 있는 식당 · 카페로 골랐어요.")
+    elif getattr(req, "party", None) == "group":
+        notes.append("단체로 가요 → 여럿이 함께 할 수 있는 프로그램과 단체석 있는 식당 · 카페로 골랐어요.")
+    if not notes or all(n.startswith(("혼자", "단체")) for n in notes):
+        notes.insert(0, "컨디션이 무난해요 → 좋아하는 분류와 평점을 중심으로 골랐어요.")
     return notes
 
 
@@ -151,3 +156,33 @@ def make_course(programs: list[dict], req) -> dict:
         "total_move_km": round(moved, 1),
         "tips": tips,
     }
+
+
+# ---------- 코스 근처 식당 · 카페 ----------
+MEAL_SLOTS = [
+    ("restaurant", "점심", "코스 중간에 들르기 좋은 웰니스 식당이에요."),
+    ("cafe", "쉬어 가기", "프로그램 사이에 쉬어 가기 좋은 웰니스 카페예요."),
+]
+
+
+def pick_meals(places: list[dict], course_programs: list[dict], party: str | None = None) -> list[dict]:
+    """코스 장소 가운데 가장 가까운 곳 기준으로, 식당 하나 · 카페 하나를 고릅니다.
+
+    - party 가 있으면 그 인원에 맞는 곳만 (혼자면 1인석 · 혼밥, 단체면 단체석).
+    - 가까운 순, 같으면 평점 높은 순. 코스가 비어 있으면 추천하지 않습니다.
+    """
+    if not course_programs:
+        return []
+    picks = []
+    for kind, when, reason in MEAL_SLOTS:
+        candidates = [p for p in places if p["kind"] == kind and (not party or party in p["party"])]
+        if not candidates:
+            continue
+
+        def nearest_km(place):
+            return min(distance_km(place, program) for program in course_programs)
+
+        best = min(candidates, key=lambda p: (nearest_km(p), -(p.get("rating") or 0), p["id"]))
+        note = f" ({best['group_note']})" if best.get("group_note") else ""
+        picks.append({"when": when, "reason": reason + note, "move_km": round(nearest_km(best), 1), "place": best})
+    return picks

@@ -5,15 +5,20 @@
   GET /wellness/{id}                         한 프로그램
   GET /wellness/stays?category=sea           웰니스 프로그램을 운영하는 숙소 목록
   GET /wellness/stays/{id}                   숙소 하나 + 운영하는 프로그램
+  GET /wellness/places?kind=cafe&party=solo  웰니스 카페 · 식당 목록
+  (목록 세 곳 모두 party=solo|group 으로 혼자 · 단체에 맞는 것만 거를 수 있습니다)
   POST /wellness/course                     컨디션 · 선호도로 나만의 웰니스 코스 (일은 services/wellness_course.py)
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from constants import SEASONS, WELLNESS_CATEGORIES, WELLNESS_NOTICE, WELLNESS_TOPIC
+from constants import PARTIES, PLACE_KINDS, SEASONS, WELLNESS_CATEGORIES, WELLNESS_NOTICE, WELLNESS_TOPIC
 from repo import get_repo
 from schemas import (
+    Party,
+    PlaceKind,
     Season,
+    WellnessPlaceList,
     WellnessCategoryId as Category,
     WellnessCourse,
     WellnessCourseRequest,
@@ -23,38 +28,57 @@ from schemas import (
     WellnessStayDetail,
     WellnessStayList,
 )
-from services.wellness_course import make_course
+from services.wellness_course import make_course, pick_meals
 
 router = APIRouter(prefix="/wellness", tags=["제주 웰니스 체험 프로그램, 치유 관광"])
 
 
 @router.get("/meta", response_model=WellnessMeta)
 def wellness_meta():
-    return {"topic": WELLNESS_TOPIC, "categories": WELLNESS_CATEGORIES, "seasons": SEASONS, "notice": WELLNESS_NOTICE}
+    return {"topic": WELLNESS_TOPIC, "categories": WELLNESS_CATEGORIES, "seasons": SEASONS,
+            "parties": PARTIES, "place_kinds": PLACE_KINDS, "notice": WELLNESS_NOTICE}
+
+
+PARTY_QUERY = Query(default=None, description="solo 혼자 · group 단체")
 
 
 @router.get("", response_model=WellnessList)
 def list_wellness(
     category: Category | None = Query(default=None, description="forest · sea · oreum · tea"),
     season: Season | None = Query(default=None, description="봄 · 여름 · 가을 · 겨울 ('사계절' 프로그램도 함께 나옴)"),
+    party: Party | None = PARTY_QUERY,
     page: int = Query(default=1, ge=1),
     size: int = Query(default=20, ge=1, le=50),
     repo=Depends(get_repo),
 ):
-    items, total = repo.list_wellness(category=category, season=season, page=page, size=size)
+    items, total = repo.list_wellness(category=category, season=season, party=party, page=page, size=size)
     return {"items": items, "total": total, "page": page, "size": size}
 
 
-# 주의: /stays 는 /{program_id} 보다 먼저 적어야 합니다. 뒤에 두면 "stays" 를 프로그램 번호로 읽으려다 422 가 납니다.
+# 주의: /stays · /places 는 /{program_id} 보다 먼저 적어야 합니다. 뒤에 두면 글자를 프로그램 번호로 읽으려다 422 가 납니다.
 @router.get("/stays", response_model=WellnessStayList)
 def list_stays(
     category: Category | None = Query(default=None, description="대표 분류: forest · sea · oreum · tea"),
+    party: Party | None = PARTY_QUERY,
     page: int = Query(default=1, ge=1),
     size: int = Query(default=20, ge=1, le=50),
     repo=Depends(get_repo),
 ):
     """웰니스 프로그램을 운영하는 숙소 목록"""
-    items, total = repo.list_stays(category=category, page=page, size=size)
+    items, total = repo.list_stays(category=category, party=party, page=page, size=size)
+    return {"items": items, "total": total, "page": page, "size": size}
+
+
+@router.get("/places", response_model=WellnessPlaceList)
+def list_places(
+    kind: PlaceKind | None = Query(default=None, description="cafe 카페 · restaurant 식당"),
+    party: Party | None = PARTY_QUERY,
+    page: int = Query(default=1, ge=1),
+    size: int = Query(default=20, ge=1, le=50),
+    repo=Depends(get_repo),
+):
+    """웰니스 카페 · 식당 목록"""
+    items, total = repo.list_places(kind=kind, party=party, page=page, size=size)
     return {"items": items, "total": total, "page": page, "size": size}
 
 
@@ -77,6 +101,10 @@ def get_wellness(program_id: int, repo=Depends(get_repo)):
 
 @router.post("/course", response_model=WellnessCourse)
 def wellness_course(request: WellnessCourseRequest, repo=Depends(get_repo)):
-    """오늘 컨디션(활력 · 스트레스 · 수면)과 선호도(분류 · 계절 · 예산 · 길이)로 하루 코스를 짭니다."""
-    programs, _ = repo.list_wellness(season=request.season, size=50)
-    return {**make_course(programs, request), "notice": WELLNESS_NOTICE}
+    """오늘 컨디션(활력 · 스트레스 · 수면)과 선호도(분류 · 계절 · 혼자/단체 · 예산 · 길이)로 하루 코스를 짜고,
+    코스 근처의 웰니스 식당 · 카페도 함께 추천합니다."""
+    programs, _ = repo.list_wellness(season=request.season, party=request.party, size=50)
+    course = make_course(programs, request)
+    places, _ = repo.list_places(party=request.party, size=50)
+    meals = pick_meals(places, [step["program"] for step in course["steps"]], request.party)
+    return {**course, "meals": meals, "notice": WELLNESS_NOTICE}
