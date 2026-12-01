@@ -71,6 +71,17 @@
 | GET | `/me/trips` | 필요 | 저장한 일정 목록 |
 | POST | `/me/trips` | 필요 | 일정 저장 |
 | DELETE | `/me/trips/{id}` | 필요 | 일정 삭제 |
+| GET | `/wellness/meta` | - | 웰니스 주제 요약 · 선택지 · 안내 글 |
+| GET | `/wellness` | - | 웰니스 체험 프로그램 목록 |
+| GET | `/wellness/{id}` | - | 프로그램 하나 (숫자만, 없으면 404) |
+| GET | `/wellness/stays` | - | 웰니스 숙소 목록 |
+| GET | `/wellness/stays/{id}` | - | 숙소 하나 + 운영하는 프로그램 (없으면 404) |
+| GET | `/wellness/places` | - | 웰니스 카페 · 식당 목록 |
+| GET | `/wellness/products` | - | 집에서 이어 가는 웰니스 제품 |
+| POST | `/wellness/needs` | - | 나에게 필요한 쉼 찾기 (저장 안 함) |
+| POST | `/wellness/course` | - | 컨디션 · 선호도로 하루 웰니스 코스 |
+
+웰니스 주소의 자세한 모양은 맨 아래 [웰니스 (내 주제)](#웰니스-내-주제) 에 있습니다.
 
 ### GET /status
 
@@ -180,3 +191,174 @@
 - `GET /me/trips` → `[ { "id": 3, "title": "부모님과 제주", "itinerary": [ ... ], "created_at": "2026-12-01T03:00:00+00:00" } ]`
 - `POST /me/trips` 요청 `{ "title": "부모님과 제주", "itinerary": [ ... ] }` → `201` 저장된 일정
 - `DELETE /me/trips/3` → `204` (내 일정이 아니면 404)
+
+## 웰니스 (내 주제)
+
+주제 **"제주 웰니스 체험 프로그램, 치유 관광"** 의 주소입니다. 모두 로그인 없이 쓸 수 있습니다.
+
+- 데이터는 학습용 **예시(더미) 데이터**입니다. 프로그램 20 · 숙소 8 · 카페/식당 10 · 제품 14건 (`api/data/*.json` → `supabase/migrations/100~104`).
+- 문장은 한국어로 오고, 화면이 다른 언어로 바꿀 수 있도록 **코드**가 함께 옵니다(`understood_codes`, `reason_code` + `reason_params`, `tip_codes`, `when_code`). 화면은 코드가 사전에 있으면 그 언어 문장을, 없으면 한국어 문장을 보여 줍니다.
+- 응답의 `notice`(학습용 · 의학적 진단 아님 안내)는 화면에 꼭 보여 줍니다.
+
+### 공통 값
+
+| 이름 | 값 |
+|---|---|
+| 분류 `category` | `forest` 숲 · `sea` 바다 · `oreum` 오름 · `tea` 차·온천·스파 |
+| 계절 `season` | `봄` · `여름` · `가을` · `겨울` |
+| 함께 가는 사람 `party` | `solo` 혼자 · `group` 단체 |
+| 움직임 `intensity` | `static` 정적 · `light` 가벼운 동적 · `active` 동적 |
+| 혼자/함께 `social` | `solo` 혼자 하는 · `together` 함께 하는 · `both` 둘 다 |
+| 카페/식당 `kind` | `cafe` · `restaurant` |
+| 제품 `kind` | `tea` · `aroma` · `bath` · `sleep` · `move` · `care` · `mind` · `together` |
+| 효과 `benefit` | `마음 안정` · `수면` · `몸 이완` · `활력` · `기분 전환` · `관계·소속감` |
+
+### WellnessProgram (웰니스 체험 프로그램)
+
+```json
+{
+  "id": 1,
+  "source_id": "JW001",
+  "category": "forest",
+  "category_label": "숲",
+  "title": "사려니숲길 숲 명상 걷기",
+  "program": "안개 숲 걷기 명상",
+  "address": "제주특별자치도 제주시 조천읍 교래리",
+  "lat": 33.4223,
+  "lng": 126.6215,
+  "image_url": "https://images.unsplash.com/photo-...",
+  "image_credit": "Unsplash License",
+  "overview": "삼나무가 빽빽한 숲길을 천천히 걸으며 ...",
+  "duration": "2시간",
+  "level": "쉬움",
+  "price": 25000,
+  "rating": 4.8,
+  "seasons": ["봄", "여름", "가을"],
+  "party": ["solo", "group"],
+  "intensity": "light",
+  "social": "both",
+  "benefits": ["마음 안정", "기분 전환"],
+  "tel": "064-000-0001"
+}
+```
+
+- `source_id` 는 데이터 파일의 번호입니다. 화면은 이 값으로 번역(`content.*.ts`)을 찾습니다.
+- `duration` 은 `"2시간"`, `"1.5시간"`, `"1박"` 같은 글자입니다.
+
+### WellnessStay (숙소) · WellnessPlace (카페 · 식당) · WellnessProduct (제품)
+
+프로그램과 같은 칸(`id`, `source_id`, `category`, `category_label`, `title`, `address`, `lat`, `lng`, `image_url`, `image_credit`, `overview`, `rating`, `tel`)에 아래가 더해집니다.
+
+- 숙소: `stay_type`(예: "숲속 스테이"), `price_per_night`, `amenities`(편의시설 글자 목록), `program_ids`(운영하는 프로그램의 `source_id`), `party`
+- 카페 · 식당: `kind`, `kind_label`, `menu`, `avg_price`, `party`, `group_note`(단체 안내, 없으면 `null`), `tags`
+- 제품: 주소 · 좌표 · 분류 · 전화 없이 `id`, `source_id`, `kind`, `title`, `overview`, `how_to`(쓰는 법), `benefits`, `intensity`, `social`, `price`, `rating`, `image_url`, `image_credit`
+
+### GET /wellness/meta
+
+```json
+{
+  "topic": { "title": "제주 웰니스 체험 프로그램, 치유 관광", "question": "...", "target": "...", "scope": "...", "story": "...", "official": "https://www.data.go.kr/..." },
+  "categories": [ { "id": "forest", "label": "숲" }, ... ],
+  "seasons": ["봄", "여름", "가을", "겨울"],
+  "parties": [ { "id": "solo", "label": "혼자" }, { "id": "group", "label": "단체" } ],
+  "place_kinds": [ { "id": "cafe", "label": "카페" }, { "id": "restaurant", "label": "식당" } ],
+  "intensities": [ { "id": "static", "label": "정적" }, ... ],
+  "socials": [ { "id": "solo", "label": "혼자 하는" }, ... ],
+  "notice": "학습용 결과물입니다(공식 안내 아님). ..."
+}
+```
+
+### 목록 네 곳
+
+| 주소 | 쿼리(모두 선택) |
+|---|---|
+| `GET /wellness` | `category`, `season`('사계절' 프로그램도 함께 나옴), `party`, `intensity`, `page`, `size` |
+| `GET /wellness/stays` | `category`, `party`, `page`, `size` |
+| `GET /wellness/places` | `kind`, `party`, `page`, `size` |
+| `GET /wellness/products` | `kind`, `benefit`, `page`, `size` |
+
+- `page` 는 1부터, `size` 는 1~50(기본 20). 응답은 관광지 목록과 같은 모양입니다: `{ "items": [ ... ], "total": 20, "page": 1, "size": 20 }`
+- 정해진 값이 아닌 쿼리(예: `category=mountain`)는 `422`.
+
+### GET /wellness/{id} · GET /wellness/stays/{id}
+
+- `/wellness/1` → WellnessProgram. 없으면 `404` `{ "detail": "웰니스 프로그램을 찾을 수 없습니다." }`
+- `/wellness/stays/1` → 숙소 + `"programs": [ WellnessProgram, ... ]`(그 숙소가 운영하는 프로그램). 없으면 `404` `{ "detail": "숙소를 찾을 수 없습니다." }`
+- 프로그램 번호는 **숫자만** 받습니다. 그래서 `/wellness/stays` · `/wellness/products` 같은 글자 주소와 섞이지 않습니다.
+
+### POST /wellness/needs — 나에게 필요한 쉼 찾기
+
+요청(모두 1~5, 기본 3. 범위를 벗어나면 `422`):
+
+```json
+{
+  "energy": 2, "tension": 4, "sleep": 2, "stress": 4,
+  "mood": 2, "interest": 2, "social_energy": 2, "loneliness": 2,
+  "season": "겨울"
+}
+```
+
+- 몸: `energy` 에너지 · `tension` 긴장 · `sleep` 잠 / 마음: `stress` · `mood` 가라앉음 · `interest` 흥미 줄어듦 / 관계: `social_energy` 어울리고 싶은 정도 · `loneliness` 외로움. `season` 은 선택.
+- 답변은 **저장하지 않습니다**.
+
+응답:
+
+```json
+{
+  "type": { "id": "body", "emoji": "♨️", "title": "몸을 풀어 줄 때예요", "description": "..." },
+  "understood": ["몸의 에너지가 낮아요 → ...", ...],
+  "understood_codes": ["needs.low_energy", ...],
+  "gauges": [ { "label": "몸의 여유", "value": 25, "hint": "에너지 · 긴장 · 수면" }, ... ],
+  "solo": [ { "reason": "'몸 이완'에 좋은 정적 프로그램이에요.", "reason_code": "pick.benefit", "reason_params": { "benefit": "몸 이완", "intensity": "static" }, "program": WellnessProgram }, ... ],
+  "together": [ ...solo 와 같은 모양... ],
+  "products": [ { "reason": "...", "reason_code": "product.benefit", "reason_params": { "benefit": "몸 이완" }, "product": WellnessProduct }, ... ],
+  "care": null,
+  "course_hint": { "energy": 2, "stress": 4, "sleep": 2, "prefer": ["tea", "forest"] },
+  "notice": "이 결과는 여행 추천을 위한 자기 점검이며 의학적 진단이 아닙니다. 답변은 저장하지 않습니다."
+}
+```
+
+- `gauges` 는 몸 · 마음 · 관계 세 개, `value` 는 0~100.
+- `solo`(혼자 하는 쉼) · `together`(함께 하는 쉼)는 각각 3개까지, `products` 는 4개까지.
+- `care` 는 `mood` · `interest` 가 모두 높을 때(하나는 5, 다른 하나는 4 이상)만 옵니다: `{ "message": "...", "contacts": ["정신건강 위기상담 1577-0199 (24시간)", "자살예방 상담전화 109 (24시간)"] }`. 화면은 이 안내를 결과 맨 위에 보여 줍니다.
+- `course_hint` 는 "이 결과로 코스 만들기"에 그대로 넘기는 값입니다(`POST /wellness/course` 요청의 일부).
+
+### POST /wellness/course — 컨디션 맞춤 하루 코스
+
+요청(컨디션만 넣어도 됩니다):
+
+```json
+{
+  "energy": 2, "stress": 4, "sleep": 2,
+  "mobility": "normal",
+  "prefer": ["forest"], "avoid": [],
+  "season": "겨울", "party": "solo",
+  "length": "half", "budget": 100000
+}
+```
+
+- `energy` · `stress` · `sleep` 은 1~5(기본 3). `mobility`: `easy`(걷기 부담 적게) · `normal`.
+- `length`: `half` 2곳 · `day` 3곳(기본) · `long` 4곳(1박 포함 가능). `budget` 은 1인 총예산(원), 없으면 제한 없음.
+
+응답:
+
+```json
+{
+  "understood": ["많이 지쳐 있어요 → 걷기 부담이 적은 쉼 위주로 골랐어요.", ...],
+  "understood_codes": ["course.tired", ...],
+  "steps": [
+    { "order": 1, "slot": "낮", "move_km": 0.0, "reason": "지친 몸에 부담이 적은 쉼 프로그램이에요.", "reason_code": "reason.gentle", "reason_params": {}, "program": WellnessProgram }
+  ],
+  "meals": [
+    { "when": "점심", "when_code": "meal.lunch", "reason": "코스 중간에 들르기 좋은 웰니스 식당이에요. ...", "reason_code": "meal.lunch", "move_km": 13.9, "place": WellnessPlace }
+  ],
+  "total_price": 90000,
+  "total_move_km": 10.2,
+  "tips": ["운영 시간 · 요금은 바뀔 수 있어요. ..."],
+  "tip_codes": ["tip.official"],
+  "notice": "학습용 결과물입니다(공식 안내 아님). 프로그램 · 가격 · 평점은 샘플 더미 데이터입니다."
+}
+```
+
+- `slot`: `아침` · `낮` · `저녁`. `move_km` 는 앞 장소에서의 직선거리입니다.
+- 코스에는 DB 에 있는 프로그램만 들어갑니다. `meals` 는 코스 근처의 웰니스 카페 · 식당입니다.
