@@ -12,6 +12,7 @@
   list_stays(category, page, size, party) → (숙소 목록, 전체 개수)
   get_stay(stay_id) → 한 숙소 또는 None
   list_places(kind, party, page, size) → (카페 · 식당 목록, 전체 개수)
+  list_products(kind, benefit, page, size) → (집에서 쓰는 웰니스 제품, 전체 개수)
 """
 
 from functools import lru_cache
@@ -90,6 +91,17 @@ class SupabaseRepo:
     def get_stay(self, stay_id: int):
         result = self.db.table("wellness_stays").select("*").eq("id", stay_id).limit(1).execute()
         return result.data[0] if result.data else None
+
+    # ---------- 집에서 이어 가는 웰니스 제품 ----------
+    def list_products(self, kind=None, benefit=None, page=1, size=20):
+        query = self.db.table("wellness_products").select("*", count="exact")
+        if kind:
+            query = query.eq("kind", kind)
+        if benefit:
+            query = query.contains("benefits", [benefit])
+        start = (page - 1) * size
+        result = query.order("id").range(start, start + size - 1).execute()
+        return result.data, result.count or 0
 
     # ---------- 웰니스 카페 · 식당 ----------
     def list_places(self, kind=None, party=None, page=1, size=20):

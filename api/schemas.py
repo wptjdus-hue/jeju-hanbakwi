@@ -271,6 +271,46 @@ class NeedsResult(BaseModel):
     gauges: list[NeedsGauge]
     solo: list[NeedsPick]          # 혼자 하는 쉼
     together: list[NeedsPick]      # 함께 하는 쉼
+    products: list["ProductPick"] = []   # 집에서 이어 가는 웰니스 제품
     care: NeedsCare | None = None  # 기분 · 흥미 점수가 모두 높을 때만
     course_hint: NeedsCourseHint
     notice: str
+
+
+# ---------- 집에서 이어 가는 웰니스 제품 ----------
+class WellnessProduct(BaseModel):
+    id: int
+    source_id: str
+    kind: str                     # tea · aroma · bath · sleep · move · care · mind · together
+    title: str
+    overview: str = ""
+    how_to: str = ""              # 쓰는 방법 한 줄
+    benefits: list[str] = []
+    intensity: str = "static"
+    social: str = "solo"
+    price: int = 0
+    rating: float | None = None
+    image_url: str | None = None
+    image_credit: str | None = None
+
+
+class WellnessProductList(BaseModel):
+    items: list[WellnessProduct]
+    total: int
+    page: int
+    size: int
+
+
+class ProductPick(BaseModel):
+    reason: str                   # 한국어
+    reason_code: str = ""         # 번역용 코드 (product.benefit · product.together · product.rating)
+    reason_params: dict[str, str] = {}
+    product: WellnessProduct
+
+
+# NeedsResult 가 뒤에 정의된 ProductPick 을 가리키므로, 다 정의한 뒤 한 번 더 맞춰 둡니다.
+NeedsResult.model_rebuild()
+
+
+ProductKind = Literal["tea", "aroma", "bath", "sleep", "move", "care", "mind", "together"]
+Benefit = Literal["마음 안정", "수면", "몸 이완", "활력", "기분 전환", "관계·소속감"]

@@ -2,6 +2,9 @@
 // (main 브랜치의 web/src/lib/api.ts 와 같은 방식. 새 서버 주소를 쓰려면 여기에 함수를 하나 더하세요)
 import { buildQuery } from "./format";
 import type {
+  Benefit,
+  ProductKind,
+  WellnessProductList,
   Course,
   CourseRequest,
   Season,
@@ -91,7 +94,12 @@ export function getStay(id: number | string): Promise<WellnessStayDetail> {
   return request<WellnessStayDetail>(`/wellness/stays/${encodeURIComponent(String(id))}`);
 }
 
-/** 나에게 필요한 쉼 찾기 (몸 · 마음 · 관계 → 유형 + 혼자/함께 추천). 답변은 서버에 저장되지 않습니다. */
+/** 집에서 이어 가는 웰니스 제품 (효과 · 종류로 거르기) */
+export function listProducts(params: { benefit?: Benefit | null; kind?: ProductKind | null } = {}): Promise<WellnessProductList> {
+  return request<WellnessProductList>(`/wellness/products${buildQuery({ ...params, size: 50 })}`);
+}
+
+/** 나에게 필요한 쉼 찾기 (몸 · 마음 · 관계 → 유형 + 혼자/함께 추천 + 제품). 답변은 서버에 저장되지 않습니다. */
 export function findNeeds(body: NeedsRequest): Promise<NeedsResult> {
   return request<NeedsResult>("/wellness/needs", { method: "POST", body: JSON.stringify(body) });
 }

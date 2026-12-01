@@ -52,3 +52,4 @@ class FakeRepo(SampleRepo):
         self.wellness = [dict(w) for w in self.wellness]
         self.stays = [dict(s) for s in self.stays]
         self.places = [dict(p) for p in self.places]
+        self.products = [dict(p) for p in self.products]

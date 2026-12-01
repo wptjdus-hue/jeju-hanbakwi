@@ -26,6 +26,9 @@ STAY_COLUMNS = ["source_id", "category", "category_label", "stay_type", "title",
                 "image_url", "image_credit", "overview", "price_per_night", "rating", "amenities", "program_ids",
                 "party", "tel"]
 
+PRODUCT_COLUMNS = ["source_id", "kind", "title", "overview", "how_to", "benefits", "intensity", "social",
+                   "price", "rating", "image_url", "image_credit"]
+
 PLACE_COLUMNS = ["source_id", "kind", "kind_label", "category", "category_label", "title", "menu", "address", "lat", "lng",
                  "image_url", "image_credit", "overview", "avg_price", "rating", "party", "group_note", "tags", "tel"]
 
@@ -34,6 +37,7 @@ TARGETS = [
     ("wellness_programs.json", "seed_wellness.sql", "wellness_programs", COLUMNS, "제주 웰니스 샘플 프로그램", "103_wellness_needs.sql"),
     ("wellness_stays.json", "seed_wellness_stays.sql", "wellness_stays", STAY_COLUMNS, "웰니스 프로그램을 운영하는 샘플 숙소", "102_wellness_places_party.sql"),
     ("wellness_places.json", "seed_wellness_places.sql", "wellness_places", PLACE_COLUMNS, "웰니스 카페 · 식당 샘플", "102_wellness_places_party.sql"),
+    ("wellness_products.json", "seed_wellness_products.sql", "wellness_products", PRODUCT_COLUMNS, "집에서 쓰는 웰니스 제품 샘플", "104_wellness_products.sql"),
 ]
 
 

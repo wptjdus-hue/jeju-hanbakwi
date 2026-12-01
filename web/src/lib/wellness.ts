@@ -293,6 +293,7 @@ export type NeedsResult = {
   gauges: { label: string; value: number; hint: string }[];
   solo: NeedsPick[];
   together: NeedsPick[];
+  products?: ProductPick[]; // 집에서 이어 가는 웰니스 제품
   care: { message: string; contacts: string[] } | null;
   course_hint: { energy: number; stress: number; sleep: number; prefer: WellnessCategoryId[] };
   notice: string;
@@ -360,4 +361,36 @@ export function requestFromQuery(get: (key: string) => string | null): CourseReq
     .map((c) => parseCategory(c))
     .filter((c): c is WellnessCategoryId => c !== null);
   return { ...DEFAULT_REQUEST, energy: level("energy"), stress: level("stress"), sleep: level("sleep"), prefer, party: parseParty(get("party")) };
+}
+
+// ---------- 집에서 이어 가는 웰니스 제품 ----------
+export type ProductKind = "tea" | "aroma" | "bath" | "sleep" | "move" | "care" | "mind" | "together";
+
+export type WellnessProduct = {
+  id: number;
+  source_id: string;
+  kind: ProductKind;
+  title: string;
+  overview: string;
+  how_to: string;
+  benefits: string[];
+  intensity: Intensity;
+  social: Social;
+  price: number;
+  rating: number | null;
+  image_url: string | null;
+  image_credit: string | null;
+};
+
+export type WellnessProductList = { items: WellnessProduct[]; total: number; page: number; size: number };
+
+export type ProductPick = { reason: string; reason_code?: string; reason_params?: Record<string, string>; product: WellnessProduct };
+
+/** 효과 이름 (서버 constants.BENEFITS 와 같음). 값은 한국어 그대로 주소에 쓰고, 보이는 이름만 번역합니다. */
+export const BENEFITS = ["마음 안정", "수면", "몸 이완", "활력", "기분 전환", "관계·소속감"] as const;
+export type Benefit = (typeof BENEFITS)[number];
+
+/** 주소의 ?benefit= 값이 아는 효과인지. 모르는 값이면 null (모든 효과) */
+export function parseBenefit(value: string | null): Benefit | null {
+  return BENEFITS.includes(value as Benefit) ? (value as Benefit) : null;
 }

@@ -5,8 +5,9 @@
 // 답변은 서버에 저장되지 않고, 추천 계산에만 쓰입니다.
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, ArrowRight, HeartHandshake, Loader2, Lock, Phone, RotateCcw, Search, User, Users } from "lucide-react";
+import { AlertCircle, ArrowRight, HeartHandshake, Home as HomeIcon, Loader2, Lock, Phone, RotateCcw, Search, User, Users } from "lucide-react";
 import { useI18n } from "@/components/I18nProvider";
+import { ProductCard } from "@/components/ProductCard";
 import { btnOutline, btnPrimary, card, chip } from "@/components/ui";
 import { WellnessCard } from "@/components/WellnessCard";
 import { errorMessage, findNeeds } from "@/lib/api";
@@ -131,7 +132,7 @@ export default function NeedsPage() {
 }
 
 function Result({ result, resultRef }: { result: NeedsResult; resultRef: React.RefObject<HTMLElement | null> }) {
-  const { t, server } = useI18n();
+  const { t, server, label } = useI18n();
   const typeKey = result.type.id as "connect" | "sunlight" | "release" | "body" | "calm" | "balanced";
 
   return (
@@ -190,6 +191,37 @@ function Result({ result, resultRef }: { result: NeedsResult; resultRef: React.R
         <PickColumn title={t("needs.col_solo")} hint={t("needs.col_solo_hint")} Icon={User} picks={result.solo} />
         <PickColumn title={t("needs.col_together")} hint={t("needs.col_together_hint")} Icon={Users} picks={result.together} />
       </div>
+
+      {/* 집에서 이어 가는 웰니스: 컨디션에 맞춘 제품 */}
+      {result.products && result.products.length > 0 && (
+        <section aria-label={t("needs.products_title")} className="space-y-3 rounded-card bg-fuchsia-50/50 p-4 ring-1 ring-fuchsia-100 md:p-5">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h3 className="flex items-center gap-2 text-lg font-bold">
+                <HomeIcon size={18} aria-hidden="true" />
+                {t("needs.products_title")}
+              </h3>
+              <p className="text-sm text-muted">{t("needs.products_hint")}</p>
+            </div>
+            <Link href="/products" className="text-sm font-semibold text-secondary hover:underline">
+              {t("needs.to_products")} →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {result.products.map((pick) => (
+              <ProductCard
+                key={pick.product.id}
+                product={pick.product}
+                reason={server(pick.reason_code, pick.reason, {
+                  ...pick.reason_params,
+                  benefit: pick.reason_params?.benefit ? label("benefit", pick.reason_params.benefit) : "",
+                })}
+              />
+            ))}
+          </div>
+          <p className="text-[11px] text-muted">{t("products.notice")}</p>
+        </section>
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         <Link href={courseLink(result.course_hint)} className={`${btnPrimary} px-6 py-3`}>

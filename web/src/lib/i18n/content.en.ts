@@ -266,4 +266,76 @@ export const contentEn: LangContent = {
       overview: "A street lined with restaurants grilling Jeju black pork.",
     },
   },
+  products: {
+    JH001: {
+      title: "Jeju Green Tea Bag Set",
+      sub: "Steep in 80℃ water for 2 minutes",
+      overview: "Green tea grown in Jeju's tea fields, in tea bags. Brew a cup in the afternoon and take a short break.",
+    },
+    JH002: {
+      title: "Bedtime Herbal Tea Blend",
+      sub: "An hour before bed, steep in hot water for 5 minutes",
+      overview: "An evening tea blending caffeine-free herbs with tangerine peel. Drink it warm before you go to sleep.",
+    },
+    JH003: {
+      title: "Jeju Roasted Barley · Buckwheat Tea",
+      sub: "1 tea bag in boiling water, 3–5 minutes",
+      overview: "A tea made from nutty roasted barley and buckwheat. An everyday tea that feels easy on the stomach after meals.",
+    },
+    JH004: {
+      title: "Cedar Forest Aroma Oil",
+      sub: "2–3 drops in a diffuser",
+      overview: "A woody oil that recalls a cedar forest path. One or two drops in your room create a forest-meditation mood.",
+    },
+    JH005: {
+      title: "Tangerine Aroma Roll-On",
+      sub: "Lightly on your wrists · back of the neck",
+      overview: "A dab of fresh tangerine scent on your wrist. A small habit to lift your mood on a sluggish afternoon.",
+    },
+    JH006: {
+      title: "Volcanic Scoria Foot & Bath Salt",
+      sub: "One spoonful in warm water, 15-minute foot bath",
+      overview: "Bath salt with Jeju volcanic scoria (songi). Soak your feet in warm water and let go of the day's tension.",
+    },
+    JH007: {
+      title: "Sleep Mask & Pillow Mist",
+      sub: "Spray twice on your pillow before bed",
+      overview: "A set of a soft eye mask that blocks out light and a mist with a gentle scent to spray on your pillow.",
+    },
+    JH008: {
+      title: "Foam Roller · Stretching Band",
+      sub: "10 minutes a day, roll slowly",
+      overview: "A basic tool set for slowly loosening stiff shoulders and lower back at home. Comes with simple follow-along cards.",
+    },
+    JH009: {
+      title: "Home Yoga Mat",
+      sub: "Follow a 15-minute morning beach yoga video",
+      overview: "A non-slip mat that makes it easy to start morning yoga · stretching in your living room.",
+    },
+    JH010: {
+      title: "Camellia Oil Hand Cream",
+      sub: "Press gently on your palms · between your fingers",
+      overview: "Hand cream with Jeju camellia oil. A one-minute rest, slowly massaging your hands as you apply it.",
+    },
+    JH011: {
+      title: "Mind Journal",
+      sub: "Write 3 lines before bed",
+      overview: "Three lines a day of gratitude · mood notes. Helps you practice setting down tangled thoughts on paper.",
+    },
+    JH012: {
+      title: "Jeju Sea · Forest Sound Meditation Audio",
+      sub: "Listen for 10 minutes somewhere quiet",
+      overview: "A 10-minute meditation recording (download) of waves · wind · forest birdsong. Put on your earphones and close your eyes.",
+    },
+    JH013: {
+      title: "Camellia-Scented Soy Candle",
+      sub: "Light it for 30 minutes in the evening, without your phone",
+      overview: "A soybean wax candle with a soft floral scent. Light it and make an evening hour where you put your phone down.",
+    },
+    JH014: {
+      title: "Conversation Card Game for Sharing",
+      sub: "2–6 players, 20 minutes a round",
+      overview: "A game where family · friends take turns drawing question cards and talking. Share how you feel without pressure.",
+    },
+  },
 };

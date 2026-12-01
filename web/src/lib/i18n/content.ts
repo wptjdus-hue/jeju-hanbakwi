@@ -5,19 +5,20 @@
 //   stays     JS001~  title · sub(숙소 종류) · overview · extra(편의시설, 데이터와 같은 순서)
 //   places    JP001~  title · sub(대표 메뉴) · overview · note(인원 안내)
 //   spots     1~12    title · overview(한 줄 소개)
+//   products  JH001~  title · sub(쓰는 방법) · overview
 import { contentEn } from "./content.en";
 import { contentJa } from "./content.ja";
 import { contentZh } from "./content.zh";
 
 export type ContentEntry = { title: string; sub?: string; overview?: string; extra?: string[]; note?: string };
-export type LangContent = Record<"programs" | "stays" | "places" | "spots", Record<string, ContentEntry>>;
+export type LangContent = Record<"programs" | "stays" | "places" | "spots" | "products", Record<string, ContentEntry>>;
 
 type Lang = "en" | "zh" | "ja";
 const BY_LANG: Record<Lang, LangContent> = { en: contentEn, zh: contentZh, ja: contentJa };
 
 // CONTENT[kind][id][lang] 모양으로 바꿔 둡니다.
 function build() {
-  const kinds = ["programs", "stays", "places", "spots"] as const;
+  const kinds = ["programs", "stays", "places", "spots", "products"] as const;
   const out = {} as Record<(typeof kinds)[number], Record<string, Partial<Record<Lang, ContentEntry>>>>;
   for (const kind of kinds) {
     out[kind] = {};

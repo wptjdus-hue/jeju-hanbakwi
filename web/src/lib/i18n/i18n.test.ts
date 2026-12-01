@@ -20,6 +20,7 @@ function apiData<T>(name: string): Items<T> {
 const programs = apiData<{ source_id: string }>("wellness_programs.json");
 const stays = apiData<{ source_id: string; amenities: string[] }>("wellness_stays.json");
 const places = apiData<{ source_id: string }>("wellness_places.json");
+const products = apiData<{ source_id: string }>("wellness_products.json");
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
 describe("사전: 영어 · 중국어 · 일본어가 한국어와 같은 모양", () => {
@@ -89,6 +90,7 @@ describe("데이터 번역", () => {
     stays: stays.items.map((i) => i.source_id),
     places: places.items.map((i) => i.source_id),
     spots: spots.map((s) => String(s.id)),
+    products: products.items.map((i) => i.source_id),
   };
 
   for (const kind of Object.keys(ids) as (keyof typeof ids)[]) {

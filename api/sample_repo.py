@@ -33,6 +33,7 @@ class SampleRepo:
         self.wellness = [{"id": i, **item} for i, item in enumerate(_load("wellness_programs.json")["items"], start=1)]
         self.stays = [{"id": i, **item} for i, item in enumerate(_load("wellness_stays.json")["items"], start=1)]
         self.places = [{"id": i, **item} for i, item in enumerate(_load("wellness_places.json")["items"], start=1)]
+        self.products = [{"id": i, **item} for i, item in enumerate(_load("wellness_products.json")["items"], start=1)]
 
     # ---------- 관광지 ----------
     def list_spots(self, page=1, size=20):
@@ -65,6 +66,11 @@ class SampleRepo:
 
     def get_stay(self, stay_id: int):
         return next((s for s in self.stays if s["id"] == stay_id), None)
+
+    # ---------- 집에서 이어 가는 웰니스 제품 ----------
+    def list_products(self, kind=None, benefit=None, page=1, size=20):
+        rows = [p for p in self.products if (not kind or p["kind"] == kind) and (not benefit or benefit in p["benefits"])]
+        return _page(rows, page, size)
 
     # ---------- 웰니스 카페 · 식당 ----------
     def list_places(self, kind=None, party=None, page=1, size=20):
