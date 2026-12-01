@@ -1,7 +1,9 @@
 "use client";
 
 // 홈: 인사 + 검색바 → 테마 칩 → "지금 가기 좋은 곳"
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ArrowRight, Leaf } from "lucide-react";
 import { SearchBar } from "@/components/SearchBar";
 import { SpotCard } from "@/components/SpotCard";
 import { ThemeChips } from "@/components/ThemeChips";
@@ -21,6 +23,19 @@ export default function HomePage() {
         <p className="text-sm text-muted">만든 사람: {BRAND.author}</p>
         <SearchBar onSearch={(q) => router.push(`/explore${buildQuery({ q })}`)} />
       </section>
+
+      {/* 내 주제: 컨디션 맞춤 웰니스 코스로 가는 입구 */}
+      <Link
+        href="/course"
+        className="flex items-center gap-4 rounded-card bg-linear-to-br from-emerald-700 to-teal-700 p-5 text-white transition-opacity hover:opacity-95"
+      >
+        <Leaf size={32} className="shrink-0" aria-hidden="true" />
+        <span className="flex-1">
+          <span className="block text-xs font-semibold text-emerald-100">제주 웰니스 체험 프로그램, 치유 관광</span>
+          <span className="block text-lg font-bold">오늘 컨디션에 맞는 웰니스 코스 만들기</span>
+        </span>
+        <ArrowRight size={22} aria-hidden="true" />
+      </Link>
 
       <section aria-label="테마" className="space-y-3">
         <h2 className="text-lg font-bold">테마로 찾기</h2>
