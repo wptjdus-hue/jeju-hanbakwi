@@ -5,7 +5,8 @@ import { I18nProvider } from "@/components/I18nProvider";
 import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: { default: `${BRAND.name} - ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
+  // 홈 탭: "숨 고르러, 제주 | 제주 한 바퀴" / 다른 화면 탭: "웰니스 숙소 | 제주 한 바퀴"
+  title: { default: `${BRAND.tagline} | ${BRAND.name}`, template: `%s | ${BRAND.name}` },
   description: BRAND.description,
 };
 
