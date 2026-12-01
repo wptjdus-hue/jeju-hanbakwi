@@ -356,4 +356,18 @@ export const en: Dict = {
   "map.detail": "See details",
   "map.hint": "Tap a pin to see its name and a link. Use the chips above to show or hide each type.",
   "map.partial": "Some data couldn't be loaded, so only what we received is shown.",
+
+  // ---------- 브라우저 탭 제목 ----------
+  "tab.home": "Catch your breath, Jeju",
+  "tab.explore": "Explore",
+  "tab.spot_detail": "Sight details",
+  "tab.needs": "Find the rest you need",
+  "tab.wellness": "Wellness programs",
+  "tab.wellness_detail": "Wellness program details",
+  "tab.stays": "Wellness stays",
+  "tab.stay_detail": "Wellness stay details",
+  "tab.places": "Wellness cafés & restaurants",
+  "tab.products": "Wellness to continue at home",
+  "tab.course": "My wellness course",
+  "tab.map": "Jeju Wellness Map",
 };

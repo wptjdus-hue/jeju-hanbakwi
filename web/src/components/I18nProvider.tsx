@@ -4,6 +4,7 @@
 // 서버에서 처음 그릴 때는 늘 한국어로 그리고, 브라우저에서 기억해 둔 언어로 바꿉니다(useSyncExternalStore).
 // → 서버와 브라우저의 첫 화면이 같아서 hydration 오류가 나지 않습니다.
 import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import {
   content as contentOf,
   formatDuration,
@@ -12,6 +13,7 @@ import {
   label as labelOf,
   LANGS,
   serverMessage,
+  tabTitle,
   translate,
   words as wordsOf,
   type ContentKind,
@@ -81,6 +83,21 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = LANGS.find((l) => l.id === lang)?.htmlLang ?? "ko";
   }, [lang]);
+
+  // 브라우저 탭 제목도 지금 언어로. 서버가 미리 정한 제목(한국어)은 화면을 옮길 때 Next.js 가 다시 써 넣으므로,
+  // <head> 의 바뀜을 지켜보다가 다르면 지금 언어의 제목으로 되돌립니다. (같으면 건드리지 않아 무한 반복이 없습니다)
+  const pathname = usePathname();
+  useEffect(() => {
+    const wanted = tabTitle(lang, pathname);
+    if (!wanted) return;
+    const apply = () => {
+      if (document.title !== wanted) document.title = wanted;
+    };
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
+  }, [lang, pathname]);
 
   const api = useMemo(() => makeApi(lang, setLang), [lang, setLang]);
   return <I18nContext.Provider value={api}>{children}</I18nContext.Provider>;

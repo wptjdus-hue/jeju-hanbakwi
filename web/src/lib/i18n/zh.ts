@@ -356,4 +356,18 @@ export const zh: Dict = {
   "map.detail": "查看详情",
   "map.hint": "点击图钉可查看名称和链接。可用上方的标签显示或隐藏各类地点。",
   "map.partial": "部分数据未能加载，仅显示已获取的地点。",
+
+  // ---------- 브라우저 탭 제목 ----------
+  "tab.home": "来济州，深呼吸",
+  "tab.explore": "探索",
+  "tab.spot_detail": "景点详情",
+  "tab.needs": "寻找我需要的休憩",
+  "tab.wellness": "康养项目",
+  "tab.wellness_detail": "康养项目详情",
+  "tab.stays": "康养住宿",
+  "tab.stay_detail": "康养住宿详情",
+  "tab.places": "康养咖啡馆 · 餐厅",
+  "tab.products": "在家延续的康养",
+  "tab.course": "我的康养路线",
+  "tab.map": "济州康养地图",
 };

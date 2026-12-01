@@ -356,4 +356,18 @@ export const ja: Dict = {
   "map.detail": "詳しく見る",
   "map.hint": "ピンを押すと名前とリンクが表示されます。上のボタンで種類ごとに表示・非表示を切り替えられます。",
   "map.partial": "一部のデータを読み込めなかったため、取得できた場所だけを表示しています。",
+
+  // ---------- 브라우저 탭 제목 ----------
+  "tab.home": "ひと息つきに、済州へ",
+  "tab.explore": "さがす",
+  "tab.spot_detail": "観光地の詳細",
+  "tab.needs": "今の自分に必要な休み方",
+  "tab.wellness": "ウェルネスプログラム",
+  "tab.wellness_detail": "ウェルネスプログラムの詳細",
+  "tab.stays": "ウェルネスの宿",
+  "tab.stay_detail": "ウェルネスの宿の詳細",
+  "tab.places": "ウェルネスカフェ・食堂",
+  "tab.products": "おうちで続けるウェルネス",
+  "tab.course": "わたしのウェルネスコース",
+  "tab.map": "済州ウェルネスマップ",
 };

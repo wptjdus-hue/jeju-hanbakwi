@@ -356,6 +356,20 @@ export const ko = {
   "map.detail": "자세히 보기",
   "map.hint": "핀을 누르면 이름과 바로가기가 나와요. 위의 칩으로 종류를 켜고 끌 수 있어요.",
   "map.partial": "일부 데이터를 불러오지 못해 받아 온 곳만 보여요.",
+
+  // ---------- 브라우저 탭 제목 ----------
+  "tab.home": "숨 고르러, 제주",
+  "tab.explore": "탐색",
+  "tab.spot_detail": "관광지 상세",
+  "tab.needs": "나에게 필요한 쉼 찾기",
+  "tab.wellness": "웰니스 프로그램",
+  "tab.wellness_detail": "웰니스 프로그램 상세",
+  "tab.stays": "웰니스 숙소",
+  "tab.stay_detail": "웰니스 숙소 상세",
+  "tab.places": "웰니스 카페 · 식당",
+  "tab.products": "집에서 이어 가는 웰니스",
+  "tab.course": "나만의 웰니스 코스",
+  "tab.map": "제주 웰니스 지도",
 } as const;
 
 export type MessageKey = keyof typeof ko;

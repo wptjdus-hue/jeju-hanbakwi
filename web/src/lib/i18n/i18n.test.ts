@@ -4,7 +4,29 @@ import { describe, expect, it } from "vitest";
 import spots from "../sample-spots.json";
 import { CONTENT } from "./content";
 import { en } from "./en";
-import { content, formatDuration, formatPrice, isLang, label, serverMessage, translate, words } from "./index";
+import { content, formatDuration, formatPrice, isLang, label, serverMessage, tabTitle, tabTitleKey, translate, words } from "./index";
+
+describe("브라우저 탭 제목", () => {
+  it("주소마다 맞는 제목 키 (상세 주소가 목록보다 먼저)", () => {
+    expect(tabTitleKey("/")).toBe("tab.home");
+    expect(tabTitleKey("/wellness")).toBe("tab.wellness");
+    expect(tabTitleKey("/wellness/3")).toBe("tab.wellness_detail");
+    expect(tabTitleKey("/stays/1")).toBe("tab.stay_detail");
+    expect(tabTitleKey("/spots/12")).toBe("tab.spot_detail");
+    expect(tabTitleKey("/map")).toBe("tab.map");
+    expect(tabTitleKey("/없는주소")).toBeNull();
+  });
+  it("언어마다 '화면 | 브랜드' 모양", () => {
+    expect(tabTitle("ko", "/")).toBe("숨 고르러, 제주 | 제주 한 바퀴");
+    expect(tabTitle("en", "/stays")).toBe(`${translate("en", "tab.stays")} | Jeju Hanbakwi`);
+    expect(tabTitle("ja", "/nowhere")).toBeNull();
+  });
+  it("앱의 모든 화면 주소에 제목이 있다", () => {
+    for (const path of ["/", "/explore", "/spots/1", "/needs", "/wellness", "/wellness/1", "/stays", "/stays/1", "/places", "/products", "/course", "/map"]) {
+      expect(tabTitleKey(path), path).not.toBeNull();
+    }
+  });
+});
 import { ja } from "./ja";
 import { ko } from "./ko";
 import { zh } from "./zh";

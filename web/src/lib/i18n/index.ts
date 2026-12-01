@@ -60,6 +60,34 @@ export function serverMessage(lang: Lang, code: string | undefined, fallback: st
   return translate(lang, `msg.${code}`, params);
 }
 
+// ---------- 브라우저 탭 제목 ----------
+// 주소 → 탭 제목 사전 키. 위에서부터 먼저 맞는 것을 씁니다(상세 주소를 목록 주소보다 먼저).
+const TAB_ROUTES: [RegExp, MessageKey][] = [
+  [/^\/$/, "tab.home"],
+  [/^\/explore\/?$/, "tab.explore"],
+  [/^\/spots\/[^/]+\/?$/, "tab.spot_detail"],
+  [/^\/needs\/?$/, "tab.needs"],
+  [/^\/wellness\/[^/]+\/?$/, "tab.wellness_detail"],
+  [/^\/wellness\/?$/, "tab.wellness"],
+  [/^\/stays\/[^/]+\/?$/, "tab.stay_detail"],
+  [/^\/stays\/?$/, "tab.stays"],
+  [/^\/places\/?$/, "tab.places"],
+  [/^\/products\/?$/, "tab.products"],
+  [/^\/course\/?$/, "tab.course"],
+  [/^\/map\/?$/, "tab.map"],
+];
+
+/** 주소에 맞는 탭 제목 사전 키. 모르는 주소면 null (서버가 정한 제목을 그대로 둠) */
+export function tabTitleKey(pathname: string): MessageKey | null {
+  return TAB_ROUTES.find(([re]) => re.test(pathname))?.[1] ?? null;
+}
+
+/** 탭 제목 전체. 예: "웰니스 숙소 | 제주 한 바퀴", 영어 "Wellness stays | Jeju Hanbakwi" */
+export function tabTitle(lang: Lang, pathname: string): string | null {
+  const key = tabTitleKey(pathname);
+  return key ? `${translate(lang, key)} | ${translate(lang, "brand.name")}` : null;
+}
+
 // ---------- 데이터 번역 ----------
 export type ContentKind = keyof typeof CONTENT;
 
