@@ -1,6 +1,6 @@
-"""내 주제 주소: 제주 웰니스 프로그램. 선택지, 목록(거르기 · 쪽 나눔), 상세. 누구나 볼 수 있습니다.
+"""내 주제 주소: 제주 웰니스 체험 프로그램, 치유 관광. 선택지, 목록(거르기 · 쪽 나눔), 상세. 누구나 볼 수 있습니다.
 
-  GET /wellness/meta                         분류 · 계절 · 학습용 안내 글
+  GET /wellness/meta                         주제 요약 · 분류 · 계절 · 학습용 안내 글
   GET /wellness?category=sea&season=여름      목록 (category, season 은 없어도 됨)
   GET /wellness/{id}                         한 프로그램
 """
@@ -9,11 +9,11 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from constants import SEASONS, WELLNESS_CATEGORIES, WELLNESS_NOTICE
+from constants import SEASONS, WELLNESS_CATEGORIES, WELLNESS_NOTICE, WELLNESS_TOPIC
 from repo import get_repo
 from schemas import WellnessList, WellnessMeta, WellnessProgram
 
-router = APIRouter(prefix="/wellness", tags=["제주 웰니스"])
+router = APIRouter(prefix="/wellness", tags=["제주 웰니스 체험 프로그램, 치유 관광"])
 
 Category = Literal["forest", "sea", "oreum", "tea"]
 Season = Literal["봄", "여름", "가을", "겨울"]
@@ -21,7 +21,7 @@ Season = Literal["봄", "여름", "가을", "겨울"]
 
 @router.get("/meta", response_model=WellnessMeta)
 def wellness_meta():
-    return {"categories": WELLNESS_CATEGORIES, "seasons": SEASONS, "notice": WELLNESS_NOTICE}
+    return {"topic": WELLNESS_TOPIC, "categories": WELLNESS_CATEGORIES, "seasons": SEASONS, "notice": WELLNESS_NOTICE}
 
 
 @router.get("", response_model=WellnessList)

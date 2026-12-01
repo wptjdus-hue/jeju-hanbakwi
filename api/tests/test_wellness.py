@@ -10,6 +10,8 @@ from make_wellness_seed import build_sql, sql_value  # noqa: E402
 
 def test_wellness_meta(client):
     meta = client.get("/wellness/meta").json()
+    assert meta["topic"]["title"] == "제주 웰니스 체험 프로그램, 치유 관광"
+    assert meta["topic"]["official"].startswith("https://www.data.go.kr/")
     assert [c["id"] for c in meta["categories"]] == ["forest", "sea", "oreum", "tea"]
     assert meta["seasons"] == ["봄", "여름", "가을", "겨울"]
     assert "학습용" in meta["notice"]

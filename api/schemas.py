@@ -68,7 +68,17 @@ class WellnessCategory(BaseModel):
     label: str
 
 
+class WellnessTopic(BaseModel):
+    title: str
+    question: str
+    target: str
+    scope: str
+    story: str
+    official: str                 # 공식 출처(공공데이터포털 웰니스관광정보)
+
+
 class WellnessMeta(BaseModel):
+    topic: WellnessTopic
     categories: list[WellnessCategory]
     seasons: list[str]
     notice: str
