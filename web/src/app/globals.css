@@ -40,3 +40,33 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/*
+  홈 표지의 "숨 쉬는 원" — 10초 한 번: 4초 들이쉬기(커짐) → 6초 내쉬기(작아짐).
+  글자 "들이쉬고 / 내쉬고"도 같은 박자로 바뀝니다. 자바스크립트 없이 CSS 만으로 움직입니다.
+*/
+@keyframes breathe {
+  0% { transform: scale(0.72); opacity: 0.55; }
+  40% { transform: scale(1); opacity: 0.95; }
+  100% { transform: scale(0.72); opacity: 0.55; }
+}
+@keyframes breathe-in-text {
+  0%, 36% { opacity: 1; }
+  42%, 96% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes breathe-out-text {
+  0%, 36% { opacity: 0; }
+  42%, 96% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.breathe { animation: breathe 10s ease-in-out infinite; }
+.breathe-in-text { animation: breathe-in-text 10s ease-in-out infinite; }
+.breathe-out-text { animation: breathe-out-text 10s ease-in-out infinite; }
+
+/* 움직임을 줄이는 설정을 켠 사람에게는 원을 멈춰 두고 "숨 고르기" 한 가지 글만 보여 줍니다. */
+@media (prefers-reduced-motion: reduce) {
+  .breathe, .breathe-in-text, .breathe-out-text { animation: none; }
+  .breathe-in-text { opacity: 1; }
+  .breathe-out-text { opacity: 0; }
+}

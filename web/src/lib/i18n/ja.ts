@@ -370,4 +370,14 @@ export const ja: Dict = {
   "tab.products": "おうちで続けるウェルネス",
   "tab.course": "わたしのウェルネスコース",
   "tab.map": "済州ウェルネスマップ",
+
+  // ---------- 홈 표지 ----------
+  "hero.cta_needs": "今の自分に必要な休み方を探す",
+  "hero.cta_course": "わたしのコースをつくる",
+  "hero.cta_map": "地図で見てまわる",
+  "hero.mood": "今日の気分",
+  "hero.inhale": "吸って",
+  "hero.exhale": "吐いて",
+  "hero.breath_label": "ひと息：円が大きくなったら吸って、小さくなったらゆっくり吐きましょう",
+  "hero.photo": "写真：Unsplash",
 };

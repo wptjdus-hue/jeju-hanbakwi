@@ -370,4 +370,14 @@ export const en: Dict = {
   "tab.products": "Wellness to continue at home",
   "tab.course": "My wellness course",
   "tab.map": "Jeju Wellness Map",
+
+  // ---------- 홈 표지 ----------
+  "hero.cta_needs": "Find the rest you need",
+  "hero.cta_course": "Build my course",
+  "hero.cta_map": "Explore the map",
+  "hero.mood": "Today's mood",
+  "hero.inhale": "Breathe in",
+  "hero.exhale": "Breathe out",
+  "hero.breath_label": "Catch your breath: breathe in as the circle grows, breathe out slowly as it shrinks",
+  "hero.photo": "Photos: Unsplash",
 };

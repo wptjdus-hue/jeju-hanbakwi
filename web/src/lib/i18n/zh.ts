@@ -370,4 +370,14 @@ export const zh: Dict = {
   "tab.products": "在家延续的康养",
   "tab.course": "我的康养路线",
   "tab.map": "济州康养地图",
+
+  // ---------- 홈 표지 ----------
+  "hero.cta_needs": "寻找我需要的休憩",
+  "hero.cta_course": "定制我的路线",
+  "hero.cta_map": "在地图上逛逛",
+  "hero.mood": "今日氛围",
+  "hero.inhale": "吸气",
+  "hero.exhale": "呼气",
+  "hero.breath_label": "调整呼吸：圆圈变大时吸气，变小时慢慢呼气",
+  "hero.photo": "图片：Unsplash",
 };

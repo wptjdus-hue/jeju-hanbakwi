@@ -370,6 +370,16 @@ export const ko = {
   "tab.products": "집에서 이어 가는 웰니스",
   "tab.course": "나만의 웰니스 코스",
   "tab.map": "제주 웰니스 지도",
+
+  // ---------- 홈 표지 ----------
+  "hero.cta_needs": "지금 나에게 필요한 쉼 찾기",
+  "hero.cta_course": "맞춤 코스 만들기",
+  "hero.cta_map": "지도로 둘러보기",
+  "hero.mood": "오늘의 분위기",
+  "hero.inhale": "들이쉬고",
+  "hero.exhale": "내쉬고",
+  "hero.breath_label": "숨 고르기: 원이 커지면 들이쉬고, 작아지면 천천히 내쉬어요",
+  "hero.photo": "사진: Unsplash",
 } as const;
 
 export type MessageKey = keyof typeof ko;
