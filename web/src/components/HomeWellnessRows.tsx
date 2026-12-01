@@ -9,13 +9,14 @@ import { ChevronRight } from "lucide-react";
 import { errorMessage, listPlaces, listStays, listWellness } from "@/lib/api";
 import { buildQuery } from "@/lib/format";
 import type { Party, WellnessPlace, WellnessProgram, WellnessStay } from "@/lib/wellness";
+import { useI18n } from "./I18nProvider";
 import { PartyChips } from "./PartyChips";
 import { PlaceCard } from "./PlaceCard";
 import { StayCard } from "./StayCard";
 import { WellnessCard } from "./WellnessCard";
 
 // 어떤 party 로 받은 결과인지 함께 기억합니다. 지금 고른 값과 다르면 "불러오는 중"입니다.
-type Loaded<T> = { key: string; items?: T[]; error?: string };
+type Loaded<T> = { key: string; items?: T[]; error?: unknown };
 
 function useRow<T>(party: Party | null, load: (party: Party | null) => Promise<{ items: T[] }>, limit = 8) {
   const key = party ?? "";
@@ -24,7 +25,7 @@ function useRow<T>(party: Party | null, load: (party: Party | null) => Promise<{
     let alive = true;
     load(party)
       .then((list) => alive && setState({ key, items: list.items.slice(0, limit) }))
-      .catch((e) => alive && setState({ key, error: errorMessage(e) }));
+      .catch((e) => alive && setState({ key, error: e ?? new Error() }));
     return () => {
       alive = false;
     };
@@ -43,22 +44,23 @@ export function HomeWellnessRows() {
   const stays = useRow<WellnessStay>(party, loadStays);
   const places = useRow<WellnessPlace>(party, loadPlaces);
   const q = buildQuery({ party });
+  const { t } = useI18n();
 
   return (
     <div className="space-y-8 rounded-card bg-emerald-50/50 p-4 ring-1 ring-emerald-100 md:p-5">
       <div className="space-y-2">
-        <h2 className="text-lg font-bold">누구와 가나요?</h2>
-        <p className="text-sm text-muted">혼자 쉬러 가는지, 여럿이 함께 가는지에 맞춰 프로그램 · 숙소 · 카페와 식당을 골라 드려요.</p>
+        <h2 className="text-lg font-bold">{t("home.who_title")}</h2>
+        <p className="text-sm text-muted">{t("home.who_desc")}</p>
         <PartyChips value={party} onChange={setParty} />
       </div>
 
-      <Row title="제주 웰니스 프로그램" subtitle="숲 · 바다 · 오름 · 차밭에서 하는 치유 체험" href={`/wellness${q}`} state={programs}>
+      <Row title={t("home.row_programs")} subtitle={t("home.row_programs_sub")} href={`/wellness${q}`} state={programs}>
         {(p: WellnessProgram) => <WellnessCard key={p.id} program={p} className="w-64 shrink-0 snap-start" />}
       </Row>
-      <Row title="웰니스 숙소" subtitle="머물면서 웰니스 프로그램을 함께 즐기는 곳" href={`/stays${q}`} state={stays}>
+      <Row title={t("home.row_stays")} subtitle={t("home.row_stays_sub")} href={`/stays${q}`} state={stays}>
         {(s: WellnessStay) => <StayCard key={s.id} stay={s} className="w-64 shrink-0 snap-start" />}
       </Row>
-      <Row title="웰니스 카페 · 식당" subtitle="몸이 편한 한 끼와 쉬어 가는 차 한 잔" href={`/places${q}`} state={places}>
+      <Row title={t("home.row_places")} subtitle={t("home.row_places_sub")} href={`/places${q}`} state={places}>
         {(p: WellnessPlace) => <PlaceCard key={p.id} place={p} className="w-64 shrink-0 snap-start" />}
       </Row>
     </div>
@@ -78,6 +80,7 @@ function Row<T>({
   state: Loaded<T> | null;
   children: (item: T) => React.ReactNode;
 }) {
+  const { t } = useI18n();
   return (
     <section aria-label={title} className="space-y-3">
       <div className="flex items-end justify-between gap-3">
@@ -86,7 +89,7 @@ function Row<T>({
           <p className="text-sm text-muted">{subtitle}</p>
         </div>
         <Link href={href} className="inline-flex shrink-0 items-center text-sm font-semibold text-secondary hover:underline">
-          전체 보기
+          {t("common.see_all")}
           <ChevronRight size={16} aria-hidden="true" />
         </Link>
       </div>
@@ -97,11 +100,11 @@ function Row<T>({
           ))}
         </div>
       ) : state.error ? (
-        <p className="rounded-card border border-line bg-surface p-4 text-sm text-muted">{state.error}</p>
+        <p className="rounded-card border border-line bg-surface p-4 text-sm text-muted">{errorMessage(state.error, t)}</p>
       ) : state.items?.length ? (
         <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2">{state.items.map(children)}</div>
       ) : (
-        <p className="rounded-card border border-line bg-surface p-4 text-sm text-muted">이 조건에 맞는 곳이 아직 없어요.</p>
+        <p className="rounded-card border border-line bg-surface p-4 text-sm text-muted">{t("home.row_empty")}</p>
       )}
     </section>
   );

@@ -32,10 +32,15 @@ export class ApiError extends Error {
   }
 }
 
-/** 화면에 보여 줄 오류 문구 */
-export function errorMessage(error: unknown): string {
-  if (error instanceof ApiError) return error.message;
-  return "알 수 없는 오류가 났어요. 잠시 뒤 다시 시도해 주세요.";
+type Translate = (key: "error.connect" | "error.http" | "error.unknown", params?: Record<string, string | number>) => string;
+
+/** 화면에 보여 줄 오류 문구. t(번역 함수)를 주면 지금 언어로, 없으면 한국어로. */
+export function errorMessage(error: unknown, t?: Translate): string {
+  if (error instanceof ApiError) {
+    if (!t) return error.message;
+    return error.status === 0 ? t("error.connect") : t("error.http", { status: error.status });
+  }
+  return t ? t("error.unknown") : "알 수 없는 오류가 났어요. 잠시 뒤 다시 시도해 주세요.";
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {

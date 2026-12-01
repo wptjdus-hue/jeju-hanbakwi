@@ -183,24 +183,30 @@ class WellnessCourseStep(BaseModel):
     order: int
     slot: Literal["아침", "낮", "저녁"]
     move_km: float                 # 앞 장소에서 직선거리
-    reason: str                    # 이 사람에게 고른 이유
+    reason: str                    # 이 사람에게 고른 이유 (한국어)
+    reason_code: str = ""          # 번역용 코드 (예: reason.prefer)
+    reason_params: dict[str, str] = {}
     program: WellnessProgram
 
 
 class WellnessMealPick(BaseModel):
     when: str                      # 예: "점심", "쉬어 가기"
+    when_code: str = ""            # meal.lunch · meal.break (번역용)
     reason: str
+    reason_code: str = ""
     move_km: float                 # 가장 가까운 코스 장소에서 직선거리
     place: WellnessPlace
 
 
 class WellnessCourse(BaseModel):
-    understood: list[str]          # 컨디션을 이렇게 이해했어요
+    understood: list[str]          # 컨디션을 이렇게 이해했어요 (한국어)
+    understood_codes: list[str] = []   # 번역용 코드
     steps: list[WellnessCourseStep]
     meals: list[WellnessMealPick] = []   # 코스 근처 웰니스 식당 · 카페
     total_price: int
     total_move_km: float
     tips: list[str]
+    tip_codes: list[str] = []
     notice: str
 
 
@@ -240,6 +246,8 @@ class NeedsGauge(BaseModel):
 
 class NeedsPick(BaseModel):
     reason: str
+    reason_code: str = ""          # 번역용 코드 (pick.benefit · pick.rating)
+    reason_params: dict[str, str] = {}
     program: WellnessProgram
 
 
@@ -259,6 +267,7 @@ class NeedsCourseHint(BaseModel):
 class NeedsResult(BaseModel):
     type: NeedsType
     understood: list[str]
+    understood_codes: list[str] = []   # 번역용 코드
     gauges: list[NeedsGauge]
     solo: list[NeedsPick]          # 혼자 하는 쉼
     together: list[NeedsPick]      # 함께 하는 쉼

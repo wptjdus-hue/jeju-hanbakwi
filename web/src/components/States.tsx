@@ -1,11 +1,15 @@
+"use client";
+
 // 로딩 · 빈 결과 — 모든 화면이 같은 모양으로 상태를 보여 주도록 모았습니다.
 import { Loader2, SearchX } from "lucide-react";
+import { useI18n } from "./I18nProvider";
 
-export function Loading({ text = "불러오는 중이에요..." }: { text?: string }) {
+export function Loading({ text }: { text?: string }) {
+  const { t } = useI18n();
   return (
     <div role="status" className="flex items-center justify-center gap-2 py-16 text-muted">
       <Loader2 className="animate-spin" size={20} aria-hidden="true" />
-      {text}
+      {text ?? t("common.loading")}
     </div>
   );
 }

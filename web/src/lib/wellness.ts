@@ -129,19 +129,23 @@ export type CourseStep = {
   order: number;
   slot: TimeSlot;
   move_km: number;
-  reason: string;
+  reason: string; // 한국어
+  reason_code?: string; // 번역용 코드 (서버가 보냄)
+  reason_params?: Record<string, string>;
   program: WellnessProgram;
 };
 
-export type MealPick = { when: string; reason: string; move_km: number; place: WellnessPlace };
+export type MealPick = { when: string; when_code?: string; reason: string; reason_code?: string; move_km: number; place: WellnessPlace };
 
 export type Course = {
   understood: string[];
+  understood_codes?: string[];
   steps: CourseStep[];
   meals: MealPick[];
   total_price: number;
   total_move_km: number;
   tips: string[];
+  tip_codes?: string[];
   notice: string;
 };
 
@@ -280,11 +284,12 @@ export type NeedsRequest = {
   season: Season | null;
 };
 
-export type NeedsPick = { reason: string; program: WellnessProgram };
+export type NeedsPick = { reason: string; reason_code?: string; reason_params?: Record<string, string>; program: WellnessProgram };
 
 export type NeedsResult = {
   type: { id: string; emoji: string; title: string; description: string };
   understood: string[];
+  understood_codes?: string[];
   gauges: { label: string; value: number; hint: string }[];
   solo: NeedsPick[];
   together: NeedsPick[];

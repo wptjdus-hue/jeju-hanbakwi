@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, BedDouble, Sparkles } from "lucide-react";
+import { useI18n } from "@/components/I18nProvider";
 import { PartyChips } from "@/components/PartyChips";
 import { Empty, Loading } from "@/components/States";
 import { TopicHeader } from "@/components/TopicHeader";
@@ -25,7 +26,7 @@ export default function WellnessPage() {
 }
 
 // 어떤 조건(key)으로 받은 결과인지 함께 기억합니다. 지금 조건과 다르면 "불러오는 중"입니다.
-type Result = { key: string; list?: WellnessList; error?: string };
+type Result = { key: string; list?: WellnessList; error?: unknown };
 
 function WellnessBrowse() {
   const router = useRouter();
@@ -48,7 +49,7 @@ function WellnessBrowse() {
     let alive = true; // 조건을 빨리 바꿨을 때 늦게 온 옛 결과를 버립니다.
     listWellness({ category, season, party, intensity })
       .then((list) => alive && setResult({ key, list }))
-      .catch((e) => alive && setResult({ key, error: errorMessage(e) }));
+      .catch((e) => alive && setResult({ key, error: e ?? new Error() }));
     return () => {
       alive = false;
     };
@@ -60,51 +61,52 @@ function WellnessBrowse() {
   }
 
   const loading = result?.key !== key;
+  const { t, label } = useI18n();
 
   return (
     <div className="space-y-6">
-      <TopicHeader topic={meta?.topic ?? null} notice={meta?.notice} title="제주 웰니스 체험 프로그램">
+      <TopicHeader topic={meta?.topic ?? null} notice={t("topic.notice_programs")} title={t("wellness.title")}>
         <div className="flex flex-wrap gap-2">
           <Link href={`/stays${buildQuery({ party })}`} className={btnOutline}>
             <BedDouble size={16} aria-hidden="true" />
-            웰니스 숙소 보기
+            {t("wellness.to_stays")}
           </Link>
           <Link href="/course" className={btnPrimary}>
             <Sparkles size={16} aria-hidden="true" />
-            컨디션 맞춤 코스 만들기
+            {t("wellness.to_course")}
           </Link>
         </div>
       </TopicHeader>
 
       <div className="space-y-3">
-        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="분류">
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="category">
           <button type="button" aria-pressed={!category} onClick={() => update({ category: null })} className={chip(!category)}>
-            전체
+            {t("common.all")}
           </button>
           {CATEGORIES.map((c) => (
             <button key={c.id} type="button" aria-pressed={category === c.id} onClick={() => update({ category: c.id })} className={chip(category === c.id)}>
-              {c.label}
+              {t(`category.${c.id}`)}
             </button>
           ))}
         </div>
-        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="계절">
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="season">
           <button type="button" aria-pressed={!season} onClick={() => update({ season: null })} className={chip(!season)}>
-            사계절 전체
+            {t("season.all")}
           </button>
           {SEASONS.map((s) => (
             <button key={s} type="button" aria-pressed={season === s} onClick={() => update({ season: s })} className={chip(season === s)}>
-              {s}
+              {label("season", s)}
             </button>
           ))}
         </div>
-        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="몸을 얼마나 쓰는지">
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="intensity">
           <button type="button" aria-pressed={!intensity} onClick={() => update({ intensity: null })} className={chip(!intensity)}>
-            정적 · 동적 전체
+            {t("intensity.all")}
           </button>
           {INTENSITIES.map((i) => (
             <button key={i.id} type="button" aria-pressed={intensity === i.id} onClick={() => update({ intensity: i.id })} className={chip(intensity === i.id)}>
-              {i.label}
-              <span className="ml-1 text-xs opacity-75">{i.hint}</span>
+              {t(`intensity.${i.id}`)}
+              <span className="ml-1 text-xs opacity-75">{t(`intensity.${i.id}_hint`)}</span>
             </button>
           ))}
         </div>
@@ -112,18 +114,19 @@ function WellnessBrowse() {
       </div>
 
       {loading ? (
-        <Loading text="웰니스 프로그램을 불러오는 중이에요..." />
+        <Loading text={t("wellness.loading")} />
       ) : result?.error ? (
         <p role="alert" className="flex items-start gap-2 rounded-card border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-          {result.error}
+          {errorMessage(result.error, t)}
         </p>
       ) : !result?.list || result.list.items.length === 0 ? (
-        <Empty title="조건에 맞는 프로그램이 없어요" hint="분류나 계절을 바꿔 보세요." />
+        <Empty title={t("wellness.empty")} hint={t("wellness.empty_hint")} />
       ) : (
         <>
           <p className="text-sm text-muted">
-            총 {result.list.total}개 프로그램{season && ` · ${season}에 갈 수 있는 곳(사계절 포함)`}
+            {t("common.total_programs", { n: result.list.total })}
+            {season && t("wellness.season_note", { season: label("season", season) })}
           </p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {result.list.items.map((program) => (

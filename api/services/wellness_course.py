@@ -38,30 +38,64 @@ def distance_km(a: dict, b: dict) -> float:
     return 6371 * 2 * asin(sqrt(h))
 
 
+# 화면에 보여 줄 한국어 문장. 키(코드)도 함께 돌려주어, 웹이 영어 · 중국어 · 일본어로 바꿔 보여 줄 수 있게 합니다.
+# {이름} 자리는 params 로 채웁니다. (웹의 번역 사전도 같은 코드 · 같은 {이름}을 씁니다)
+MESSAGES = {
+    "course.tired": "많이 지쳐 있어요 → 걷기 부담이 적은 쉼 위주로 골랐어요.",
+    "course.energetic": "활력이 있어요 → 오름 · 바다처럼 몸을 쓰는 체험도 넣었어요.",
+    "course.stressed": "스트레스가 높아요 → 숲 · 파도 소리 명상을 앞에 두었어요.",
+    "course.sleepless": "잠을 잘 못 잤어요 → 이른 아침 일정은 빼고, 저녁엔 몸을 풀어 주는 곳으로.",
+    "course.easy": "걷기 부담을 줄여 달라고 했어요 → '쉬움' 프로그램만 골랐어요.",
+    "course.solo": "혼자 가요 → 혼자서도 편한 프로그램과 1인석 있는 식당 · 카페로 골랐어요.",
+    "course.group": "단체로 가요 → 여럿이 함께 할 수 있는 프로그램과 단체석 있는 식당 · 카페로 골랐어요.",
+    "course.normal": "컨디션이 무난해요 → 좋아하는 분류와 평점을 중심으로 골랐어요.",
+    "reason.prefer": "좋아하는 '{category}' 분류예요.",
+    "reason.gentle": "지친 몸에 부담이 적은 쉼 프로그램이에요.",
+    "reason.outdoor": "활력이 있을 때 즐기기 좋은 바깥 체험이에요.",
+    "reason.nature": "자연 소리에 집중하며 긴장을 푸는 데 좋아요.",
+    "reason.sleep": "몸을 풀어 깊은 잠에 드는 데 도움이 되는 휴식이에요.",
+    "reason.rating": "평점 {rating}점으로 만족도가 높은 프로그램이에요.",
+    "tip.official": "운영 시간 · 요금은 바뀔 수 있어요. 가기 전에 공식 안내를 꼭 확인하세요.",
+    "tip.long_move": "이동 거리가 길어요. 차 없이 간다면 코스 길이를 줄여 보세요.",
+    "tip.short": "조건에 맞는 프로그램이 부족해 코스가 짧아졌어요. 예산이나 피하는 분류를 조금 풀어 보세요.",
+    "meal.lunch": "코스 중간에 들르기 좋은 웰니스 식당이에요.",
+    "meal.break": "프로그램 사이에 쉬어 가기 좋은 웰니스 카페예요.",
+}
+
+
+def say(code: str, **params) -> str:
+    return MESSAGES[code].format(**params)
+
+
+def condition_codes(req) -> list[str]:
+    """컨디션을 읽은 결과(코드). 화면 맨 위 '이렇게 이해했어요'의 재료입니다."""
+    codes = []
+    if req.energy <= 2:
+        codes.append("course.tired")
+    elif req.energy >= 4:
+        codes.append("course.energetic")
+    if req.stress >= 4:
+        codes.append("course.stressed")
+    if req.sleep <= 2:
+        codes.append("course.sleepless")
+    if req.mobility == "easy":
+        codes.append("course.easy")
+    if getattr(req, "party", None) == "solo":
+        codes.append("course.solo")
+    elif getattr(req, "party", None) == "group":
+        codes.append("course.group")
+    if not codes or all(c in ("course.solo", "course.group") for c in codes):
+        codes.insert(0, "course.normal")
+    return codes
+
+
 def read_condition(req) -> list[str]:
     """컨디션을 사람 말로 풀어 줍니다. 화면 맨 위에 '이렇게 이해했어요'로 보여 줍니다."""
-    notes = []
-    if req.energy <= 2:
-        notes.append("많이 지쳐 있어요 → 걷기 부담이 적은 쉼 위주로 골랐어요.")
-    elif req.energy >= 4:
-        notes.append("활력이 있어요 → 오름 · 바다처럼 몸을 쓰는 체험도 넣었어요.")
-    if req.stress >= 4:
-        notes.append("스트레스가 높아요 → 숲 · 파도 소리 명상을 앞에 두었어요.")
-    if req.sleep <= 2:
-        notes.append("잠을 잘 못 잤어요 → 이른 아침 일정은 빼고, 저녁엔 몸을 풀어 주는 곳으로.")
-    if req.mobility == "easy":
-        notes.append("걷기 부담을 줄여 달라고 했어요 → '쉬움' 프로그램만 골랐어요.")
-    if getattr(req, "party", None) == "solo":
-        notes.append("혼자 가요 → 혼자서도 편한 프로그램과 1인석 있는 식당 · 카페로 골랐어요.")
-    elif getattr(req, "party", None) == "group":
-        notes.append("단체로 가요 → 여럿이 함께 할 수 있는 프로그램과 단체석 있는 식당 · 카페로 골랐어요.")
-    if not notes or all(n.startswith(("혼자", "단체")) for n in notes):
-        notes.insert(0, "컨디션이 무난해요 → 좋아하는 분류와 평점을 중심으로 골랐어요.")
-    return notes
+    return [say(c) for c in condition_codes(req)]
 
 
-def score(program: dict, req) -> tuple[float, list[str]] | None:
-    """이 사람에게 맞는 정도와 그 이유. 넣으면 안 되는 프로그램이면 None."""
+def score(program: dict, req) -> tuple[float, list[tuple[str, dict]]] | None:
+    """이 사람에게 맞는 정도와 그 이유(코드, 값). 넣으면 안 되는 프로그램이면 None."""
     cat, slot = program["category"], time_slot(program)
     text = program["title"] + program.get("program", "")
 
@@ -76,33 +110,33 @@ def score(program: dict, req) -> tuple[float, list[str]] | None:
         return None
 
     points = float(program.get("rating") or 0)   # 평점이 기본 점수
-    reasons: list[str] = []
+    reasons: list[tuple[str, dict]] = []
 
     if cat in req.prefer:
         points += 3
-        reasons.append(f"좋아하는 '{program['category_label']}' 분류예요.")
+        reasons.append(("reason.prefer", {"category": program["category_label"]}))
     if req.energy <= 2:
         points += {"tea": 2, "forest": 1, "oreum": -3}.get(cat, 0)
         if program["level"] != "쉬움":
             points -= 2
         if cat in ("tea", "forest"):
-            reasons.append("지친 몸에 부담이 적은 쉼 프로그램이에요.")
+            reasons.append(("reason.gentle", {}))
     elif req.energy >= 4:
         points += {"oreum": 2, "sea": 1}.get(cat, 0)
         if cat in ("oreum", "sea"):
-            reasons.append("활력이 있을 때 즐기기 좋은 바깥 체험이에요.")
+            reasons.append(("reason.outdoor", {}))
     if req.stress >= 4:
         points += {"forest": 2, "sea": 1}.get(cat, 0)
         if "명상" in text:
             points += 1
         if cat in ("forest", "sea") or "명상" in text:
-            reasons.append("자연 소리에 집중하며 긴장을 푸는 데 좋아요.")
+            reasons.append(("reason.nature", {}))
     if req.sleep <= 2 and any(w in text for w in CALM_WORDS):
         points += 1.5
-        reasons.append("몸을 풀어 깊은 잠에 드는 데 도움이 되는 휴식이에요.")
+        reasons.append(("reason.sleep", {}))
 
     if not reasons:
-        reasons.append(f"평점 {program.get('rating')}점으로 만족도가 높은 프로그램이에요.")
+        reasons.append(("reason.rating", {"rating": str(program.get("rating"))}))
     return points, reasons
 
 
@@ -141,27 +175,32 @@ def make_course(programs: list[dict], req) -> dict:
     for i, (p, reasons) in enumerate(picked):
         km = round(distance_km(picked[i - 1][0], p), 1) if i else 0.0
         moved += km
-        steps.append({"order": i + 1, "slot": time_slot(p), "move_km": km, "reason": reasons[0], "program": p})
+        code, params = reasons[0]
+        steps.append({"order": i + 1, "slot": time_slot(p), "move_km": km, "reason": say(code, **params),
+                      "reason_code": code, "reason_params": params, "program": p})
 
-    tips = ["운영 시간 · 요금은 바뀔 수 있어요. 가기 전에 공식 안내를 꼭 확인하세요."]
+    tip_codes = ["tip.official"]
     if moved > 40:
-        tips.append("이동 거리가 길어요. 차 없이 간다면 코스 길이를 줄여 보세요.")
+        tip_codes.append("tip.long_move")
     if len(steps) < need:
-        tips.append("조건에 맞는 프로그램이 부족해 코스가 짧아졌어요. 예산이나 피하는 분류를 조금 풀어 보세요.")
+        tip_codes.append("tip.short")
 
+    understood_codes = condition_codes(req)
     return {
-        "understood": read_condition(req),
+        "understood": [say(c) for c in understood_codes],
+        "understood_codes": understood_codes,
         "steps": steps,
         "total_price": total,
         "total_move_km": round(moved, 1),
-        "tips": tips,
+        "tips": [say(c) for c in tip_codes],
+        "tip_codes": tip_codes,
     }
 
 
 # ---------- 코스 근처 식당 · 카페 ----------
 MEAL_SLOTS = [
-    ("restaurant", "점심", "코스 중간에 들르기 좋은 웰니스 식당이에요."),
-    ("cafe", "쉬어 가기", "프로그램 사이에 쉬어 가기 좋은 웰니스 카페예요."),
+    ("restaurant", "점심", "meal.lunch"),
+    ("cafe", "쉬어 가기", "meal.break"),
 ]
 
 
@@ -174,7 +213,7 @@ def pick_meals(places: list[dict], course_programs: list[dict], party: str | Non
     if not course_programs:
         return []
     picks = []
-    for kind, when, reason in MEAL_SLOTS:
+    for kind, when, code in MEAL_SLOTS:
         candidates = [p for p in places if p["kind"] == kind and (not party or party in p["party"])]
         if not candidates:
             continue
@@ -184,5 +223,6 @@ def pick_meals(places: list[dict], course_programs: list[dict], party: str | Non
 
         best = min(candidates, key=lambda p: (nearest_km(p), -(p.get("rating") or 0), p["id"]))
         note = f" ({best['group_note']})" if best.get("group_note") else ""
-        picks.append({"when": when, "reason": reason + note, "move_km": round(nearest_km(best), 1), "place": best})
+        picks.append({"when": when, "when_code": code, "reason": say(code) + note, "reason_code": code,
+                      "move_km": round(nearest_km(best), 1), "place": best})
     return picks

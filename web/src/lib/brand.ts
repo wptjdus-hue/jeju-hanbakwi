@@ -9,11 +9,11 @@ export const BRAND = {
   author: "이상용",
 };
 
-// 상단 메뉴·하단 탭에서 함께 쓰는 메뉴 목록
+// 상단 메뉴·하단 탭에서 함께 쓰는 메뉴 목록. 화면에 보이는 이름은 번역 사전의 nav.{key} 입니다.
 export const NAV_ITEMS = [
-  { href: "/", label: "홈", icon: "home" },
-  { href: "/explore", label: "탐색", icon: "compass" },
-  { href: "/needs", label: "쉼 찾기", icon: "search" },
-  { href: "/wellness", label: "웰니스", icon: "leaf" },
-  { href: "/course", label: "맞춤 코스", icon: "sparkles" },
+  { href: "/", key: "home", label: "홈", icon: "home" },
+  { href: "/explore", key: "explore", label: "탐색", icon: "compass" },
+  { href: "/needs", key: "needs", label: "쉼 찾기", icon: "search" },
+  { href: "/wellness", key: "wellness", label: "웰니스", icon: "leaf" },
+  { href: "/course", key: "course", label: "맞춤 코스", icon: "sparkles" },
 ] as const;

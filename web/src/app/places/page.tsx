@@ -4,6 +4,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle } from "lucide-react";
+import { useI18n } from "@/components/I18nProvider";
 import { PartyChips } from "@/components/PartyChips";
 import { PlaceCard } from "@/components/PlaceCard";
 import { Empty, Loading } from "@/components/States";
@@ -21,7 +22,7 @@ export default function PlacesPage() {
   );
 }
 
-type Result = { key: string; list?: WellnessPlaceList; error?: string };
+type Result = { key: string; list?: WellnessPlaceList; error?: unknown };
 
 function PlacesBrowse() {
   const router = useRouter();
@@ -30,6 +31,7 @@ function PlacesBrowse() {
   const kind = parseKind(searchParams.get("kind"));
   const party = parseParty(searchParams.get("party"));
   const key = `${kind ?? ""}|${party ?? ""}`;
+  const { t } = useI18n();
 
   const [meta, setMeta] = useState<WellnessMeta | null>(null);
   const [result, setResult] = useState<Result | null>(null);
@@ -42,7 +44,7 @@ function PlacesBrowse() {
     let alive = true;
     listPlaces({ kind, party })
       .then((list) => alive && setResult({ key, list }))
-      .catch((e) => alive && setResult({ key, error: errorMessage(e) }));
+      .catch((e) => alive && setResult({ key, error: e ?? new Error() }));
     return () => {
       alive = false;
     };
@@ -54,16 +56,16 @@ function PlacesBrowse() {
 
   return (
     <div className="space-y-6">
-      <TopicHeader topic={meta?.topic ?? null} notice="학습용 결과물입니다(공식 안내 아님). 카페 · 식당 이름 · 가격 · 평점은 지어낸 샘플입니다." title="웰니스 카페 · 식당" />
+      <TopicHeader topic={meta?.topic ?? null} notice={t("topic.notice_places")} title={t("places.title")} />
 
       <div className="space-y-3">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="카페 · 식당">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="kind">
           <button type="button" aria-pressed={!kind} onClick={() => update({ kind: null })} className={chip(!kind)}>
-            전체
+            {t("common.all")}
           </button>
           {PLACE_KINDS.map((k) => (
             <button key={k.id} type="button" aria-pressed={kind === k.id} onClick={() => update({ kind: k.id })} className={chip(kind === k.id)}>
-              {k.label}
+              {t(`kind.${k.id}`)}
             </button>
           ))}
         </div>
@@ -71,17 +73,17 @@ function PlacesBrowse() {
       </div>
 
       {result?.key !== key ? (
-        <Loading text="웰니스 카페 · 식당을 불러오는 중이에요..." />
+        <Loading text={t("places.loading")} />
       ) : result.error ? (
         <p role="alert" className="flex items-start gap-2 rounded-card border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-          {result.error}
+          {errorMessage(result.error, t)}
         </p>
       ) : !result.list?.items.length ? (
-        <Empty title="조건에 맞는 곳이 없어요" hint="카페 · 식당이나 혼자 · 단체를 바꿔 보세요." />
+        <Empty title={t("places.empty")} hint={t("places.empty_hint")} />
       ) : (
         <>
-          <p className="text-sm text-muted">총 {result.list.total}곳 · 카드를 누르면 구글 지도로 열려요</p>
+          <p className="text-sm text-muted">{t("places.total", { n: result.list.total })}</p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {result.list.items.map((place) => (
               <PlaceCard key={place.id} place={place} />

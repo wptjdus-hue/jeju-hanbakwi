@@ -67,29 +67,46 @@ def gauges(r) -> list[dict]:
     ]
 
 
-def understood(r, type_id: str) -> list[str]:
-    notes = []
+# 한국어 문장과 코드. 웹은 코드로 영어 · 중국어 · 일본어 문장을 찾아 보여 줍니다.
+MESSAGES = {
+    "needs.low_energy": "몸의 에너지가 낮아요 → 땀나는 활동보다 정적 · 가벼운 활동을 앞에 두었어요.",
+    "needs.tension": "몸이 많이 굳어 있어요 → 온천 · 스파처럼 몸을 푸는 쉼을 넣었어요.",
+    "needs.sleep": "잠이 얕아요 → 수면에 도움이 되는 이완 프로그램을 골랐어요.",
+    "needs.stress": "생각이 많아요 → 자연 소리에 집중하는 명상을 넣었어요.",
+    "needs.mood": "기분이 가라앉아 있어요 → 햇빛 아래 천천히 움직이는 활동을 넣었어요.",
+    "needs.lonely": "외로움이 느껴져요 → 사람과 부담 없이 어울리는 '함께 하는 쉼'을 꼭 넣었어요.",
+    "needs.alone": "지금은 혼자 있고 싶어요 → '혼자 하는 쉼'을 먼저 보세요.",
+    "needs.balanced": "몸과 마음이 무난해요 → 정적인 쉼과 가벼운 활동을 고루 골랐어요.",
+    "pick.benefit": "'{benefit}'에 좋은 {intensity} 프로그램이에요.",
+    "pick.rating": "평점 {rating}점의 {intensity} 프로그램이에요.",
+}
+
+
+def understood_codes(r) -> list[str]:
+    codes = []
     if r.energy <= 2:
-        notes.append("몸의 에너지가 낮아요 → 땀나는 활동보다 정적 · 가벼운 활동을 앞에 두었어요.")
+        codes.append("needs.low_energy")
     if r.tension >= 4:
-        notes.append("몸이 많이 굳어 있어요 → 온천 · 스파처럼 몸을 푸는 쉼을 넣었어요.")
+        codes.append("needs.tension")
     if r.sleep <= 2:
-        notes.append("잠이 얕아요 → 수면에 도움이 되는 이완 프로그램을 골랐어요.")
+        codes.append("needs.sleep")
     if r.stress >= 4:
-        notes.append("생각이 많아요 → 자연 소리에 집중하는 명상을 넣었어요.")
+        codes.append("needs.stress")
     if r.mood >= 4 or r.interest >= 4:
-        notes.append("기분이 가라앉아 있어요 → 햇빛 아래 천천히 움직이는 활동을 넣었어요.")
+        codes.append("needs.mood")
     if r.loneliness >= 4:
-        notes.append("외로움이 느껴져요 → 사람과 부담 없이 어울리는 '함께 하는 쉼'을 꼭 넣었어요.")
+        codes.append("needs.lonely")
     if r.social_energy <= 2:
-        notes.append("지금은 혼자 있고 싶어요 → '혼자 하는 쉼'을 먼저 보세요.")
-    if not notes:
-        notes.append("몸과 마음이 무난해요 → 정적인 쉼과 가벼운 활동을 고루 골랐어요.")
-    return notes
+        codes.append("needs.alone")
+    return codes or ["needs.balanced"]
 
 
-def score(program: dict, r, type_id: str) -> tuple[float, str]:
-    """유형에 맞는 정도와 고른 이유."""
+def understood(r, type_id: str) -> list[str]:
+    return [MESSAGES[c] for c in understood_codes(r)]
+
+
+def score(program: dict, r, type_id: str) -> tuple[float, tuple[str, dict]]:
+    """유형에 맞는 정도와 고른 이유(코드, 값)."""
     wanted, order = TYPES[type_id][3], TYPES[type_id][4]
     benefits = program.get("benefits") or []
     intensity = program.get("intensity", "light")
@@ -107,9 +124,18 @@ def score(program: dict, r, type_id: str) -> tuple[float, str]:
     if r.tension >= 4 and "몸 이완" in benefits:
         points += 1
 
-    label = INTENSITY_LABEL.get(intensity, intensity)
-    reason = f"'{matched[0]}'에 좋은 {label} 프로그램이에요." if matched else f"평점 {program.get('rating')}점의 {label} 프로그램이에요."
-    return points, reason
+    # 값에는 화면이 다시 번역할 수 있도록 '코드'를 넣습니다: benefit 은 효과 이름, intensity 는 static · light · active.
+    if matched:
+        return points, ("pick.benefit", {"benefit": matched[0], "intensity": intensity})
+    return points, ("pick.rating", {"rating": str(program.get("rating")), "intensity": intensity})
+
+
+def say(code: str, params: dict) -> str:
+    """한국어 문장. intensity 코드는 한국어 이름으로 바꿔 넣습니다."""
+    shown = {**params}
+    if "intensity" in shown:
+        shown["intensity"] = INTENSITY_LABEL.get(shown["intensity"], shown["intensity"])
+    return MESSAGES[code].format(**shown)
 
 
 def recommend(programs: list[dict], r) -> dict:
@@ -129,7 +155,8 @@ def recommend(programs: list[dict], r) -> dict:
         candidates.sort(key=lambda x: (-x[1], x[0]["id"]))
         picks = candidates[:PER_COLUMN]
         used.update(p["id"] for p, _, _ in picks)
-        return [{"program": p, "reason": reason} for p, _, reason in picks]
+        return [{"program": p, "reason": say(*reason), "reason_code": reason[0], "reason_params": reason[1]}
+                for p, _, reason in picks]
 
     used: set = set()
     solo = take(("solo", "both"), used)
@@ -144,6 +171,7 @@ def recommend(programs: list[dict], r) -> dict:
     return {
         "type": {"id": type_id, "emoji": emoji, "title": title, "description": description},
         "understood": understood(r, type_id),
+        "understood_codes": understood_codes(r),
         "gauges": gauges(r),
         "solo": solo,
         "together": together,

@@ -5,57 +5,66 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, BedDouble, Check, MapPin, Phone, Sparkles, Star } from "lucide-react";
+import { useI18n } from "@/components/I18nProvider";
+import { PartyBadge } from "@/components/PartyBadge";
 import { SpotImage } from "@/components/SpotImage";
+import { useStayText } from "@/components/StayCard";
 import { Empty, Loading } from "@/components/States";
 import { LearningNotice } from "@/components/TopicHeader";
 import { btnOutline, btnPrimary } from "@/components/ui";
 import { FALLBACK_TAGS, WellnessCard } from "@/components/WellnessCard";
 import { ApiError, errorMessage, getStay } from "@/lib/api";
-import { formatWon, mapsLink, type WellnessStayDetail } from "@/lib/wellness";
+import { mapsLink, type WellnessStayDetail } from "@/lib/wellness";
 
-type Result = { id: string; stay?: WellnessStayDetail; error?: string; missing?: boolean };
+type Result = { id: string; stay?: WellnessStayDetail; error?: unknown; missing?: boolean };
 
 export default function StayDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { t } = useI18n();
   const [result, setResult] = useState<Result | null>(null);
 
   useEffect(() => {
     let alive = true;
     getStay(id)
       .then((stay) => alive && setResult({ id, stay }))
-      .catch((e) => alive && setResult({ id, error: errorMessage(e), missing: e instanceof ApiError && (e.status === 404 || e.status === 422) }));
+      .catch((e) => alive && setResult({ id, error: e ?? new Error(), missing: e instanceof ApiError && (e.status === 404 || e.status === 422) }));
     return () => {
       alive = false;
     };
   }, [id]);
 
   if (result?.id !== id) return <Loading />;
-  if (result.missing) return <Empty title="이 숙소를 찾을 수 없어요" hint="주소가 틀렸거나 사라진 숙소일 수 있어요." />;
-  if (!result.stay) return <Empty title="숙소를 불러오지 못했어요" hint={result.error} />;
+  if (result.missing) return <Empty title={t("stays.not_found")} hint={t("stays.not_found_hint")} />;
+  if (!result.stay) return <Empty title={t("stays.load_failed")} hint={errorMessage(result.error, t)} />;
+  return <StayDetail s={result.stay} />;
+}
 
-  const s = result.stay;
+function StayDetail({ s }: { s: WellnessStayDetail }) {
+  const { t, price } = useI18n();
+  const text = useStayText(s);
   const map = mapsLink(s);
 
   return (
     <article className="mx-auto max-w-4xl space-y-6">
       <Link href="/stays" className="inline-flex items-center gap-1 text-sm font-semibold text-secondary hover:underline">
         <ArrowLeft size={16} aria-hidden="true" />
-        웰니스 숙소
+        {t("stays.back")}
       </Link>
 
       <div>
-        <SpotImage imageUrl={s.image_url} title={s.title} tags={FALLBACK_TAGS[s.category] ?? []} className="aspect-16/9 w-full rounded-card" />
-        {s.image_credit && <p className="mt-1 text-right text-[11px] text-muted">사진: {s.image_credit}</p>}
+        <SpotImage imageUrl={s.image_url} title={text.title} tags={FALLBACK_TAGS[s.category] ?? []} className="aspect-16/9 w-full rounded-card" />
+        {s.image_credit && <p className="mt-1 text-right text-[11px] text-muted">{t("common.photo", { credit: s.image_credit })}</p>}
       </div>
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="inline-flex items-center gap-1 rounded-pill bg-amber-50 px-3 py-1 font-semibold text-amber-800">
               <BedDouble size={14} aria-hidden="true" />
-              {s.stay_type}
+              {text.type}
             </span>
-            <span className="rounded-pill bg-teal-50 px-3 py-1 font-semibold text-secondary">#{s.category_label}</span>
+            <span className="rounded-pill bg-teal-50 px-3 py-1 font-semibold text-secondary">#{t(`category.${s.category}`)}</span>
+            <PartyBadge party={s.party} />
             {s.rating !== null && (
               <span className="inline-flex items-center gap-1 text-muted">
                 <Star size={15} className="fill-amber-400 text-amber-400" aria-hidden="true" />
@@ -63,19 +72,19 @@ export default function StayDetailPage() {
               </span>
             )}
           </div>
-          <h1 className="text-3xl font-extrabold">{s.title}</h1>
+          <h1 className="text-3xl font-extrabold">{text.title}</h1>
         </div>
         <p className="text-right">
-          <span className="text-2xl font-extrabold">{formatWon(s.price_per_night)}</span>
-          <span className="text-sm text-muted"> / 1박</span>
+          <span className="text-2xl font-extrabold">{price(s.price_per_night)}</span>
+          <span className="text-sm text-muted"> {t("common.per_night")}</span>
         </p>
       </div>
 
-      <p className="leading-relaxed">{s.overview}</p>
+      <p className="leading-relaxed">{text.overview}</p>
 
-      {s.amenities.length > 0 && (
-        <ul className="flex flex-wrap gap-2" aria-label="편의시설">
-          {s.amenities.map((a) => (
+      {text.amenities.length > 0 && (
+        <ul className="flex flex-wrap gap-2" aria-label="amenities">
+          {text.amenities.map((a) => (
             <li key={a} className="inline-flex items-center gap-1 rounded-pill border border-line bg-surface px-3 py-1 text-sm">
               <Check size={14} className="text-secondary" aria-hidden="true" />
               {a}
@@ -92,7 +101,7 @@ export default function StayDetailPage() {
         {s.tel && (
           <p className="flex items-center gap-2">
             <Phone size={16} className="shrink-0" aria-hidden="true" />
-            {s.tel} <span className="text-xs">(샘플 번호)</span>
+            {s.tel} <span className="text-xs">{t("common.sample_tel")}</span>
           </p>
         )}
       </div>
@@ -100,20 +109,20 @@ export default function StayDetailPage() {
       <div className="flex flex-wrap gap-3">
         <Link href="/course" className={btnPrimary}>
           <Sparkles size={16} aria-hidden="true" />
-          내 컨디션으로 코스 만들기
+          {t("wellness.make_course")}
         </Link>
         {map && (
           <a href={map} target="_blank" rel="noreferrer" className={btnOutline}>
             <MapPin size={16} aria-hidden="true" />
-            구글 지도에서 보기
+            {t("common.google_map")}
           </a>
         )}
       </div>
 
-      <section aria-label="이 숙소의 웰니스 프로그램" className="space-y-3">
-        <h2 className="text-xl font-bold">이 숙소에서 함께 하는 웰니스 프로그램</h2>
+      <section aria-label={t("stays.programs_title")} className="space-y-3">
+        <h2 className="text-xl font-bold">{t("stays.programs_title")}</h2>
         {s.programs.length === 0 ? (
-          <p className="text-sm text-muted">연결된 프로그램이 아직 없어요.</p>
+          <p className="text-sm text-muted">{t("stays.no_programs")}</p>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {s.programs.map((p) => (
@@ -123,7 +132,7 @@ export default function StayDetailPage() {
         )}
       </section>
 
-      <LearningNotice text="학습용 결과물입니다(공식 안내 아님). 숙소 이름 · 가격 · 평점 · 전화번호는 지어낸 샘플입니다." />
+      <LearningNotice text={t("stays.detail_notice")} />
     </article>
   );
 }
