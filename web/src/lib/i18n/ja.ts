@@ -340,4 +340,19 @@ export const ja: Dict = {
   "msg.product.benefit": "「{benefit}」に役立つ、おうちでの小さな休みです。",
   "msg.product.together": "家族や友だちと、気持ちを分かち合うのにぴったりです。",
   "msg.product.rating": "評価{rating}点の人気グッズです。",
+
+  // ---------- 지도 ----------
+  "map.title": "地図で見る",
+  "map.sub": "ウェルネスプログラム・宿・カフェと食堂・観光地をひと目で",
+  "map.page_title": "済州ウェルネスマップ",
+  "map.layer.program": "ウェルネスプログラム",
+  "map.layer.stay": "ウェルネスの宿",
+  "map.layer.place": "カフェ・食堂",
+  "map.layer.spot": "観光地",
+  "map.count": "{n}か所",
+  "map.loading": "地図を読み込んでいます...",
+  "map.open_full": "大きく見る",
+  "map.detail": "詳しく見る",
+  "map.hint": "ピンを押すと名前とリンクが表示されます。上のボタンで種類ごとに表示・非表示を切り替えられます。",
+  "map.partial": "一部のデータを読み込めなかったため、取得できた場所だけを表示しています。",
 };

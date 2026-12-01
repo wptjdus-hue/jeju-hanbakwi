@@ -340,4 +340,19 @@ export const en: Dict = {
   "msg.product.benefit": "A small way to rest at home that helps with '{benefit}'.",
   "msg.product.together": "Great for sharing your thoughts with family and friends.",
   "msg.product.rating": "A popular pick, rated {rating}.",
+
+  // ---------- 지도 ----------
+  "map.title": "View on the map",
+  "map.sub": "Wellness programs, stays, cafés & restaurants and sights at a glance",
+  "map.page_title": "Jeju Wellness Map",
+  "map.layer.program": "Wellness programs",
+  "map.layer.stay": "Wellness stays",
+  "map.layer.place": "Cafés & restaurants",
+  "map.layer.spot": "Sights",
+  "map.count": "{n}",
+  "map.loading": "Loading the map...",
+  "map.open_full": "Full screen",
+  "map.detail": "See details",
+  "map.hint": "Tap a pin to see its name and a link. Use the chips above to show or hide each type.",
+  "map.partial": "Some data couldn't be loaded, so only what we received is shown.",
 };

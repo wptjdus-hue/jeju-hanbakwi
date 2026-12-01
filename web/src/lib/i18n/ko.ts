@@ -340,6 +340,21 @@ export const ko = {
   "msg.product.benefit": "'{benefit}'에 도움이 되는 집에서의 작은 쉼이에요.",
   "msg.product.together": "가족 · 친구와 함께 마음을 나누기 좋아요.",
   "msg.product.rating": "평점 {rating}점으로 많이 찾는 제품이에요.",
+
+  // ---------- 지도 ----------
+  "map.title": "지도로 보기",
+  "map.sub": "웰니스 프로그램 · 숙소 · 카페와 식당 · 관광지를 한눈에",
+  "map.page_title": "제주 웰니스 지도",
+  "map.layer.program": "웰니스 프로그램",
+  "map.layer.stay": "웰니스 숙소",
+  "map.layer.place": "카페 · 식당",
+  "map.layer.spot": "관광지",
+  "map.count": "{n}곳",
+  "map.loading": "지도를 불러오는 중이에요...",
+  "map.open_full": "크게 보기",
+  "map.detail": "자세히 보기",
+  "map.hint": "핀을 누르면 이름과 바로가기가 나와요. 위의 칩으로 종류를 켜고 끌 수 있어요.",
+  "map.partial": "일부 데이터를 불러오지 못해 받아 온 곳만 보여요.",
 } as const;
 
 export type MessageKey = keyof typeof ko;

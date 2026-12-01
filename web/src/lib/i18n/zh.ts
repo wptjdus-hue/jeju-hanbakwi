@@ -340,4 +340,19 @@ export const zh: Dict = {
   "msg.product.benefit": "在家里就能做的小小休憩，有助于“{benefit}”。",
   "msg.product.together": "适合和家人 · 朋友一起分享心情。",
   "msg.product.rating": "评分 {rating} 分，很受欢迎的好物。",
+
+  // ---------- 지도 ----------
+  "map.title": "在地图上查看",
+  "map.sub": "康养项目 · 住宿 · 咖啡馆与餐厅 · 景点一目了然",
+  "map.page_title": "济州康养地图",
+  "map.layer.program": "康养项目",
+  "map.layer.stay": "康养住宿",
+  "map.layer.place": "咖啡馆 · 餐厅",
+  "map.layer.spot": "景点",
+  "map.count": "{n}处",
+  "map.loading": "正在加载地图...",
+  "map.open_full": "放大查看",
+  "map.detail": "查看详情",
+  "map.hint": "点击图钉可查看名称和链接。可用上方的标签显示或隐藏各类地点。",
+  "map.partial": "部分数据未能加载，仅显示已获取的地点。",
 };

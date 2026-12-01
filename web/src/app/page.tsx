@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Leaf, Search } from "lucide-react";
 import { HomeWellnessRows } from "@/components/HomeWellnessRows";
 import { useI18n } from "@/components/I18nProvider";
+import { MapExplorer } from "@/components/MapExplorer";
 import { SearchBar } from "@/components/SearchBar";
 import { SpotCard } from "@/components/SpotCard";
 import { ThemeChips } from "@/components/ThemeChips";
@@ -66,6 +67,9 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* 지도로 보기: 프로그램 · 숙소 · 카페/식당 · 관광지 */}
+      <MapExplorer showFullLink />
 
       {/* 내 주제: 웰니스 프로그램 · 웰니스 숙소 · 카페/식당 (서버에서 받아 옴) */}
       <HomeWellnessRows />
