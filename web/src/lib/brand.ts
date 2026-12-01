@@ -7,7 +7,7 @@ export const BRAND = {
   greeting: "숨 고르러, 제주", // 화면에는 번역 사전의 brand.greeting · brand.sub 가 보입니다
   sub: "지금 컨디션에 맞는 숲 · 바다 · 오름의 쉼을 찾아 드려요",
   // 메인 화면에 보이는 만든 사람 이름
-  author: "이상용",
+  author: "Seoyeon",
 };
 
 // 상단 메뉴·하단 탭에서 함께 쓰는 메뉴 목록. 화면에 보이는 이름은 번역 사전의 nav.{key} 입니다.
