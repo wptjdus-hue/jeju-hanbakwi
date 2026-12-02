@@ -82,7 +82,7 @@ export function tabTitleKey(pathname: string): MessageKey | null {
   return TAB_ROUTES.find(([re]) => re.test(pathname))?.[1] ?? null;
 }
 
-/** 탭 제목 전체. 예: "웰니스 숙소 | 제주 한 바퀴", 영어 "Wellness stays | Jeju Hanbakwi" */
+/** 탭 제목 전체. 예: "웰니스 숙소 | 귤멍", 영어 "Wellness stays | Gyulmeong" */
 export function tabTitle(lang: Lang, pathname: string): string | null {
   const key = tabTitleKey(pathname);
   return key ? `${translate(lang, key)} | ${translate(lang, "brand.name")}` : null;

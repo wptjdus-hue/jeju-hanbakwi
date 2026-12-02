@@ -3,7 +3,7 @@ import type { Dict } from "./ko";
 
 export const en: Dict = {
   // ---------- Common ----------
-  "brand.name": "Jeju Hanbakwi",
+  "brand.name": "Gyulmeong",
   "brand.greeting": "Catch your breath, Jeju",
   "brand.sub": "We'll find the forest, sea and oreum rest that suits how you feel today",
   "brand.author": "Made by {name}",

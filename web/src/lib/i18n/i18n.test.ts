@@ -17,8 +17,8 @@ describe("브라우저 탭 제목", () => {
     expect(tabTitleKey("/없는주소")).toBeNull();
   });
   it("언어마다 '화면 | 브랜드' 모양", () => {
-    expect(tabTitle("ko", "/")).toBe("숨 고르러, 제주 | 제주 한 바퀴");
-    expect(tabTitle("en", "/stays")).toBe(`${translate("en", "tab.stays")} | Jeju Hanbakwi`);
+    expect(tabTitle("ko", "/")).toBe("숨 고르러, 제주 | 귤멍");
+    expect(tabTitle("en", "/stays")).toBe(`${translate("en", "tab.stays")} | Gyulmeong`);
     expect(tabTitle("ja", "/nowhere")).toBeNull();
   });
   it("앱의 모든 화면 주소에 제목이 있다", () => {
@@ -68,7 +68,7 @@ describe("사전: 영어 · 중국어 · 일본어가 한국어와 같은 모양
 describe("translate · words · label", () => {
   it("{자리}를 채우고, 없는 키는 키 그대로", () => {
     expect(translate("ko", "common.total_places", { n: 8 })).toBe("총 8곳");
-    expect(translate("en", "brand.name")).toBe("Jeju Hanbakwi");
+    expect(translate("en", "brand.name")).toBe("Gyulmeong");
     expect(translate("ja", "no.such.key")).toBe("no.such.key");
   });
   it("슬라이더 다섯 낱말", () => {
