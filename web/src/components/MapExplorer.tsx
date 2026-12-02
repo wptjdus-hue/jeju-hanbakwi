@@ -58,7 +58,7 @@ export function MapExplorer({ heightClass = "h-96", showFullLink = false }: Prop
     <section aria-label={t("map.title")} className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold">{t("map.title")}</h2>
+          <h2 className="title-section">{t("map.title")}</h2>
           <p className="text-sm text-muted">{t("map.sub")}</p>
         </div>
         {showFullLink && (

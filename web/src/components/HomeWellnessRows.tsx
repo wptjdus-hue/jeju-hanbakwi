@@ -53,7 +53,7 @@ export function HomeWellnessRows() {
   return (
     <div className="space-y-8 rounded-card bg-emerald-50/50 p-4 ring-1 ring-emerald-100 md:p-5">
       <div className="space-y-2">
-        <h2 className="text-lg font-bold">{t("home.who_title")}</h2>
+        <h2 className="title-section">{t("home.who_title")}</h2>
         <p className="text-sm text-muted">{t("home.who_desc")}</p>
         <PartyChips value={party} onChange={setParty} />
       </div>
@@ -93,7 +93,7 @@ function Row<T>({
     <section aria-label={title} className="space-y-3">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h3 className="text-lg font-bold">{title}</h3>
+          <h3 className="title-section">{title}</h3>
           <p className="text-sm text-muted">{subtitle}</p>
         </div>
         <Link href={href} className="inline-flex shrink-0 items-center text-sm font-semibold text-secondary hover:underline">

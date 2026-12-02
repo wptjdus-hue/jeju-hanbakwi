@@ -47,7 +47,7 @@ function Explore() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-extrabold">{t("explore.title")}</h1>
+      <h1 className="title-page">{t("explore.title")}</h1>
 
       {/* key={q}: 주소의 q 가 바뀌면 입력창도 새로 만들어 글자를 맞춥니다 */}
       <SearchBar key={q} initial={q} onSearch={(text) => update({ q: text })} />

@@ -44,7 +44,7 @@ export function SpotCard({ spot, className = "" }: Props) {
             </span>
           </div>
           <h3 className="font-bold">{text.title}</h3>
-          <p className="line-clamp-2 text-sm text-muted">{text.oneLiner}</p>
+          <p className="line-clamp-1 text-sm text-muted">{text.oneLiner}</p>
         </div>
       </Link>
     </article>

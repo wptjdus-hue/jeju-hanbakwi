@@ -7,7 +7,6 @@ import { Activity, Clock, Star } from "lucide-react";
 import { shortAddress } from "@/lib/i18n";
 import type { WellnessProgram } from "@/lib/wellness";
 import { useI18n } from "./I18nProvider";
-import { PartyBadge } from "./PartyBadge";
 import { SpotImage } from "./SpotImage";
 
 // 사진이 없을 때 대체 그림 색을 분류에 맞추는 태그
@@ -38,7 +37,7 @@ export function ProgramTypeBadge({ program }: { program: Pick<WellnessProgram, "
 }
 
 export function WellnessCard({ program, className = "" }: { program: WellnessProgram; className?: string }) {
-  const { t, label, price, duration } = useI18n();
+  const { t, price, duration } = useI18n();
   const text = useProgramText(program);
   return (
     <article className={`overflow-hidden rounded-card border border-line bg-surface card-lift ${className}`}>
@@ -56,15 +55,11 @@ export function WellnessCard({ program, className = "" }: { program: WellnessPro
             )}
           </div>
           <h3 className="font-bold">{text.title}</h3>
-          <p className="line-clamp-2 text-sm text-muted">{text.overview}</p>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <ProgramTypeBadge program={program} />
-            <PartyBadge party={program.party} />
-          </div>
+          <p className="line-clamp-1 text-sm text-muted">{text.overview}</p>
           <div className="flex items-center justify-between gap-2 pt-1 text-sm">
             <span className="inline-flex items-center gap-1 text-muted">
               <Clock size={13} aria-hidden="true" />
-              {duration(program.duration)} · {label("level", program.level)}
+              {duration(program.duration)} · {t(`intensity.${program.intensity}`)}
             </span>
             <span className="whitespace-nowrap font-bold">{price(program.price)}</span>
           </div>

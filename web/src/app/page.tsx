@@ -35,7 +35,7 @@ export default function HomePage() {
       <Reveal className="space-y-6">
         <SearchBar onSearch={(q) => router.push(`/explore${buildQuery({ q })}`)} />
         <section aria-label={t("home.themes")} className="space-y-3">
-          <h2 className="text-lg font-bold">{t("home.themes")}</h2>
+          <h2 className="title-section">{t("home.themes")}</h2>
           <ThemeChips themes={THEMES} onSelect={(theme) => router.push(`/explore${buildQuery({ theme })}`)} />
         </section>
         <HomeSpotsRow />

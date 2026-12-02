@@ -85,7 +85,7 @@ function CourseBuilder() {
           <Leaf size={14} aria-hidden="true" />
           {t("topic.title")}
         </p>
-        <h1 className="mt-2 text-2xl font-extrabold md:text-3xl">{t("course.h1")}</h1>
+        <h1 className="title-page mt-2">{t("course.h1")}</h1>
         <p className="mt-2 max-w-xl text-sm text-emerald-50/90">
           {t("course.lead")}
         </p>
@@ -236,7 +236,7 @@ function CourseBuilder() {
       {/* 결과 */}
       {course && (
         <section ref={resultRef} aria-labelledby="result-title" className="scroll-mt-20 space-y-6">
-          <h2 id="result-title" className="text-xl font-extrabold">
+          <h2 id="result-title" className="title-section">
             {t("course.result", { n: course.steps.length })}
           </h2>
 

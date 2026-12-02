@@ -72,7 +72,7 @@ function StayDetail({ s }: { s: WellnessStayDetail }) {
               </span>
             )}
           </div>
-          <h1 className="text-3xl font-extrabold">{text.title}</h1>
+          <h1 className="title-page">{text.title}</h1>
         </div>
         <p className="text-right">
           <span className="text-2xl font-extrabold">{price(s.price_per_night)}</span>
@@ -120,7 +120,7 @@ function StayDetail({ s }: { s: WellnessStayDetail }) {
       </div>
 
       <section aria-label={t("stays.programs_title")} className="space-y-3">
-        <h2 className="text-xl font-bold">{t("stays.programs_title")}</h2>
+        <h2 className="title-section">{t("stays.programs_title")}</h2>
         {s.programs.length === 0 ? (
           <p className="text-sm text-muted">{t("stays.no_programs")}</p>
         ) : (

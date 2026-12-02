@@ -145,3 +145,38 @@ body {
     animation: none;
   }
 }
+
+/*
+  제목 크기 — 화면마다 제각각이던 제목을 두 가지로 맞춥니다.
+  title-page    화면 맨 위 제목(h1): 휴대폰 24px · 넓은 화면 30px
+  title-section 화면 안 묶음 제목(h2 · 홈의 줄 제목): 20px
+*/
+.title-page {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+@media (min-width: 48rem) {
+  .title-page {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+  }
+}
+.title-section {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* 화면이 바뀔 때 새 화면이 살며시 나타납니다 (app/template.tsx). */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+.page-enter {
+  animation: page-in 0.45s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter { animation: none; }
+}

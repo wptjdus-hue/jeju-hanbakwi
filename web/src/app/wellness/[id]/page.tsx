@@ -72,7 +72,7 @@ function ProgramDetail({ p }: { p: WellnessProgram }) {
       </div>
 
       <div className="space-y-1">
-        <h1 className="text-3xl font-extrabold">{text.title}</h1>
+        <h1 className="title-page">{text.title}</h1>
         <p className="text-lg text-muted">{text.sub}</p>
       </div>
 

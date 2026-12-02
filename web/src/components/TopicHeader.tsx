@@ -41,7 +41,7 @@ export function TopicHeader({ topic, notice, title, children }: Props) {
         {topic && <Brief official={topic.official} />}
       </div>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-extrabold md:text-3xl">{title}</h1>
+        <h1 className="title-page">{title}</h1>
         {children}
       </div>
     </header>

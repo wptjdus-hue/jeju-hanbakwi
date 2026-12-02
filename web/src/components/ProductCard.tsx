@@ -7,7 +7,7 @@ import { useI18n } from "./I18nProvider";
 import { SpotImage } from "./SpotImage";
 
 export function ProductCard({ product, reason, className = "" }: { product: WellnessProduct; reason?: string; className?: string }) {
-  const { t, label, price, content } = useI18n();
+  const { t, price, content } = useI18n();
   const c = content("products", product.source_id);
   const title = c?.title ?? product.title;
   const howTo = c?.sub ?? product.how_to;
@@ -31,14 +31,7 @@ export function ProductCard({ product, reason, className = "" }: { product: Well
         </div>
         <h3 className="font-bold">{title}</h3>
         {reason && <p className="text-sm text-fuchsia-800">💜 {reason}</p>}
-        <p className="line-clamp-2 text-sm text-muted">{overview}</p>
-        <ul className="flex flex-wrap gap-1" aria-label="benefits">
-          {product.benefits.map((b) => (
-            <li key={b} className="rounded-pill bg-sand px-2 py-0.5 text-xs text-ink">
-              #{label("benefit", b)}
-            </li>
-          ))}
-        </ul>
+        <p className="line-clamp-1 text-sm text-muted">{overview}</p>
         <p className="flex items-start gap-1 text-xs text-muted">
           <Sparkles size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
           <span>

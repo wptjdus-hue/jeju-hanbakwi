@@ -28,7 +28,7 @@ export function HomeSpotsRow() {
 
   return (
     <section aria-label={t("home.spots")} className="space-y-3">
-      <h2 className="text-lg font-bold">{t("home.spots")}</h2>
+      <h2 className="title-section">{t("home.spots")}</h2>
       {state === null ? (
         <div className="no-scrollbar -mx-4 flex gap-4 overflow-hidden px-4 pb-2" aria-hidden="true">
           {[0, 1, 2, 3].map((i) => (

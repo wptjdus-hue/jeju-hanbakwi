@@ -6,7 +6,6 @@ import { BedDouble, Leaf, Star } from "lucide-react";
 import { shortAddress } from "@/lib/i18n";
 import type { WellnessStay } from "@/lib/wellness";
 import { useI18n } from "./I18nProvider";
-import { PartyBadge } from "./PartyBadge";
 import { SpotImage } from "./SpotImage";
 import { FALLBACK_TAGS } from "./WellnessCard";
 
@@ -44,8 +43,7 @@ export function StayCard({ stay, className = "" }: { stay: WellnessStay; classNa
             )}
           </div>
           <h3 className="font-bold">{text.title}</h3>
-          <p className="line-clamp-2 text-sm text-muted">{text.overview}</p>
-          <PartyBadge party={stay.party} />
+          <p className="line-clamp-1 text-sm text-muted">{text.overview}</p>
           <div className="flex items-center justify-between gap-2 pt-1 text-sm">
             <span className="inline-flex items-center gap-1 whitespace-nowrap text-secondary">
               <Leaf size={13} aria-hidden="true" />

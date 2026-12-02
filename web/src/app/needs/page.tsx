@@ -44,7 +44,7 @@ export default function NeedsPage() {
           <Search size={14} aria-hidden="true" />
           {t("topic.title")}
         </p>
-        <h1 className="mt-2 text-2xl font-extrabold md:text-3xl">{t("needs.h1")}</h1>
+        <h1 className="title-page mt-2">{t("needs.h1")}</h1>
         <p className="mt-2 max-w-xl text-sm text-violet-50/90">{t("needs.lead")}</p>
         <p className="mt-3 inline-flex items-center gap-1 rounded-pill bg-white/15 px-3 py-1 text-xs">
           <Lock size={12} aria-hidden="true" />

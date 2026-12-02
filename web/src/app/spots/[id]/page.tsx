@@ -54,7 +54,7 @@ function SpotDetail({ spot }: { spot: Spot }) {
       </div>
 
       <div className="space-y-2">
-        <h1 className="text-3xl font-extrabold">{text.title}</h1>
+        <h1 className="title-page">{text.title}</h1>
         <p className="text-lg text-muted">{text.oneLiner}</p>
       </div>
 
