@@ -17,6 +17,17 @@ flutter run -d chrome --dart-define-from-file=env.json       # 크롬
 - `API_URL`: 서버(FastAPI) 주소. 안드로이드 에뮬레이터는 `http://10.0.2.2:8000`, 크롬은 `http://localhost:8000`.
   비밀 키는 앱에 넣지 않습니다(서버의 `api/.env` 에만).
 
+## 웹으로 배포 (Vercel)
+
+배포 주소: https://jeju-hanbakwi-wellness-app.vercel.app (배포한 서버에 연결)
+
+```bash
+flutter build web --release --dart-define=API_URL=https://jeju-hanbakwi-wellness-api.vercel.app
+npx vercel deploy build/web --prod --name jeju-hanbakwi-wellness-app
+```
+
+Vercel 에는 Flutter 가 없어서 내 PC 에서 빌드한 `build/web` 폴더를 올립니다. 서버의 CORS 규칙이 `jeju-hanbakwi-wellness-*.vercel.app` 을 이미 허용합니다.
+
 ## 검사 명령
 
 ```bash

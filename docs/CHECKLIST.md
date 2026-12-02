@@ -170,7 +170,7 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 ## 웰니스 — 내 주제 (`my-jeju` 브랜치, 2026-12-01 정리)
 
 주제: **제주 웰니스 체험 프로그램, 치유 관광**. 주소 설명은 [API 명세 — 웰니스](api.md#웰니스-내-주제).
-배포: 웹 https://jeju-hanbakwi-wellness.vercel.app · 서버 https://jeju-hanbakwi-wellness-api.vercel.app · DB Supabase.
+배포: 웹 https://jeju-hanbakwi-wellness.vercel.app · 서버 https://jeju-hanbakwi-wellness-api.vercel.app · 앱 웹 빌드 https://jeju-hanbakwi-wellness-app.vercel.app · DB Supabase.
 데이터는 모두 학습용 예시(더미) 데이터입니다: 프로그램 20 · 숙소 8 · 카페/식당 10 · 제품 14건.
 
 ### 서버
@@ -241,6 +241,7 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 - ✅ 확인 중 서버가 꺼졌을 때와 DB 가 꺼져 500 이 났을 때, 앱이 죽지 않고 오류 안내 · 다시 시도 버튼을 보여 줌 (에뮬레이터)
 - — 쉼 찾기에서 고른 계절은 코스로 넘어가지 않음: 웹도 같음(`course_hint` 에 계절이 없음)
 - ⏳ 실제 기기에서는 아직 열어 보지 않음
+- ✅ 앱 웹 빌드를 Vercel 에 배포 (2026-12-02, https://jeju-hanbakwi-wellness-app.vercel.app, 배포 서버 + Supabase 연결): 휴대폰 폭 420 에서 홈(관광지 사진 · 지도 핀 20·8·10·12) · 웰니스 20개 · 쉼 찾기 결과 · 코스로 이어 가기 · 맞춤 코스 결과(3곳 · 80,000원 · 16km), English 로 바꾼 뒤 새로고침해도 English, 넓은 화면 1280 에서 왼쪽 메뉴 · 지도. 서버 CORS 는 이미 `jeju-hanbakwi-wellness-*.vercel.app` 를 허용해 설정을 바꾸지 않음
 - ✅ 고른 언어를 기기에 기억 (2026-12-02, `shared_preferences`, 웹과 같은 이름 `jeju-lang`): 에뮬레이터에서 English → 앱 완전 종료 후 다시 켜도 English, 日本語 · 한국어도 같게 확인. 기기 저장값 `jeju-lang = ko` 확인
 - ⏳ 움직임 줄이기 설정에서 숨 쉬는 원이 멈추는지는 코드만 넣고 기기로 확인하지 않음
 
