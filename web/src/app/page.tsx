@@ -4,20 +4,18 @@
 //     → 웰니스 프로그램 · 숙소 · 카페/식당 · 집에서 쓰는 제품
 import { useRouter } from "next/navigation";
 import { HomeHero } from "@/components/HomeHero";
+import { HomeSpotsRow } from "@/components/HomeSpotsRow";
 import { HomeWellnessRows } from "@/components/HomeWellnessRows";
 import { useI18n } from "@/components/I18nProvider";
 import { MapExplorer } from "@/components/MapExplorer";
 import { SearchBar } from "@/components/SearchBar";
-import { SpotCard } from "@/components/SpotCard";
 import { ThemeChips } from "@/components/ThemeChips";
 import { buildQuery } from "@/lib/format";
-import { findSpots, THEMES } from "@/lib/spots";
+import { THEMES } from "@/lib/spots";
 
 export default function HomePage() {
   const router = useRouter();
   const { t } = useI18n();
-  // 임시 데이터의 앞쪽 6건 (3일차에 서버에서 받아 옵니다)
-  const recommended = findSpots().slice(0, 6);
 
   return (
     <div className="space-y-8">
@@ -31,14 +29,8 @@ export default function HomePage() {
         <ThemeChips themes={THEMES} onSelect={(theme) => router.push(`/explore${buildQuery({ theme })}`)} />
       </section>
 
-      <section aria-label={t("home.spots")} className="space-y-3">
-        <h2 className="text-lg font-bold">{t("home.spots")}</h2>
-        <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2">
-          {recommended.map((spot) => (
-            <SpotCard key={spot.id} spot={spot} className="w-64 shrink-0 snap-start" />
-          ))}
-        </div>
-      </section>
+      {/* 지금 가기 좋은 관광지: 서버(GET /spots)에서 받아 옴 */}
+      <HomeSpotsRow />
 
       {/* 지도로 보기: 프로그램 · 숙소 · 카페/식당 · 관광지 */}
       <MapExplorer showFullLink />

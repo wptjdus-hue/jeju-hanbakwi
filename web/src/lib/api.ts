@@ -1,6 +1,7 @@
 // 서버(FastAPI)와 통하는 유일한 문입니다. 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다.
 // (main 브랜치의 web/src/lib/api.ts 와 같은 방식. 새 서버 주소를 쓰려면 여기에 함수를 하나 더하세요)
 import { buildQuery } from "./format";
+import type { Spot } from "./types";
 import type {
   Benefit,
   ProductKind,
@@ -21,6 +22,8 @@ import type {
   WellnessStayDetail,
   WellnessStayList,
 } from "./wellness";
+
+export type SpotList = { items: Spot[]; total: number; page: number; size: number };
 
 // web/.env.local 에 NEXT_PUBLIC_API_URL 을 넣으면 그 주소를, 없으면 내 PC 의 서버를 씁니다.
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
@@ -60,6 +63,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(response.status, `요청을 처리하지 못했어요. (오류 ${response.status})`);
   }
   return (await response.json()) as T;
+}
+
+/** 관광지 목록 (GET /spots). 홈의 '지금 가기 좋은 관광지' 줄에서 씁니다. */
+export function listSpots(params: { size?: number } = {}): Promise<SpotList> {
+  return request<SpotList>(`/spots${buildQuery(params)}`);
 }
 
 /** 주제 요약 · 분류 · 계절 · 학습용 안내 */
