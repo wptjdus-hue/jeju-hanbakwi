@@ -1,6 +1,7 @@
 // 화면 시험: 가짜 서버로 앱 전체를 띄워 웹과 같은 흐름이 되는지 봅니다.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
@@ -43,6 +44,20 @@ void main() {
     await settle(tester);
     expect(find.descendant(of: find.byType(NavigationBar), matching: find.text('Home')), findsOneWidget);
     expect(find.text('Saryeoni Forest Trail Meditation Walk'), findsWidgets);
+  });
+
+  testWidgets('일본어로 바꿔도 하단 탭 이름이 칸 안에 들어간다 (휴대폰 폭 411)', (tester) async {
+    await pumpApp(tester, server, size: const Size(411, 900));
+    await tester.tap(find.text('한국어'));
+    await settle(tester);
+    await tester.tap(find.text('日本語').last);
+    await settle(tester);
+    // 가장 긴 탭 이름: 'おすすめコース'. 글자가 실제로 필요한 폭이 탭 한 칸(화면 폭 / 5)보다 작아야 잘리지 않습니다.
+    // (위젯 크기는 칸에 맞춰 줄어들 뿐이라, 글자 자체가 필요한 폭을 잽니다)
+    final label = find.descendant(of: find.byType(NavigationBar), matching: find.text('おすすめコース'));
+    expect(label, findsOneWidget);
+    final needed = tester.renderObject<RenderParagraph>(label).getMaxIntrinsicWidth(double.infinity);
+    expect(needed, lessThanOrEqualTo(411 / 5));
   });
 
   testWidgets('탐색: 테마 칩으로 거르기', (tester) async {

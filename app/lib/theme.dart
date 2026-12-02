@@ -130,6 +130,9 @@ ThemeData buildTheme() {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: AppColors.surface,
       indicatorColor: AppColors.primary.withValues(alpha: 0.15),
+      // 일본어 'おすすめコース'(7자)가 휴대폰 폭의 탭 한 칸(약 82)을 넘어 잘려서,
+      // 글자를 조금 줄이고 자간을 없앱니다. (기본: 12, 자간 0.5)
+      labelTextStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 11, letterSpacing: 0)),
     ),
   );
 }
