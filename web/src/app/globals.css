@@ -5,13 +5,15 @@
   @theme 안에 --color-이름 으로 적으면 bg-이름, text-이름, border-이름 처럼 바로 쓸 수 있습니다.
 */
 @theme {
-  --color-primary: #f26b1d; /* 감귤 오렌지: 주요 버튼, 선택된 칩 */
-  --color-primary-dark: #d4560f; /* 버튼 눌림·호버 */
-  --color-secondary: #0f766e; /* 바다 틸: 태그, 링크 */
-  --color-ink: #1f2430; /* 본문 글자 */
-  --color-muted: #6b7280; /* 보조 글자 */
-  --color-line: #e7e2da; /* 테두리 */
-  --color-sand: #faf7f2; /* 페이지 바탕 */
+  /* '숨 고르러, 제주' — 숲 · 바다 · 현무암 · 모래 톤. 감귤색은 강조할 때만 씁니다. */
+  --color-primary: #2f6b4f; /* 숲 초록: 주요 버튼, 선택된 칩, 로고 */
+  --color-primary-dark: #24543d; /* 버튼 눌림·호버 */
+  --color-secondary: #1d6f7a; /* 바다 청록: 태그, 링크 */
+  --color-accent: #e07a2e; /* 감귤: 꼭 눈에 띄어야 하는 곳만 (예: 지도 카페·식당 핀) */
+  --color-ink: #1f2a27; /* 본문 글자 (현무암) */
+  --color-muted: #66706b; /* 보조 글자 */
+  --color-line: #e2e5dd; /* 테두리 */
+  --color-sand: #f5f4ee; /* 페이지 바탕 (모래) */
   --color-surface: #ffffff; /* 카드 바탕 */
 
   --radius-card: 16px;

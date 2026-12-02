@@ -65,3 +65,24 @@
 | `S065.jpg` | 성산일출축제 | Sukkim1996 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Sunrise_with_Seongsan_Ilchulbong.jpg) |
 | `S066.jpg` | 서귀포유채꽃축제 | Joycekim77 | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Canola_Flowers_Jeju_Island-_%EC%A0%9C%EC%A3%BC%EB%8F%84_%EC%9C%A0%EC%B1%84%EA%BD%83.jpg) |
 | `S067.jpg` | 제주레일바이크 | ProjectManhattan | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Rail_Bike.jpg) |
+
+## 내 주제 브랜치의 관광지 12곳 (`my-jeju`)
+
+이 브랜치의 관광지 12곳은 위 사진 가운데 11장과, 흑돼지거리용 CC0 사진 1장을 씁니다.
+파일을 저장소에 넣지 않고 위키미디어 공용의 가로 960px 사진 주소를 그대로 씁니다(`supabase/migrations/105_spot_photos.sql`, `web/src/lib/sample-spots.json`, `api/data/sample_spots.json`).
+상세 화면의 사진 아래에 "사진: 저작자 · 라이선스"를 원본 링크로 보여 줍니다. 2026-12-02 에 위키미디어에서 저작자 · 라이선스를 다시 확인했습니다.
+
+| 관광지 | 저작자 · 라이선스 | 원본 |
+|---|---|---|
+| 성산일출봉 (`S001`) | Korea.net / Korean Culture and Information Service · CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_from_the_air.jpg) |
+| 만장굴 (`S003`) | Gary Cycles · CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Manjanggul_Lava_tube.jpg) |
+| 협재해수욕장 (`S004`) | Lcarrion88 · CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Hyeopjae_Beach_Scenery.jpg) |
+| 천지연폭포 (`S006`) | Martin Chen · CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Korea-Jeju-Cheonjiyeon_Waterfall-01.jpg) |
+| 오설록 티뮤지엄 (`S009`) | 골뱅이 · CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:O%27Sulloc_Tea_Museum,_Jeju_(%EC%98%A4%EC%84%A4%EB%A1%9D_%EB%85%B9%EC%B0%A8%EB%B0%95%EB%AC%BC%EA%B4%80,_%EC%A0%9C%EC%A3%BC)_-_panoramio.jpg) |
+| 아쿠아플라넷 제주 (`S010`) | Camodr25 · CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Hanwha_Aquaplanet_Jeju_Island_Entrance.JPG) |
+| 국립제주박물관 (`S012`) | Republic of Korea from Seoul, Republic of Korea · CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Island_20141129_10_(15926202611).jpg) |
+| 사려니숲길 (`S014`) | 기나ㅏㄴ · CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%EC%82%AC%EB%A0%A4%EB%8B%88%EC%88%B2%EA%B8%B8_%EC%99%B8%EB%B6%80_%EB%AA%A8%EC%8A%B5.jpg) |
+| 새별오름 (`S016`) | Grapesurgeon · CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Saebyeol_Oreum_03.jpg) |
+| 카멜리아힐 (`S018`) | 골뱅이 · CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Waterfall,_Camellia_Hill,_Jeju_(%ED%8F%AD%ED%8F%AC,_%EC%A0%9C%EC%A3%BC_%EC%B9%B4%EB%A9%9C%EB%A6%AC%EC%95%84%ED%9E%90)_-_panoramio.jpg) |
+| 동문재래시장 (`S019`) | thddbwnd · CC BY 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_dongmun_market_4.JPG) |
+| 흑돼지거리 (`S059`) | eommina · CC0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_BBQ.jpg) |

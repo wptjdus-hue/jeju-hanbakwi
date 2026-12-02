@@ -25,12 +25,26 @@ export default function SpotDetailPage() {
 }
 
 function SpotDetail({ spot }: { spot: Spot }) {
-  const { label } = useI18n();
+  const { label, t } = useI18n();
   const text = useSpotText(spot);
 
   return (
     <article className="mx-auto max-w-3xl space-y-5">
-      <SpotImage imageUrl={spot.image_url} title={text.title} tags={spot.theme_tags} className="aspect-16/9 w-full rounded-card" />
+      <div>
+        <SpotImage imageUrl={spot.image_url} title={text.title} tags={spot.theme_tags} className="aspect-16/9 w-full rounded-card" />
+        {/* 공개 라이선스(CC BY 등) 사진은 저작자 · 라이선스를 보여 줘야 쓸 수 있습니다. 원본 쪽으로 가는 링크도 함께 */}
+        {spot.image_credit && (
+          <p className="mt-1 text-right text-[11px] text-muted">
+            {spot.image_source_url ? (
+              <a href={spot.image_source_url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                {t("common.photo", { credit: spot.image_credit })}
+              </a>
+            ) : (
+              t("common.photo", { credit: spot.image_credit })
+            )}
+          </p>
+        )}
+      </div>
 
       <div className="flex items-center gap-2 text-sm text-muted">
         <span>{label("spot.category", spot.category)}</span>
