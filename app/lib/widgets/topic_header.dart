@@ -69,7 +69,7 @@ class TopicHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
-        Text(title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+        Text(title, style: AppText.page(context)),
         if (actions.isNotEmpty) ...[
           const SizedBox(height: 10),
           Wrap(spacing: 8, runSpacing: 8, children: actions),

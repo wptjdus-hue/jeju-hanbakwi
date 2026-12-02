@@ -9,6 +9,7 @@ import '../theme.dart';
 import '../widgets/card_layouts.dart';
 import '../widgets/choice_row.dart';
 import '../widgets/home_hero.dart';
+import '../widgets/motion.dart';
 import '../widgets/spot_card.dart';
 import '../widgets/state_views.dart';
 import '../widgets/wellness_cards.dart';
@@ -18,7 +19,9 @@ import 'places_screen.dart';
 import 'products_screen.dart';
 import 'stays_screen.dart';
 
-/// 홈: 표지 → 검색 → 테마 칩 → 관광지 → 지도 → 웰니스 프로그램 · 숙소 · 카페/식당 · 집에서 쓰는 제품 (웹 홈과 같은 순서)
+/// 홈: 내 주제(웰니스)가 먼저 보이도록 웹 홈과 같은 순서로 둡니다.
+///   표지 → 웰니스 프로그램 · 숙소 · 카페/식당 · 제품 → 지도 → 제주 관광지(검색 · 테마 · 추천)
+/// 지도와 관광지 묶음은 내릴 때 살며시 떠오릅니다(Reveal). 그래서 ListView 의 칸을 따로 나눕니다.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -44,43 +47,48 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final s = I18n.of(context);
     final shell = AppScope.of(context).shell;
-    const gap = SizedBox(height: 28);
+    const gap = SizedBox(height: 32);
+    Widget block(Widget child) => CenteredBody(child: child);
     return RefreshIndicator(
       onRefresh: () => Future.wait([_home.load(), _map.load()]),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          CenteredBody(
+          // 표지: 처음 들어왔을 때 "가 보고 싶다"를 만드는 자리
+          block(HomeHero(
+            onNeeds: () => shell.go(AppTab.needs),
+            onCourse: () => shell.goCourse(),
+            onMap: () => MapScreen.open(context),
+          )),
+          gap,
+          // 내 주제: 웰니스 프로그램 · 숙소 · 카페/식당 · 제품 (서버에서 받아 옴)
+          block(_WellnessRows(home: _home)),
+          gap,
+          // 지도로 보기: 프로그램 · 숙소 · 카페/식당 · 관광지
+          block(Reveal(
+            child: MapExplorer(controller: _map, height: 300, onOpenFull: () => MapScreen.open(context)),
+          )),
+          gap,
+          // 제주 관광지: 검색 · 테마 · 지금 가기 좋은 곳 (웰니스 사이사이 들르기 좋은 곳)
+          block(Reveal(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 표지: 처음 들어왔을 때 "가 보고 싶다"를 만드는 자리
-                HomeHero(
-                  onNeeds: () => shell.go(AppTab.needs),
-                  onCourse: () => shell.goCourse(),
-                  onMap: () => MapScreen.open(context),
-                ),
-                const SizedBox(height: 20),
                 SearchPill(controller: _search, onSubmitted: (q) => shell.goExplore(q: q)),
-                gap,
-                Text(s.t('home.themes'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 24),
+                Text(s.t('home.themes'), style: AppText.section),
                 const SizedBox(height: 10),
                 ChoiceRow<String>(
                   options: [for (final t in spotThemes) ChoiceOption(t, s.label('theme', t))],
                   selected: '',
                   onSelected: (theme) => shell.goExplore(theme: theme),
                 ),
-                gap,
+                const SizedBox(height: 24),
                 // 지금 가기 좋은 관광지: 서버(GET /spots)에서 받아 옴
                 CardRow(title: s.t('home.spots'), loader: _home.spots, itemBuilder: (spot) => SpotCard(spot: spot)),
-                gap,
-                // 지도로 보기: 프로그램 · 숙소 · 카페/식당 · 관광지
-                MapExplorer(controller: _map, height: 300, onOpenFull: () => MapScreen.open(context)),
-                gap,
-                _WellnessRows(home: _home),
               ],
             ),
-          ),
+          )),
         ],
       ),
     );

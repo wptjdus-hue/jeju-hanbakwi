@@ -9,6 +9,7 @@ class Spot {
   final double? lng;
   final String? imageUrl;
   final String? imageCredit;
+  final String? imageSourceUrl; // 사진 원본 쪽 주소 (공개 라이선스 사진의 출처 링크)
   final String overview;
   final String oneLiner;
   final List<String> themeTags;
@@ -24,6 +25,7 @@ class Spot {
     this.lng,
     this.imageUrl,
     this.imageCredit,
+    this.imageSourceUrl,
     this.overview = '',
     this.oneLiner = '',
     this.themeTags = const [],
@@ -40,6 +42,7 @@ class Spot {
         lng: (json['lng'] as num?)?.toDouble(),
         imageUrl: json['image_url'] as String?,
         imageCredit: json['image_credit'] as String?,
+        imageSourceUrl: json['image_source_url'] as String?,
         overview: (json['overview'] ?? '') as String,
         oneLiner: (json['one_liner'] ?? '') as String,
         themeTags: ((json['theme_tags'] ?? const []) as List).cast<String>(),

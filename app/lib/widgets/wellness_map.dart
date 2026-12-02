@@ -46,7 +46,7 @@ class MapExplorer extends StatelessWidget {
               Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(s.t('map.title'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                    Text(s.t('map.title'), style: AppText.section),
                     Text(s.t('map.sub'), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
                   ]),
                 ),

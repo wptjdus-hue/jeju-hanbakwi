@@ -4,6 +4,7 @@ import '../app_scope.dart';
 import '../i18n/i18n.dart';
 import '../theme.dart';
 import '../widgets/language_menu.dart';
+import '../widgets/motion.dart';
 import 'course_screen.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
@@ -32,9 +33,13 @@ class HomeShell extends StatelessWidget {
       builder: (context, _) {
         final index = shell.tab.index;
         // IndexedStack: 탭을 바꿔도 각 화면이 상태(검색 결과, 입력 중인 답)를 유지합니다.
-        final body = IndexedStack(
-          index: index,
-          children: const [HomeScreen(), ExploreScreen(), NeedsScreen(), WellnessScreen(), CourseScreen()],
+        // 탭을 바꾸면 새 화면이 0.45초 동안 살며시 나타납니다 (웹 page-enter).
+        final body = PageEnter(
+          changeKey: index,
+          child: IndexedStack(
+            index: index,
+            children: const [HomeScreen(), ExploreScreen(), NeedsScreen(), WellnessScreen(), CourseScreen()],
+          ),
         );
         final appBar = AppBar(
           title: Text(s.t('brand.name'), style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),

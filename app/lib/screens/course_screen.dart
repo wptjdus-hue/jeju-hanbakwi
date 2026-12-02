@@ -275,7 +275,7 @@ class _CourseResult extends StatelessWidget {
       children: [
         Text(
           s.t('course.result', {'n': course.steps.length}),
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+          style: AppText.section,
         ),
         const SizedBox(height: 12),
         Container(

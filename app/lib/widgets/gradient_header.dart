@@ -41,7 +41,7 @@ class GradientHeader extends StatelessWidget {
           ),
         ]),
         const SizedBox(height: 8),
-        Text(title, style: white.copyWith(fontSize: 24, fontWeight: FontWeight.w800)),
+        Text(title, style: AppText.page(context).copyWith(color: Colors.white)),
         const SizedBox(height: 8),
         Text(lead, style: white.copyWith(fontSize: 14, color: Colors.white.withValues(alpha: 0.9))),
         if (badge != null) ...[

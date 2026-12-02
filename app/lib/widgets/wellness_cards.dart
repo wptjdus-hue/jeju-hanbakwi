@@ -1,5 +1,7 @@
 // 내 주제 카드 네 가지: 웰니스 프로그램 · 숙소 · 카페/식당 · 집에서 쓰는 제품.
 // 웹의 WellnessCard · StayCard · PlaceCard · ProductCard 와 같은 내용을 같은 순서로 보여 줍니다.
+// 카드는 '사진 → 한 줄(분류 · 지역 · 별점) → 이름 → 소개 한 줄 → 아래 줄(시간·움직임 또는 지도 · 가격)'만.
+// 난이도 · 혼자/단체 · 단체 안내 · 효과 해시태그는 상세 화면과 거르기 칩에서 봅니다 (웹 2026-12-02 정리와 같음).
 // 글자는 지금 언어로: 이름 · 소개는 데이터 번역(contentOf), 분류 · 난이도 · 시간 · 가격은 사전으로.
 
 import 'package:flutter/material.dart';
@@ -12,6 +14,7 @@ import '../screens/stay_detail_screen.dart';
 import '../screens/wellness_detail_screen.dart';
 import '../theme.dart';
 import 'badges.dart';
+import 'motion.dart';
 import 'net_image.dart';
 
 /// 프로그램 이름 · 부제 · 소개를 지금 언어로 (번역이 없으면 한국어)
@@ -58,7 +61,7 @@ class _TopLine extends StatelessWidget {
   }
 }
 
-/// 카드 틀: 사진 + 아래 내용. 누르면 [onTap].
+/// 카드 틀: 사진 + 아래 내용. 누르면 [onTap]. 누를 수 있는 카드만 마우스를 올리면 들립니다.
 class _CardShell extends StatelessWidget {
   const _CardShell({required this.image, required this.children, this.onTap});
   final Widget image;
@@ -67,13 +70,18 @@ class _CardShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (onTap == null) return _card(false);
+    return LiftOnHover(builder: (context, hovered) => _card(hovered));
+  }
+
+  Widget _card(bool hovered) {
     return Card(
       child: InkWell(
         onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            image,
+            ZoomOnHover(hovered: hovered, child: image),
             Padding(
               padding: const EdgeInsets.all(14),
               child: Column(
@@ -123,16 +131,12 @@ class WellnessCard extends StatelessWidget {
       children: [
         _TopLine(badge: Pill(s.t('category.${p.category}')), address: p.address, rating: p.rating),
         Text(text.title, style: _title),
-        Text(text.overview, maxLines: 2, overflow: TextOverflow.ellipsis, style: _muted),
-        Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          ProgramTypeBadge(intensity: p.intensity, social: p.social),
-          PartyBadge(p.party),
-        ]),
+        Text(text.overview, maxLines: 1, overflow: TextOverflow.ellipsis, style: _muted),
         Row(
           children: [
             const Icon(Icons.schedule, size: 14, color: AppColors.muted),
             const SizedBox(width: 3),
-            Expanded(child: Text('${s.duration(p.duration)} · ${s.label('level', p.level)}', style: _muted)),
+            Expanded(child: Text('${s.duration(p.duration)} · ${s.t('intensity.${p.intensity}')}', style: _muted)),
             Text(s.price(p.price), style: const TextStyle(fontWeight: FontWeight.w700)),
           ],
         ),
@@ -160,8 +164,7 @@ class StayCard extends StatelessWidget {
           rating: stay.rating,
         ),
         Text(text.title, style: _title),
-        Text(text.overview, maxLines: 2, overflow: TextOverflow.ellipsis, style: _muted),
-        PartyBadge(stay.party),
+        Text(text.overview, maxLines: 1, overflow: TextOverflow.ellipsis, style: _muted),
         Row(
           children: [
             const Icon(Icons.spa_outlined, size: 14, color: AppColors.secondary),
@@ -188,7 +191,6 @@ class PlaceCard extends StatelessWidget {
     final s = I18n.of(context);
     final p = place;
     final c = s.contentOf('places', p.sourceId);
-    final note = c?.note ?? p.groupNote;
     final map = mapsLink(p.lat, p.lng);
     final cafe = p.kind == 'cafe';
     return _CardShell(
@@ -206,22 +208,20 @@ class PlaceCard extends StatelessWidget {
           rating: p.rating,
         ),
         Text(c?.title ?? p.title, style: _title),
-        Text(c?.sub ?? p.menu, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
-        Text(c?.overview ?? p.overview, maxLines: 2, overflow: TextOverflow.ellipsis, style: _muted),
+        // 대표 메뉴 한 줄 (소개 · 단체 안내는 웹처럼 카드에서 빼고, 구글 지도에서 봅니다)
+        Text(c?.sub ?? p.menu, maxLines: 1, overflow: TextOverflow.ellipsis, style: _muted),
         Row(
           children: [
-            Expanded(child: Align(alignment: Alignment.centerLeft, child: PartyBadge(p.party))),
+            if (map != null) ...[
+              const Icon(Icons.place_outlined, size: 14, color: AppColors.secondary),
+              const SizedBox(width: 3),
+              Text(s.t('common.map'),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+            ],
+            const Spacer(),
             _PriceText(price: s.price(p.avgPrice), unit: s.t('common.per_person')),
           ],
         ),
-        if (note.isNotEmpty) Text('👥 $note', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-        if (map != null)
-          Row(children: [
-            const Icon(Icons.place_outlined, size: 14, color: AppColors.secondary),
-            const SizedBox(width: 3),
-            Text(s.t('common.map'),
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary)),
-          ]),
       ],
     );
   }
@@ -248,11 +248,7 @@ class ProductCard extends StatelessWidget {
         ),
         Text(c?.title ?? p.title, style: _title),
         if (reason != null) Text('💜 $reason', style: const TextStyle(fontSize: 13, color: AppColors.fuchsia)),
-        Text(c?.overview ?? p.overview, maxLines: 2, overflow: TextOverflow.ellipsis, style: _muted),
-        Wrap(spacing: 4, runSpacing: 4, children: [
-          for (final b in p.benefits)
-            Pill('#${s.label('benefit', b)}', color: AppColors.ink, background: AppColors.sand),
-        ]),
+        Text(c?.overview ?? p.overview, maxLines: 1, overflow: TextOverflow.ellipsis, style: _muted),
         Text.rich(
           TextSpan(children: [
             TextSpan(text: s.t('products.how_to'), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),

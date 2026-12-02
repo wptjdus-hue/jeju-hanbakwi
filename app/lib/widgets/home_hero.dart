@@ -13,6 +13,7 @@ import '../format.dart';
 import '../i18n/i18n.dart';
 import '../models/wellness.dart';
 import '../theme.dart';
+import 'motion.dart';
 import 'net_image.dart';
 
 String _photo(String id) => 'https://images.unsplash.com/photo-$id?w=1200&q=70&auto=format&fit=crop';
@@ -80,14 +81,17 @@ class _HomeHeroState extends State<HomeHero> {
                 Text(s.t('brand.sub'), style: white.copyWith(fontSize: 15, color: Colors.white.withValues(alpha: 0.9))),
                 const SizedBox(height: 18),
                 Wrap(spacing: 8, runSpacing: 8, children: [
-                  FilledButton.icon(
-                    style: const ButtonStyle(
-                      backgroundColor: WidgetStatePropertyAll(Colors.white),
-                      foregroundColor: WidgetStatePropertyAll(AppColors.ink),
+                  // 숨 쉬는 원과 같은 10초 박자로 둘레에 빛이 번짐 (웹 breathe-halo)
+                  BreatheHalo(
+                    child: FilledButton.icon(
+                      style: const ButtonStyle(
+                        backgroundColor: WidgetStatePropertyAll(Colors.white),
+                        foregroundColor: WidgetStatePropertyAll(AppColors.ink),
+                      ),
+                      onPressed: widget.onNeeds,
+                      icon: const Icon(Icons.search, size: 18),
+                      label: Text(s.t('hero.cta_needs'), style: const TextStyle(fontWeight: FontWeight.w700)),
                     ),
-                    onPressed: widget.onNeeds,
-                    icon: const Icon(Icons.search, size: 18),
-                    label: Text(s.t('hero.cta_needs'), style: const TextStyle(fontWeight: FontWeight.w700)),
                   ),
                   _GlassButton(icon: Icons.auto_awesome, label: s.t('hero.cta_course'), onPressed: widget.onCourse),
                   _GlassButton(icon: Icons.map_outlined, label: s.t('hero.cta_map'), onPressed: widget.onMap),

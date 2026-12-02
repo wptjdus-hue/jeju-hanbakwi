@@ -6,6 +6,7 @@ import '../models/spot.dart';
 import '../screens/spot_detail_screen.dart';
 import '../theme.dart';
 import 'badges.dart';
+import 'motion.dart';
 import 'net_image.dart';
 
 /// 관광지 이름 · 한 줄 소개 · 소개를 지금 언어로 (번역이 없으면 한국어)
@@ -32,38 +33,40 @@ class SpotCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = I18n.of(context);
     final text = spotText(s, spot);
-    return Card(
-      child: InkWell(
-        onTap: () => SpotDetailScreen.open(context, spot.id),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            NetImage(url: spot.imageUrl, tone: fallbackTone(spot.themeTags)),
-            Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '${s.label('spot.category', spot.category)} · ${s.label('spot.area', spot.area)}',
-                          style: const TextStyle(fontSize: 12, color: AppColors.muted),
+    return LiftOnHover(
+      builder: (context, hovered) => Card(
+        child: InkWell(
+          onTap: () => SpotDetailScreen.open(context, spot.id),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ZoomOnHover(hovered: hovered, child: NetImage(url: spot.imageUrl, tone: fallbackTone(spot.themeTags))),
+              Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${s.label('spot.category', spot.category)} · ${s.label('spot.area', spot.area)}',
+                            style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                          ),
                         ),
-                      ),
-                      IndoorBadge(spot.indoor),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(text.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-                  const SizedBox(height: 4),
-                  Text(text.oneLiner,
-                      maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
-                ],
+                        IndoorBadge(spot.indoor),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(text.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                    const SizedBox(height: 4),
+                    Text(text.oneLiner,
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

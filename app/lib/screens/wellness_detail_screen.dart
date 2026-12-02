@@ -61,7 +61,7 @@ class _WellnessDetailScreenState extends State<WellnessDetailScreen> {
             RatingText(p.rating),
           ]),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(text.title, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
+            Text(text.title, style: AppText.page(context)),
             Text(text.sub, style: const TextStyle(fontSize: 17, color: AppColors.muted)),
           ]),
           // 한눈 정보 네 칸

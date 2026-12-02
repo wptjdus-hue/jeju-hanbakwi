@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 
 /// 디자인 토큰(docs/design.md). 이 값 몇 개만 바꾸면 브랜드 색이 통째로 바뀝니다.
 class AppColors {
-  static const primary = Color(0xFFF26B1D); // 감귤 오렌지: 주요 버튼, 선택된 칩
-  static const primaryDark = Color(0xFFD4560F); // 눌림
-  static const secondary = Color(0xFF0F766E); // 바다 틸: 태그, 링크
-  static const ink = Color(0xFF1F2430); // 본문 글자
-  static const muted = Color(0xFF6B7280); // 보조 글자
-  static const line = Color(0xFFE7E2DA); // 테두리
-  static const sand = Color(0xFFFAF7F2); // 페이지 바탕
+  // '숨 고르러, 제주' — 숲 · 바다 · 현무암 · 모래 톤 (웹 globals.css 와 같은 값). 감귤색은 강조할 때만 씁니다.
+  static const primary = Color(0xFF2F6B4F); // 숲 초록: 주요 버튼, 선택된 칩, 로고
+  static const primaryDark = Color(0xFF24543D); // 눌림
+  static const secondary = Color(0xFF1D6F7A); // 바다 청록: 태그, 링크
+  static const accent = Color(0xFFE07A2E); // 감귤: 꼭 눈에 띄어야 하는 곳만 (지도 카페·식당 핀)
+  static const ink = Color(0xFF1F2A27); // 본문 글자 (현무암)
+  static const muted = Color(0xFF66706B); // 보조 글자
+  static const line = Color(0xFFE2E5DD); // 테두리
+  static const sand = Color(0xFFF5F4EE); // 페이지 바탕 (모래)
   static const surface = Color(0xFFFFFFFF); // 카드 바탕
 
   // ---- 내 주제(웰니스) 화면의 강조 색. 웹(Tailwind)에서 쓰는 색과 같은 값입니다. ----
@@ -33,11 +35,26 @@ class AppColors {
   static const needsHeader = [Color(0xFF4338CA), Color(0xFF6D28D9), Color(0xFFA21CAF)];
   static const courseHeader = [Color(0xFF047857), Color(0xFF0F766E), Color(0xFF155E75)];
 
-  // 지도 핀 색 (웹 mapPoints.ts 의 PIN_STYLE 과 같음)
-  static const pinProgram = Color(0xFF059669);
-  static const pinStay = Color(0xFFD97706);
-  static const pinPlace = Color(0xFFE11D48);
-  static const pinSpot = Color(0xFF0F766E);
+  // 지도 핀 색 (웹 mapPoints.ts 의 PIN_STYLE 과 같음): 숲 · 바다 · 감귤 · 현무암
+  static const pinProgram = primary;
+  static const pinStay = secondary;
+  static const pinPlace = accent;
+  static const pinSpot = Color(0xFF5B6560);
+}
+
+/// 제목 크기 두 가지 (웹 globals.css 의 title-page · title-section 과 같음).
+/// 화면마다 제각각이던 제목 크기를 맞추려고 한 곳에 둡니다.
+class AppText {
+  /// 화면 맨 위 제목: 휴대폰 24 · 넓은 화면(768 이상) 30
+  static TextStyle page(BuildContext context) => TextStyle(
+        fontSize: MediaQuery.sizeOf(context).width >= 768 ? 30 : 24,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.5,
+        height: 1.25,
+      );
+
+  /// 화면 안 묶음 제목(홈의 줄 제목 · 지도 · 결과 제목): 20
+  static const section = TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.2, height: 1.35);
 }
 
 class AppRadius {

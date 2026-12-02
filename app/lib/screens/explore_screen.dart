@@ -74,7 +74,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(s.t('explore.title'), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+                  Text(s.t('explore.title'), style: AppText.page(context)),
                   const SizedBox(height: 14),
                   SearchPill(controller: _search, onSubmitted: _explore.setQuery),
                   const SizedBox(height: 12),

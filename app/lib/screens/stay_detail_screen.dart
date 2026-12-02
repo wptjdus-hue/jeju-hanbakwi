@@ -55,7 +55,7 @@ class _StayDetailScreenState extends State<StayDetailScreen> {
             PartyBadge(st.party),
             RatingText(st.rating),
           ]),
-          Text(text.title, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
+          Text(text.title, style: AppText.page(context)),
           Text.rich(TextSpan(children: [
             TextSpan(text: s.price(st.pricePerNight), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
             TextSpan(text: ' ${s.t('common.per_night')}', style: const TextStyle(color: AppColors.muted)),
@@ -69,7 +69,7 @@ class _StayDetailScreenState extends State<StayDetailScreen> {
           if (st.address.isNotEmpty) IconLine(icon: Icons.place_outlined, text: st.address),
           if (st.tel.isNotEmpty) IconLine(icon: Icons.phone_outlined, text: st.tel, trailing: s.t('common.sample_tel')),
           DetailActions(map: mapsLink(st.lat, st.lng)),
-          Text(s.t('stays.programs_title'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+          Text(s.t('stays.programs_title'), style: AppText.section),
           if (st.programs.isEmpty)
             Text(s.t('stays.no_programs'), style: const TextStyle(color: AppColors.muted))
           else

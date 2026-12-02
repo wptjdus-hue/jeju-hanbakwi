@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_scope.dart';
 import '../controllers/wellness_map_controller.dart';
 import '../i18n/i18n.dart';
+import '../theme.dart';
 import '../widgets/state_views.dart';
 import '../widgets/wellness_map.dart';
 import 'filtered_list_body.dart';
@@ -37,7 +38,7 @@ class _MapScreenState extends State<MapScreen> {
         children: [
           CenteredBody(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.t('map.page_title'), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+              Text(s.t('map.page_title'), style: AppText.page(context)),
               const SizedBox(height: 12),
               MapExplorer(controller: _map, height: height < 380 ? 380 : height, showTitle: false),
             ]),

@@ -10,6 +10,9 @@ void main() {
   late FakeServer server;
   setUp(() => server = FakeServer());
 
+  /// 홈의 세로 목록 (가로로 넘기는 카드 줄과 구분)
+  final homeList = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
+
   /// 하단 탭 누르기
   Future<void> tapTab(WidgetTester tester, String label) async {
     await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)));
@@ -20,11 +23,12 @@ void main() {
     await pumpApp(tester, server);
     expect(find.text('숨 고르러, 제주'), findsOneWidget);
     expect(find.textContaining('Seoyeon'), findsOneWidget);
-    expect(find.text('지금 가기 좋은 관광지'), findsOneWidget);
-    expect(find.text('성산일출봉'), findsWidgets);
-    await tester.ensureVisible(find.text('제주 웰니스 프로그램'));
-    await settle(tester);
+    // 웹과 같은 순서: 내 주제(웰니스)가 먼저, 제주 관광지는 그 아래
+    expect(find.text('제주 웰니스 프로그램'), findsOneWidget);
     expect(find.text('사려니숲길 숲 명상 걷기'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('지금 가기 좋은 관광지'), 300, scrollable: homeList);
+    await settle(tester);
+    expect(find.text('성산일출봉'), findsWidgets);
   });
 
   testWidgets('서버가 꺼져 있어도 홈이 죽지 않고 안내와 다시 시도 버튼을 보여 준다', (tester) async {
@@ -43,6 +47,8 @@ void main() {
     await tester.tap(find.text('English').last);
     await settle(tester);
     expect(find.descendant(of: find.byType(NavigationBar), matching: find.text('Home')), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Jeju wellness programs'), 300, scrollable: homeList);
+    await settle(tester);
     expect(find.text('Saryeoni Forest Trail Meditation Walk'), findsWidgets);
   });
 
@@ -158,7 +164,9 @@ void main() {
     await openAndBack('집에서 이어 가는 웰니스', '총 1개 제품');
 
     final full = find.text('크게 보기');
-    await tester.ensureVisible(full);
+    await tester.scrollUntilVisible(full, 200, scrollable: homeList);
+    // 맨 위 머리줄 밑에 걸리지 않게 조금 내려서 화면 가운데쯤에 둡니다
+    await tester.drag(homeList, const Offset(0, 200));
     await settle(tester);
     await tester.tap(full);
     await settle(tester);

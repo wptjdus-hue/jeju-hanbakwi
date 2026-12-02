@@ -4,6 +4,7 @@ import '../app_scope.dart';
 import '../controllers/loader.dart';
 import '../format.dart';
 import '../i18n/i18n.dart';
+import '../links.dart';
 import '../models/spot.dart';
 import '../theme.dart';
 import '../widgets/badges.dart';
@@ -46,18 +47,26 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
         final shell = AppScope.of(context).shell;
         return [
           NetImage(url: spot.imageUrl, tone: fallbackTone(spot.themeTags), aspectRatio: 16 / 9, radius: AppRadius.card),
+          // 공개 라이선스(CC BY 등) 사진은 저작자 · 라이선스를 보여 줘야 쓸 수 있습니다. 원본 쪽으로 가는 링크도 함께 (웹과 같음)
           if (spot.imageCredit != null)
             Align(
               alignment: Alignment.centerRight,
-              child: Text(s.t('common.photo', {'credit': spot.imageCredit!}),
-                  style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+              child: InkWell(
+                onTap: spot.imageSourceUrl == null ? null : () => openLink(spot.imageSourceUrl!),
+                child: Text(s.t('common.photo', {'credit': spot.imageCredit!}),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppColors.muted,
+                      decoration: spot.imageSourceUrl == null ? null : TextDecoration.underline,
+                    )),
+              ),
             ),
           Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
             Text('${s.label('spot.category', spot.category)} · ${s.label('spot.area', spot.area)}',
                 style: const TextStyle(color: AppColors.muted)),
             IndoorBadge(spot.indoor),
           ]),
-          Text(text.title, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
+          Text(text.title, style: AppText.page(context)),
           Text(text.oneLiner, style: const TextStyle(fontSize: 17, color: AppColors.muted)),
           if (spot.themeTags.isNotEmpty)
             Wrap(spacing: 8, runSpacing: 8, children: [

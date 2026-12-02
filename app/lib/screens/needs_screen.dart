@@ -5,10 +5,12 @@ import '../controllers/needs_controller.dart';
 import '../format.dart';
 import '../i18n/i18n.dart';
 import '../models/wellness.dart';
+import '../motion.dart';
 import '../theme.dart';
 import '../widgets/card_layouts.dart';
 import '../widgets/choice_row.dart';
 import '../widgets/level_slider.dart';
+import '../widgets/motion.dart';
 import '../widgets/state_views.dart';
 import '../widgets/wellness_cards.dart';
 import '../widgets/gradient_header.dart';
@@ -180,7 +182,8 @@ class _NeedsResultView extends StatelessWidget {
               const SizedBox(height: 6),
               Text(s.t('needs.desc.${result.typeId}')),
               const SizedBox(height: 14),
-              for (var i = 0; i < result.gauges.length; i++) _Gauge(gauge: result.gauges[i], keyName: i < 3 ? _gaugeKeys[i] : null),
+              for (var i = 0; i < result.gauges.length; i++)
+                _Gauge(gauge: result.gauges[i], keyName: i < 3 ? _gaugeKeys[i] : null, index: i),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
@@ -248,8 +251,9 @@ class _NeedsResultView extends StatelessWidget {
 }
 
 class _Gauge extends StatelessWidget {
-  const _Gauge({required this.gauge, required this.keyName});
+  const _Gauge({required this.gauge, required this.keyName, required this.index});
   final NeedsGauge gauge;
+  final int index; // 막대마다 0.15초씩 늦게 차오르게
   final String? keyName; // body · mind · connect — 사전에 이름이 있으면 지금 언어로
 
   @override
@@ -267,11 +271,12 @@ class _Gauge extends StatelessWidget {
         const SizedBox(height: 4),
         ClipRRect(
           borderRadius: BorderRadius.circular(AppRadius.pill),
-          child: LinearProgressIndicator(
+          // 0 에서 제 값까지 차오름 (웹 gauge-fill)
+          child: GaugeBar(
             value: gauge.value.clamp(0, 100) / 100,
-            minHeight: 10,
+            delay: gaugeDelay(index),
             color: AppColors.violet,
-            backgroundColor: AppColors.line,
+            background: AppColors.line,
             semanticsLabel: '$name ${gauge.value}',
           ),
         ),

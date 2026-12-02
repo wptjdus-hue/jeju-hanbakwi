@@ -9,7 +9,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const webI18n = join(here, "..", "..", "web", "src", "lib", "i18n");
+// WEB_I18N_DIR 를 주면 그 폴더에서 읽습니다. 웹에서 아직 작업 중인(커밋 전) 문장을 빼고
+// 커밋된 사전만 옮기고 싶을 때, `git archive` 로 꺼낸 폴더를 가리키면 됩니다.
+const webI18n = process.env.WEB_I18N_DIR ?? join(here, "..", "..", "web", "src", "lib", "i18n");
 const outDir = join(here, "..", "assets", "i18n");
 
 const load = async (file, name) => (await import(pathToFileURL(join(webI18n, file)).href))[name];
