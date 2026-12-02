@@ -314,3 +314,35 @@ NeedsResult.model_rebuild()
 
 ProductKind = Literal["tea", "aroma", "bath", "sleep", "move", "care", "mind", "together"]
 Benefit = Literal["마음 안정", "수면", "몸 이완", "활력", "기분 전환", "관계·소속감"]
+
+
+# ---------- 마음 돌봄 (GET /care) ----------
+CareKind = Literal["mental", "addiction", "youth"]
+
+
+class CareHotline(BaseModel):
+    code: str                      # emergency · suicide · crisis · youth (화면 번역용)
+    number: str
+    label: str
+    hours: str | None = None       # 확인하지 못했으면 None
+
+
+class CareCenter(BaseModel):
+    id: int
+    source_id: str
+    kind: str                      # mental · addiction · youth
+    title: str
+    address: str | None = None     # 확인하지 못했으면 None (지어내지 않음)
+    lat: float | None = None
+    lng: float | None = None
+    tel: str
+    homepage: str | None = None
+    note: str | None = None
+
+
+class CareInfo(BaseModel):
+    hotlines: list[CareHotline]
+    centers: list[CareCenter]
+    notice: str
+    verified_on: str               # 공식 자료에서 확인한 날 (예: 2026-12-02)
+    sources: list[str]

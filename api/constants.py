@@ -50,3 +50,14 @@ ALL_SEASONS = "사계절"   # 이 값이 붙은 프로그램은 어느 계절로
 
 # 세 기업이 공통으로 요구한 표시
 WELLNESS_NOTICE = "학습용 결과물입니다(공식 안내 아님). 프로그램 · 가격 · 평점은 샘플 더미 데이터입니다."
+
+# ---------- 마음 돌봄 (GET /care) ----------
+# 공공 상담 전화. 화면은 code 로 번역 문구를 찾습니다. hours 는 공식 안내에서 확인한 것만 적고, 모르면 None.
+CARE_HOTLINES = [
+    {"code": "emergency", "number": "119", "label": "생명이 위급할 때", "hours": "24시간"},
+    {"code": "suicide", "number": "109", "label": "자살예방 상담전화", "hours": "24시간"},
+    {"code": "crisis", "number": "1577-0199", "label": "정신건강 위기상담", "hours": "24시간"},
+    {"code": "youth", "number": "1388", "label": "청소년 상담", "hours": None},
+]
+CARE_KINDS = ["mental", "addiction", "youth"]  # 정신건강복지센터 · 중독관리통합지원센터 · 청소년상담복지센터
+CARE_NOTICE = "이 서비스는 진단을 하지 않아요. 아래는 공공 상담 안내이며, 주소 · 운영 시간은 바뀔 수 있으니 방문 전에 전화로 확인하세요."

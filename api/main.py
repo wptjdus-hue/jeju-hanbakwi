@@ -13,7 +13,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
-from routers import spots, system, wellness
+from routers import care, spots, system, wellness
 
 app = FastAPI(title="제주 한 바퀴 API", version="1.1.0")
 
@@ -32,3 +32,4 @@ app.add_middleware(
 app.include_router(system.router)   # /health
 app.include_router(spots.router)    # /meta, /spots
 app.include_router(wellness.router) # /wellness — 내 주제(제주 웰니스)
+app.include_router(care.router)     # /care — 마음 돌봄(공공 상담 전화 · 상담센터)

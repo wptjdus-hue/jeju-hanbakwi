@@ -3,6 +3,7 @@
   wellness_programs.json → supabase/seed_wellness.sql        (웰니스 프로그램)
   wellness_stays.json    → supabase/seed_wellness_stays.sql  (웰니스 숙소)
   wellness_places.json   → supabase/seed_wellness_places.sql (웰니스 카페 · 식당)
+  care_centers.json      → supabase/seed_care_centers.sql    (마음 돌봄: 공공 상담센터 — 더미가 아니라 확인한 실제 정보)
 
 party(혼자 · 단체) 칸은 102, intensity · social · benefits 칸은 103 에서 생기므로, 시드는 모두 103 다음에 실행합니다.
 
@@ -29,6 +30,8 @@ STAY_COLUMNS = ["source_id", "category", "category_label", "stay_type", "title",
 PRODUCT_COLUMNS = ["source_id", "kind", "title", "overview", "how_to", "benefits", "intensity", "social",
                    "price", "rating", "image_url", "image_credit"]
 
+CARE_COLUMNS = ["source_id", "kind", "title", "address", "lat", "lng", "tel", "homepage", "note"]
+
 PLACE_COLUMNS = ["source_id", "kind", "kind_label", "category", "category_label", "title", "menu", "address", "lat", "lng",
                  "image_url", "image_credit", "overview", "avg_price", "rating", "party", "group_note", "tags", "tel"]
 
@@ -38,7 +41,11 @@ TARGETS = [
     ("wellness_stays.json", "seed_wellness_stays.sql", "wellness_stays", STAY_COLUMNS, "웰니스 프로그램을 운영하는 샘플 숙소", "102_wellness_places_party.sql"),
     ("wellness_places.json", "seed_wellness_places.sql", "wellness_places", PLACE_COLUMNS, "웰니스 카페 · 식당 샘플", "102_wellness_places_party.sql"),
     ("wellness_products.json", "seed_wellness_products.sql", "wellness_products", PRODUCT_COLUMNS, "집에서 쓰는 웰니스 제품 샘플", "104_wellness_products.sql"),
+    ("care_centers.json", "seed_care_centers.sql", "care_centers", CARE_COLUMNS, "마음 돌봄: 제주 공공 상담센터", "106_care_centers.sql"),
 ]
+
+# 더미가 아닌, 공식 자료에서 확인한 실제 정보 (머리말에 "지어낸 값"이라고 적지 않습니다)
+REAL_DATA = {"care_centers.json"}
 
 
 def sql_value(value) -> str:
@@ -57,14 +64,16 @@ def sql_value(value) -> str:
 
 
 def build_sql(items: list[dict], table: str = "wellness_programs", columns: list[str] = COLUMNS,
-              title: str = "제주 웰니스 샘플 프로그램", after: str = "100_wellness.sql", out_name: str = "seed_wellness.sql") -> str:
+              title: str = "제주 웰니스 샘플 프로그램", after: str = "100_wellness.sql", out_name: str = "seed_wellness.sql",
+              real: bool = False) -> str:
     rows = ",\n".join("  (" + ", ".join(sql_value(item[c]) for c in columns) + ")" for item in items)
     updates = ",\n  ".join(f"{c} = excluded.{c}" for c in columns if c != "source_id")
     return (
         f"-- {out_name} — {title} (자동 생성: api/tools/make_wellness_seed.py)\n"
         f"-- {after} 다음에 실행합니다. 여러 번 실행해도 안전합니다.\n"
-        "-- 학습용 더미 데이터입니다(이름 · 가격 · 평점 · 전화번호 등은 지어낸 값).\n\n"
-        f"insert into public.{table} ({', '.join(columns)}) values\n{rows}\n"
+        + ("-- 공식 자료에서 확인한 실제 정보입니다. 출처 · 확인한 날은 api/data 의 json 에 있습니다.\n\n" if real
+           else "-- 학습용 더미 데이터입니다(이름 · 가격 · 평점 · 전화번호 등은 지어낸 값).\n\n")
+        + f"insert into public.{table} ({', '.join(columns)}) values\n{rows}\n"
         f"on conflict (source, source_id) do update set\n  {updates},\n  updated_at = now();\n"
     )
 
@@ -72,5 +81,5 @@ def build_sql(items: list[dict], table: str = "wellness_programs", columns: list
 if __name__ == "__main__":
     for src, dst, table, columns, title, after in TARGETS:
         items = json.loads((API_DIR / "data" / src).read_text(encoding="utf-8"))["items"]
-        (SUPABASE_DIR / dst).write_text(build_sql(items, table, columns, title, after, dst), encoding="utf-8")
+        (SUPABASE_DIR / dst).write_text(build_sql(items, table, columns, title, after, dst, real=src in REAL_DATA), encoding="utf-8")
         print(f"{len(items)}건 → supabase/{dst}")

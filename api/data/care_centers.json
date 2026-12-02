@@ -1,0 +1,18 @@
+{
+  "notice": "제주의 공공 상담센터입니다. 보건복지부 센터 현황과 제주복지넷에서 확인한 정보이며, 운영 시간 · 주소는 바뀔 수 있으니 방문 전에 전화로 확인하세요.",
+  "verified_on": "2026-12-02",
+  "sources": [
+    "https://www.mohw.go.kr/menu.es?mid=a10706040200",
+    "https://www.mohw.go.kr/menu.es?mid=a10706040300",
+    "https://www.mohw.go.kr/menu.es?mid=a10706040400",
+    "https://www.jejubokji.net/counsel/contents/telephone"
+  ],
+  "items": [
+    {"source_id": "C001", "kind": "mental", "title": "제주특별자치도 광역정신건강복지센터", "address": "제주특별자치도 제주시 아란13길 15 제주대학교병원 별관", "lat": 33.46694, "lng": 126.54539, "tel": "064-717-3000", "homepage": "http://jejumind.or.kr", "note": "제주 전체를 맡는 센터 · 중독 상담도 함께 (제주광역중독관리통합지원센터)"},
+    {"source_id": "C002", "kind": "mental", "title": "제주시정신건강복지센터", "address": "제주특별자치도 제주시 노형9길 9-4, 2층", "lat": 33.48305, "lng": 126.4772, "tel": "064-728-4074", "homepage": null, "note": null},
+    {"source_id": "C003", "kind": "mental", "title": "서귀포시정신건강복지센터", "address": "제주특별자치도 서귀포시 중앙로101번길 52, 2층 (서귀포보건소)", "lat": 33.25325, "lng": 126.55521, "tel": "064-760-6553", "homepage": null, "note": null},
+    {"source_id": "C004", "kind": "addiction", "title": "제주중독관리통합지원센터", "address": "제주특별자치도 제주시 서사로 184, 4층", "lat": 33.49676, "lng": 126.51972, "tel": "064-759-0911", "homepage": "http://jejuaddiction.org", "note": "알코올 · 도박 · 인터넷 등 중독 상담"},
+    {"source_id": "C005", "kind": "addiction", "title": "서귀포중독관리통합지원센터", "address": "제주특별자치도 서귀포시 중앙로101번길 52, 서귀포보건소 2층", "lat": 33.25325, "lng": 126.55521, "tel": "064-760-6552", "homepage": null, "note": "알코올 · 도박 · 인터넷 등 중독 상담"},
+    {"source_id": "C006", "kind": "youth", "title": "제주특별자치도청소년상담복지센터", "address": null, "lat": null, "lng": null, "tel": "064-759-9951", "homepage": null, "note": "청소년과 부모 상담"}
+  ]
+}
