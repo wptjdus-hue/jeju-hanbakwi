@@ -3,14 +3,14 @@
 // 넓은 화면: 위쪽 메뉴 + 언어 고르기 / 768px 미만: 위쪽은 이름 + 언어 고르기, 아래쪽 탭 5개
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Home, Leaf, Search, Sparkles, type LucideIcon } from "lucide-react";
+import { Citrus, Home, Leaf, Search, Sparkles, type LucideIcon } from "lucide-react";
 import { NAV_ITEMS } from "@/lib/brand";
 import { useI18n } from "./I18nProvider";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 const ICONS: Record<(typeof NAV_ITEMS)[number]["icon"], LucideIcon> = {
   home: Home,
-  compass: Compass,
+  citrus: Citrus,
   leaf: Leaf,
   sparkles: Sparkles,
   search: Search,

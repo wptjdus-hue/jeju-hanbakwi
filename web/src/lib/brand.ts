@@ -14,8 +14,9 @@ export const BRAND = {
 // 상단 메뉴·하단 탭에서 함께 쓰는 메뉴 목록. 화면에 보이는 이름은 번역 사전의 nav.{key} 입니다.
 export const NAV_ITEMS = [
   { href: "/", key: "home", label: "홈", icon: "home" },
-  { href: "/explore", key: "explore", label: "탐색", icon: "compass" },
   { href: "/needs", key: "needs", label: "쉼 찾기", icon: "search" },
+  // 탐색(/explore)은 홈의 검색 · 테마 칩에서 들어갑니다. 하단 탭 자리는 주제에 더 가까운 '귤멍 모드'에게.
+  { href: "/rest", key: "rest", label: "귤멍", icon: "citrus" },
   { href: "/wellness", key: "wellness", label: "웰니스", icon: "leaf" },
   { href: "/course", key: "course", label: "맞춤 코스", icon: "sparkles" },
 ] as const;

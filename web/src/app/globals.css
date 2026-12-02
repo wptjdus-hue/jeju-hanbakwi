@@ -180,3 +180,18 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .page-enter { animation: none; }
 }
+
+/* 귤멍 모드 — 귤 껍질 조각이 바깥으로 살짝 날아가며 사라지고, 다 깐 뒤 문장이 살며시 나타납니다. */
+.peel-piece {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.7s ease, opacity 0.7s ease;
+  cursor: pointer;
+}
+.rest-message {
+  animation: page-in 0.8s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .peel-piece { transition: opacity 0.3s linear; transform: none !important; }
+  .rest-message { animation: none; }
+}
