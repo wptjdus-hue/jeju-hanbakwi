@@ -44,7 +44,7 @@ flutter test      # 단위·위젯 테스트 (가짜 서버로 화면 흐름까�
 node app/tool/export_i18n.mjs     # web/src/lib/i18n/*.ts → app/assets/i18n/*.json
 ```
 
-앱에만 있는 문구는 `lib/i18n/strings.dart` 의 `_appOnly` 에 둡니다. 고른 언어는 앱을 끄면 처음(한국어)으로 돌아갑니다.
+앱에만 있는 문구는 `lib/i18n/strings.dart` 의 `_appOnly` 에 둡니다. 고른 언어는 기기에 기억해(`lib/i18n/lang_store.dart`, 웹과 같은 이름 `jeju-lang`) 앱을 껐다 켜도 그대로입니다.
 
 ## 폴더 안내 (`lib/`)
 

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'api/api_client.dart';
 import 'app.dart';
 import 'i18n/i18n.dart';
+import 'i18n/lang_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,10 +14,16 @@ Future<void> main() async {
   await _loadFonts();
 
   // 1) 번역 사전(한국어 · English · 简体中文 · 日本語)을 읽습니다. 웹과 같은 사전입니다.
+  //    지난번에 고른 언어가 있으면 그 언어로 시작합니다(없으면 한국어).
   final strings = await loadStrings();
+  final saved = await loadSavedLang();
 
   // 2) API 클라이언트. 서버 주소는 env.json 의 API_URL (lib/config.dart).
-  runApp(JejuApp(api: ApiClient(), strings: strings));
+  runApp(JejuApp(
+    api: ApiClient(),
+    strings: saved == null ? strings : strings.withLang(saved),
+    onLangChanged: saveLang,
+  ));
 }
 
 Future<void> _loadFonts() async {

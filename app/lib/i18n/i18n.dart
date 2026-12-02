@@ -8,11 +8,12 @@ import 'strings.dart';
 export 'strings.dart';
 
 /// 지금 언어를 가진 컨트롤러. 언어를 바꾸면 이 아래의 모든 화면이 다시 그려집니다.
-/// (웹은 고른 언어를 브라우저에 기억하지만, 앱은 라이브러리를 늘리지 않으려고 켜 있는 동안만 기억합니다)
+/// [onChanged] 로 고른 언어를 기억합니다(앱은 lang_store.dart 의 saveLang). 테스트에서는 비워 둡니다.
 class LangController extends ChangeNotifier {
-  LangController(this._strings);
+  LangController(this._strings, {this.onChanged});
 
   Strings _strings;
+  final void Function(Lang)? onChanged;
   Strings get strings => _strings;
   Lang get lang => _strings.lang;
 
@@ -20,6 +21,7 @@ class LangController extends ChangeNotifier {
     if (next == lang) return;
     _strings = _strings.withLang(next);
     notifyListeners();
+    onChanged?.call(next);
   }
 }
 
