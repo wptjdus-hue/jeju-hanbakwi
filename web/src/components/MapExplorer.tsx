@@ -6,8 +6,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Maximize2 } from "lucide-react";
-import { listPlaces, listStays, listWellness } from "@/lib/api";
-import { countByKind, filterPoints, MAP_KINDS, PIN_STYLE, toMapPoints, type MapKind, type MapSource } from "@/lib/mapPoints";
+import { getCare, listPlaces, listStays, listWellness } from "@/lib/api";
+import { countByKind, DEFAULT_SHOWN, filterPoints, MAP_KINDS, PIN_STYLE, toMapPoints, type MapKind, type MapSource } from "@/lib/mapPoints";
 import { SPOTS } from "@/lib/spots";
 import { useI18n } from "./I18nProvider";
 import { WellnessMapView } from "./WellnessMapView";
@@ -18,20 +18,21 @@ export function MapExplorer({ heightClass = "h-96", showFullLink = false }: Prop
   const { t, content } = useI18n();
   const [source, setSource] = useState<MapSource>({ spots: SPOTS });
   const [failed, setFailed] = useState(false);
-  const [shown, setShown] = useState<MapKind[]>(MAP_KINDS);
+  const [shown, setShown] = useState<MapKind[]>(DEFAULT_SHOWN);
 
   useEffect(() => {
     let alive = true;
-    // 세 가지를 따로 받아, 하나가 실패해도 나머지는 지도에 올립니다.
-    Promise.allSettled([listWellness(), listStays(), listPlaces()]).then(([programs, stays, places]) => {
+    // 따로 받아, 하나가 실패해도 나머지는 지도에 올립니다.
+    Promise.allSettled([listWellness(), listStays(), listPlaces(), getCare()]).then(([programs, stays, places, care]) => {
       if (!alive) return;
       setSource({
         spots: SPOTS,
         programs: programs.status === "fulfilled" ? programs.value.items : [],
         stays: stays.status === "fulfilled" ? stays.value.items : [],
         places: places.status === "fulfilled" ? places.value.items : [],
+        care: care.status === "fulfilled" ? care.value.centers : [],
       });
-      setFailed([programs, stays, places].some((r) => r.status === "rejected"));
+      setFailed([programs, stays, places, care].some((r) => r.status === "rejected"));
     });
     return () => {
       alive = false;
@@ -42,7 +43,7 @@ export function MapExplorer({ heightClass = "h-96", showFullLink = false }: Prop
   const all = useMemo(
     () =>
       toMapPoints(source, (kind, item) => {
-        const kindKey = { program: "programs", stay: "stays", place: "places", spot: "spots" } as const;
+        const kindKey = { program: "programs", stay: "stays", place: "places", spot: "spots", care: "care" } as const;
         return content(kindKey[kind], item.source_id ?? item.id)?.title ?? item.title;
       }),
     [source, content],

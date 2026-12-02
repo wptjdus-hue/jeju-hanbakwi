@@ -338,4 +338,13 @@ export const contentEn: LangContent = {
       overview: "A game where family · friends take turns drawing question cards and talking. Share how you feel without pressure.",
     },
   },
+  // 마음 돌봄: 공공 상담센터 (C001~, api/data/care_centers.json) — title(이름) · note(안내)
+  care: {
+    C001: { title: "Jeju Provincial Mental Health Welfare Center", note: "Covers all of Jeju · also offers addiction counseling" },
+    C002: { title: "Jeju City Mental Health Welfare Center" },
+    C003: { title: "Seogwipo City Mental Health Welfare Center" },
+    C004: { title: "Jeju Addiction Management Support Center", note: "Counseling for alcohol, gambling, internet and other addictions" },
+    C005: { title: "Seogwipo Addiction Management Support Center", note: "Counseling for alcohol, gambling, internet and other addictions" },
+    C006: { title: "Jeju Youth Counseling & Welfare Center", note: "Counseling for young people and parents" },
+  },
 };

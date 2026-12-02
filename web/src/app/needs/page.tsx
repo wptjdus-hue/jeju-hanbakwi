@@ -152,6 +152,10 @@ function Result({ result, resultRef }: { result: NeedsResult; resultRef: React.R
               </li>
             ))}
           </ul>
+          {/* 가까운 공공 상담센터까지 한 번에 */}
+          <Link href="/care" className="inline-flex items-center gap-1 pt-1 text-sm font-bold text-violet-900 underline underline-offset-2">
+            {t("needs.care_more")} →
+          </Link>
         </div>
       )}
 

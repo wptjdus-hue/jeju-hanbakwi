@@ -1,9 +1,12 @@
 // 지도에 그릴 핀 만들기. 프로그램 · 숙소 · 카페/식당 · 관광지를 한 모양(MapPoint)으로 모읍니다.
 // 순수 함수만 두어 테스트하기 쉽게 했습니다. 이름 번역은 부르는 쪽(name 함수)이 정합니다.
 
-export type MapKind = "program" | "stay" | "place" | "spot";
+export type MapKind = "program" | "stay" | "place" | "spot" | "care";
 
-export const MAP_KINDS: MapKind[] = ["program", "stay", "place", "spot"];
+export const MAP_KINDS: MapKind[] = ["program", "stay", "place", "spot", "care"];
+
+/** 처음에 켜 두는 종류. 상담센터는 웰니스 지도에 늘 보이기보다, 필요한 사람이 켜서 보도록 꺼 둡니다. */
+export const DEFAULT_SHOWN: MapKind[] = ["program", "stay", "place", "spot"];
 
 /** 핀 색과 그림 (지도 · 범례가 함께 씁니다). 색은 globals.css 의 숲 · 바다 · 감귤 · 현무암 톤과 같습니다. */
 export const PIN_STYLE: Record<MapKind, { color: string; emoji: string }> = {
@@ -11,6 +14,7 @@ export const PIN_STYLE: Record<MapKind, { color: string; emoji: string }> = {
   stay: { color: "#1d6f7a", emoji: "🛏️" }, // 바다 청록 (secondary)
   place: { color: "#e07a2e", emoji: "☕" }, // 감귤 (accent)
   spot: { color: "#5b6560", emoji: "📍" }, // 현무암 회색
+  care: { color: "#7c5aa6", emoji: "💜" }, // 마음 돌봄 (쉼 찾기의 상담 안내와 같은 보라)
 };
 
 export type MapPoint = {
@@ -30,6 +34,7 @@ export type MapSource = {
   stays?: (Located & { source_id: string; title: string })[];
   places?: (Located & { source_id: string; title: string })[];
   spots?: (Located & { title: string })[];
+  care?: (Located & { source_id: string; title: string })[];
 };
 
 /** 이름 고르기: 지금 언어의 이름을 돌려주면 됩니다. 없으면 원래(한국어) 이름. */
@@ -53,6 +58,7 @@ export function toMapPoints(source: MapSource, name: Namer = (_, item) => item.t
   add("stay", source.stays, (i) => [`/stays/${i.id}`, false]);
   add("place", source.places, (i) => [googleMaps(i.lat as number, i.lng as number), true]); // 카페 · 식당은 상세 화면 대신 구글 지도
   add("spot", source.spots, (i) => [`/spots/${i.id}`, false]);
+  add("care", source.care, () => ["/care", false]); // 상담센터는 전화 · 안내가 모인 마음 돌봄 화면으로
   return points;
 }
 
@@ -63,7 +69,7 @@ export function filterPoints(points: MapPoint[], shown: MapKind[]): MapPoint[] {
 
 /** 종류별 개수 (범례 · 칩에 표시) */
 export function countByKind(points: MapPoint[]): Record<MapKind, number> {
-  const counts: Record<MapKind, number> = { program: 0, stay: 0, place: 0, spot: 0 };
+  const counts: Record<MapKind, number> = { program: 0, stay: 0, place: 0, spot: 0, care: 0 };
   for (const p of points) counts[p.kind] += 1;
   return counts;
 }
