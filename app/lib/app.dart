@@ -2,35 +2,29 @@ import 'package:flutter/material.dart';
 
 import 'api/api_client.dart';
 import 'app_scope.dart';
-import 'auth/ai_key_store.dart';
-import 'auth/auth_service.dart';
-import 'auth/favorites_store.dart';
 import 'brand.dart';
+import 'i18n/i18n.dart';
 import 'screens/home_shell.dart';
 import 'theme.dart';
 
-/// 앱의 뿌리. api 와 auth 를 밖에서 받으므로 테스트에서 가짜를 넣을 수 있습니다.
+/// 앱의 뿌리. api 와 사전을 밖에서 받으므로 테스트에서 가짜 서버를 넣을 수 있습니다.
 class JejuApp extends StatefulWidget {
-  const JejuApp({super.key, required this.api, required this.auth, this.aiKey});
+  const JejuApp({super.key, required this.api, required this.strings});
   final ApiClient api;
-  final AuthService auth;
-
-  /// 내 AI 키 보관소. 주지 않으면 메모리에만 두는 것을 씁니다(테스트).
-  final AiKeyStore? aiKey;
+  final Strings strings;
 
   @override
   State<JejuApp> createState() => _JejuAppState();
 }
 
 class _JejuAppState extends State<JejuApp> {
-  late final ShellController _shell = ShellController();
-  late final FavoritesStore _favorites = FavoritesStore(api: widget.api, auth: widget.auth);
-  late final AiKeyStore _aiKey = widget.aiKey ?? AiKeyStore(MemoryKeyVault());
+  late final ShellController _shell = ShellController(widget.api);
+  late final LangController _lang = LangController(widget.strings);
 
   @override
   void dispose() {
-    _favorites.dispose();
     _shell.dispose();
+    _lang.dispose();
     super.dispose();
   }
 
@@ -38,15 +32,15 @@ class _JejuAppState extends State<JejuApp> {
   Widget build(BuildContext context) {
     return AppScope(
       api: widget.api,
-      auth: widget.auth,
-      favorites: _favorites,
       shell: _shell,
-      aiKey: _aiKey,
-      child: MaterialApp(
-        title: Brand.name,
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
-        home: const HomeShell(),
+      child: I18n(
+        controller: _lang,
+        child: MaterialApp(
+          title: Brand.name,
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(),
+          home: const HomeShell(),
+        ),
       ),
     );
   }

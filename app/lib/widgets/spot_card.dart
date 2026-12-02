@@ -1,69 +1,66 @@
 import 'package:flutter/material.dart';
 
+import '../format.dart';
+import '../i18n/i18n.dart';
 import '../models/spot.dart';
+import '../screens/spot_detail_screen.dart';
 import '../theme.dart';
-import 'spot_image.dart';
+import 'badges.dart';
+import 'net_image.dart';
 
-/// 큰 사진 카드. 홈의 가로 목록, 탐색 그리드, 찜 목록에서 함께 씁니다.
-/// 높이는 부모가 정해 주므로(SizedBox 또는 그리드 mainAxisExtent) 글이 넘치면 줄입니다.
+/// 관광지 이름 · 한 줄 소개 · 소개를 지금 언어로 (번역이 없으면 한국어)
+({String title, String oneLiner, String overview}) spotText(Strings s, Spot spot) {
+  final c = s.contentOf('spots', spot.id);
+  return (title: c?.title ?? spot.title, oneLiner: c?.overview ?? spot.oneLiner, overview: c?.overview ?? spot.overview);
+}
+
+/// 실내 / 실외 표시
+class IndoorBadge extends StatelessWidget {
+  const IndoorBadge(this.indoor, {super.key});
+  final bool indoor;
+
+  @override
+  Widget build(BuildContext context) => Pill(I18n.of(context).t(indoor ? 'spot.indoor' : 'spot.outdoor'));
+}
+
+/// 관광지 카드 한 장. 홈 · 탐색에서 같이 씁니다. 누르면 상세로 갑니다.
 class SpotCard extends StatelessWidget {
-  const SpotCard({super.key, required this.spot, required this.onTap, this.corner});
+  const SpotCard({super.key, required this.spot});
   final Spot spot;
-  final VoidCallback onTap;
-
-  /// 사진 오른쪽 위에 얹을 위젯(예: 찜 해제 버튼).
-  final Widget? corner;
-
-  /// 카드 높이 권장값.
-  static const double height = 290;
 
   @override
   Widget build(BuildContext context) {
+    final s = I18n.of(context);
+    final text = spotText(s, spot);
     return Card(
       child: InkWell(
-        onTap: onTap,
+        onTap: () => SpotDetailScreen.open(context, spot.id),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              height: 160,
-              child: Stack(
-                fit: StackFit.expand,
+            NetImage(url: spot.imageUrl, tone: fallbackTone(spot.themeTags)),
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SpotImage(spot: spot, height: 160),
-                  if (corner != null) Positioned(top: 6, right: 6, child: corner!),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      spot.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 4),
-                    Expanded(
-                      child: Text(
-                        spot.oneLiner,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${s.label('spot.category', spot.category)} · ${s.label('spot.area', spot.area)}',
+                          style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                        ),
                       ),
-                    ),
-                    Text(
-                      '${spot.area} · ${spot.category}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: AppColors.secondary, fontSize: 12, fontWeight: FontWeight.w600),
-                    ),
-                  ],
-                ),
+                      IndoorBadge(spot.indoor),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(text.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                  const SizedBox(height: 4),
+                  Text(text.oneLiner,
+                      maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                ],
               ),
             ),
           ],

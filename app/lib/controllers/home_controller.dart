@@ -2,45 +2,48 @@ import 'package:flutter/foundation.dart';
 
 import '../api/api_client.dart';
 import '../models/spot.dart';
-import '../models/weather.dart';
+import '../models/wellness.dart';
+import 'loader.dart';
 import 'safe_notifier.dart';
 
-/// 홈 화면의 상태: 날씨 · 테마 선택지 · "지금 가기 좋은 곳" 추천 목록.
+/// 홈 화면의 줄들. 줄마다 따로 불러오고 따로 실패합니다 → 서버가 꺼져 있어도 표지 · 검색 · 테마는 그대로 보입니다.
+/// "누구와 가나요?"(누구와든 · 혼자 · 단체)를 바꾸면 프로그램 · 숙소 · 카페/식당 세 줄이 함께 바뀝니다.
 class HomeController extends ChangeNotifier with SafeNotifier {
-  HomeController({required this.api});
+  HomeController(this.api)
+      : spots = Loader(() async => (await api.listSpots(size: _rowSize)).items.take(6).toList()),
+        products = Loader(() async => (await api.listProducts()).items.take(_rowSize).toList()) {
+    programs = Loader(() async => (await api.listWellness(party: party)).items.take(_rowSize).toList());
+    stays = Loader(() async => (await api.listStays(party: party)).items.take(_rowSize).toList());
+    places = Loader(() async => (await api.listPlaces(party: party)).items.take(_rowSize).toList());
+  }
+
+  static const _rowSize = 8;
 
   final ApiClient api;
+  final Loader<List<Spot>> spots;
+  final Loader<List<WellnessProduct>> products; // 집에서 쓰는 제품은 누구와 가는지와 상관없이
+  late final Loader<List<WellnessProgram>> programs;
+  late final Loader<List<WellnessStay>> stays;
+  late final Loader<List<WellnessPlace>> places;
 
-  bool loading = true;
-  String? error;
-  Meta? meta;
-  Weather? weather; // 날씨는 실패해도 홈 전체를 막지 않습니다(null 이면 안내만).
-  List<Spot> spots = [];
+  /// null = 누구와든, solo = 혼자, group = 단체
+  String? party;
 
-  /// 날씨 → 선택지 → 추천 목록 순서로 불러옵니다.
-  Future<void> load() async {
-    loading = true;
-    error = null;
+  Future<void> load() => Future.wait([spots.load(), products.load(), _loadPartyRows()]);
+
+  Future<void> setParty(String? value) {
+    party = value;
     notifyListeners();
-    try {
-      Weather? loadedWeather;
-      try {
-        loadedWeather = await api.getWeather();
-      } on ApiException {
-        loadedWeather = null; // 날씨 서비스가 503 이어도 계속 진행
-      }
-      final loadedMeta = await api.getMeta();
-      // 비 오는 날은 실내, 아니면 실외 관광지를 먼저 보여 줍니다.
-      final page = await api.getSpots(indoor: loadedWeather?.rainyToday == true, size: 8);
-      if (isDisposed) return;
-      weather = loadedWeather;
-      meta = loadedMeta;
-      spots = page.items;
-    } on ApiException catch (e) {
-      if (isDisposed) return;
-      error = e.message;
+    return _loadPartyRows();
+  }
+
+  Future<void> _loadPartyRows() => Future.wait([programs.load(), stays.load(), places.load()]);
+
+  @override
+  void dispose() {
+    for (final l in [spots, products, programs, stays, places]) {
+      l.dispose();
     }
-    loading = false;
-    notifyListeners();
+    super.dispose();
   }
 }

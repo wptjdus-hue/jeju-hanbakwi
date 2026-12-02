@@ -10,6 +10,34 @@ class AppColors {
   static const line = Color(0xFFE7E2DA); // 테두리
   static const sand = Color(0xFFFAF7F2); // 페이지 바탕
   static const surface = Color(0xFFFFFFFF); // 카드 바탕
+
+  // ---- 내 주제(웰니스) 화면의 강조 색. 웹(Tailwind)에서 쓰는 색과 같은 값입니다. ----
+  static const violet = Color(0xFF6D28D9); // 쉼 찾기: 슬라이더 · 고른 이유
+  static const violetSoft = Color(0xFFF5F3FF); // 쉼 찾기: 연한 바탕
+  static const emerald = Color(0xFF047857); // 맞춤 코스 · 웰니스 줄
+  static const emeraldSoft = Color(0xFFECFDF5);
+  static const amber = Color(0xFFF59E0B); // 별점
+  static const tealSoft = Color(0xFFF0FDFA); // 분류 표시 바탕
+  static const indigo = Color(0xFF4338CA); // 혼자 · 단체 표시
+  // 작은 표시(Pill)의 글자색 · 바탕색 짝
+  static const sky = Color(0xFF075985), skySoft = Color(0xFFF0F9FF); // 정적
+  static const orange = Color(0xFF9A3412), orangeSoft = Color(0xFFFFF7ED); // 동적
+  static const amberDeep = Color(0xFF92400E), amberSoft = Color(0xFFFFFBEB); // 숙소
+  static const rose = Color(0xFFBE123C), roseSoft = Color(0xFFFFF1F2); // 카페
+  static const lime = Color(0xFF3F6212), limeSoft = Color(0xFFF7FEE7); // 식당
+  static const fuchsia = Color(0xFF86198F), fuchsiaSoft = Color(0xFFFDF4FF); // 집에서 쓰는 제품
+  static const danger = Color(0xFFB91C1C); // 오류 글자
+  static const dangerSoft = Color(0xFFFEF2F2);
+
+  // 머리 그림(그라데이션): 쉼 찾기 = 남보라, 맞춤 코스 = 초록 · 청록
+  static const needsHeader = [Color(0xFF4338CA), Color(0xFF6D28D9), Color(0xFFA21CAF)];
+  static const courseHeader = [Color(0xFF047857), Color(0xFF0F766E), Color(0xFF155E75)];
+
+  // 지도 핀 색 (웹 mapPoints.ts 의 PIN_STYLE 과 같음)
+  static const pinProgram = Color(0xFF059669);
+  static const pinStay = Color(0xFFD97706);
+  static const pinPlace = Color(0xFFE11D48);
+  static const pinSpot = Color(0xFF0F766E);
 }
 
 class AppRadius {

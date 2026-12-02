@@ -1,67 +1,71 @@
 import 'package:flutter/material.dart';
 
 import 'api/api_client.dart';
-import 'auth/ai_key_store.dart';
-import 'auth/auth_service.dart';
-import 'auth/favorites_store.dart';
+import 'controllers/course_controller.dart';
+import 'controllers/explore_controller.dart';
+import 'controllers/filtered_list_controller.dart';
+import 'models/wellness.dart';
 
-/// 탐색 탭에 "이 조건으로 검색해 줘" 하고 전달하는 요청.
-/// 같은 조건을 두 번 보내도 새 요청으로 보이도록 객체 자체를 비교합니다.
-class ExploreRequest {
-  final String? q;
-  final String? theme;
-  final bool? indoor;
-  const ExploreRequest({this.q, this.theme, this.indoor});
-}
+/// 하단 탭 순서 (웹의 NAV_ITEMS 와 같음)
+enum AppTab { home, explore, needs, wellness, course }
 
 /// 탭 이동과 탭 사이 전달을 맡는 작은 컨트롤러.
+/// 탐색 · 웰니스 · 맞춤 코스 컨트롤러를 여기 두는 까닭: 다른 탭에서 "이 조건으로 보여 줘" 하고 값을 넘겨야 하기 때문입니다.
+///   홈의 검색 · 테마 칩 → 탐색,  홈의 '전체 보기'(누구와) → 웰니스,  쉼 찾기 결과 → 맞춤 코스
 class ShellController extends ChangeNotifier {
-  int tab = 0;
-  ExploreRequest? exploreRequest;
-  String? plannerPrefill;
-  int tripsRevision = 0; // 일정을 저장하면 올라가서 "내 여행"이 다시 불러옵니다.
+  ShellController(ApiClient api)
+      : explore = ExploreController(api),
+        wellness = FilteredListController(
+          (f) => api.listWellness(category: f['category'], season: f['season'], party: f['party'], intensity: f['intensity']),
+        ),
+        course = CourseController(api);
 
-  void goTab(int index) {
-    tab = index;
+  final ExploreController explore;
+  final FilteredListController<WellnessProgram> wellness;
+  final CourseController course;
+  AppTab tab = AppTab.home;
+
+  void go(AppTab next) {
+    tab = next;
     notifyListeners();
   }
 
-  void goExplore({String? q, String? theme, bool? indoor}) {
-    exploreRequest = ExploreRequest(q: q, theme: theme, indoor: indoor);
-    tab = 1;
-    notifyListeners();
+  /// 홈에서 검색하거나 테마를 누르면: 탐색 탭으로 가서 그 조건으로 보여 줍니다.
+  void goExplore({String q = '', String theme = ''}) {
+    explore
+      ..setQuery(q)
+      ..setTheme(theme);
+    go(AppTab.explore);
   }
 
-  void goPlanner({String? prefill}) {
-    plannerPrefill = prefill;
-    tab = 2;
-    notifyListeners();
+  /// 웰니스 프로그램 탭으로 (홈에서 고른 "누구와"를 그대로)
+  void goWellness({String? party}) {
+    wellness.setFilter('party', party);
+    go(AppTab.wellness);
   }
 
-  void tripsChanged() {
-    tripsRevision++;
-    notifyListeners();
+  /// 쉼 찾기 결과로 하루 코스 만들기
+  void goCourse({CourseHint? hint}) {
+    if (hint != null) course.startFrom(hint);
+    go(AppTab.course);
+  }
+
+  @override
+  void dispose() {
+    explore.dispose();
+    wellness.dispose();
+    course.dispose();
+    super.dispose();
   }
 }
 
-/// 화면 어디서든 api · 로그인 · 찜 · 탭 컨트롤러를 꺼내 쓰게 해 주는 통로.
+/// 화면 어디서든 api · 탭 컨트롤러를 꺼내 쓰게 해 주는 통로.
 /// (provider 같은 패키지 없이 Flutter 기본 InheritedWidget 만 씁니다.)
 class AppScope extends InheritedWidget {
-  const AppScope({
-    super.key,
-    required this.api,
-    required this.auth,
-    required this.favorites,
-    required this.shell,
-    required this.aiKey,
-    required super.child,
-  });
+  const AppScope({super.key, required this.api, required this.shell, required super.child});
 
   final ApiClient api;
-  final AuthService auth;
-  final FavoritesStore favorites;
   final ShellController shell;
-  final AiKeyStore aiKey; // 설정 화면에 넣은 내 AI 키
 
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();

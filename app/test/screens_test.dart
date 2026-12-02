@@ -1,183 +1,153 @@
+// 화면 시험: 가짜 서버로 앱 전체를 띄워 웹과 같은 흐름이 되는지 봅니다.
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:jeju_hanbakwi/app.dart';
-import 'package:jeju_hanbakwi/auth/auth_service.dart';
-import 'package:jeju_hanbakwi/models/spot.dart';
-import 'package:jeju_hanbakwi/screens/explore_screen.dart';
 
 import 'support.dart';
 
-/// 좁은 폰 화면(하단 탭 레이아웃)으로 앱을 띄웁니다.
-Future<void> pumpApp(WidgetTester tester, FakeApi api) async {
-  tester.view.physicalSize = const Size(400, 900);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  await tester.pumpWidget(JejuApp(api: api, auth: AuthService.disabled()));
-  await tester.pumpAndSettle();
-}
-
-List<Spot> sampleSpots(int n) => [
-  for (var i = 1; i <= n; i++) Spot.fromJson(spotJson(id: i, title: '관광지 $i', indoor: true)),
-];
-
-Finder exploreText(String text) => find.descendant(of: find.byType(ExploreScreen), matching: find.text(text));
-
 void main() {
-  testWidgets('탐색: 칩 A → 칩 B 를 누르고 B 응답이 먼저, A 응답이 나중에 와도 B 결과가 남는다', (tester) async {
-    final api = GatedApi(total: 1);
-    await pumpApp(tester, api);
-    await tester.tap(find.text('탐색'));
-    await tester.pumpAndSettle();
-    api.gated = true;
+  late FakeServer server;
+  setUp(() => server = FakeServer());
 
-    await tester.tap(exploreText('바다'));
-    await tester.pump();
-    await tester.tap(exploreText('오름'));
-    await tester.pump();
-    final a = api.pending.firstWhere((c) => c.theme == '바다');
-    final b = api.pending.firstWhere((c) => c.theme == '오름');
+  /// 하단 탭 누르기
+  Future<void> tapTab(WidgetTester tester, String label) async {
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)));
+    await settle(tester);
+  }
 
-    b.done.complete(pageOf(['B결과'], total: 1));
-    await tester.pump();
-    a.done.complete(pageOf(['A결과'], total: 1));
-    await tester.pump();
-
-    expect(find.text('B결과'), findsOneWidget);
-    expect(find.text('A결과'), findsNothing);
+  testWidgets('홈: 표지 · 만든 사람 · 관광지 줄 · 웰니스 줄이 보인다', (tester) async {
+    await pumpApp(tester, server);
+    expect(find.text('숨 고르러, 제주'), findsOneWidget);
+    expect(find.textContaining('Seoyeon'), findsOneWidget);
+    expect(find.text('지금 가기 좋은 관광지'), findsOneWidget);
+    expect(find.text('성산일출봉'), findsWidgets);
+    await tester.ensureVisible(find.text('제주 웰니스 프로그램'));
+    await settle(tester);
+    expect(find.text('사려니숲길 숲 명상 걷기'), findsWidgets);
   });
 
-  testWidgets('탐색: "더 보기" 요청 중 칩을 바꾸면 옛 조건의 다음 묶음이 섞이지 않는다', (tester) async {
-    final api = GatedApi(spots: sampleSpots(2), total: 40);
-    await pumpApp(tester, api);
-    await tester.tap(find.text('탐색'));
-    await tester.pumpAndSettle();
-    api.gated = true;
-
-    await tester.tap(find.text('더 보기'));
-    await tester.pump();
-    final more = api.pending.firstWhere((c) => c.cursor == 2);
-
-    await tester.tap(exploreText('바다'));
-    await tester.pump();
-    final fresh = api.pending.firstWhere((c) => c.theme == '바다');
-    fresh.done.complete(pageOf(['바다첫묶음'], total: 40, nextCursor: 1));
-    await tester.pump();
-    more.done.complete(pageOf(['옛조건다음묶음'], total: null, nextCursor: 4, startId: 200));
-    await tester.pump();
-
-    expect(find.text('바다첫묶음'), findsOneWidget);
-    expect(find.text('옛조건다음묶음'), findsNothing);
-    // 버려진 "더 보기"가 로딩 상태를 남기지 않아 버튼이 다시 보인다.
-    expect(find.text('더 보기'), findsOneWidget);
+  testWidgets('서버가 꺼져 있어도 홈이 죽지 않고 안내와 다시 시도 버튼을 보여 준다', (tester) async {
+    server.down = true;
+    await pumpApp(tester, server);
+    expect(find.text('숨 고르러, 제주'), findsOneWidget);
+    expect(find.textContaining('서버에 연결하지 못했어요'), findsWidgets);
+    expect(find.text('다시 시도'), findsWidgets);
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('홈: 날씨 메시지와 추천 카드, 비 오는 날 실내 코스 버튼', (tester) async {
-    final api = FakeApi(spots: sampleSpots(3), rainy: true);
-    await pumpApp(tester, api);
-
-    expect(find.text('어디로 한 바퀴 돌까요?'), findsOneWidget);
-    expect(find.textContaining('비 소식'), findsOneWidget);
-    expect(find.text('실내 코스 보기'), findsOneWidget);
-    expect(find.text('관광지 1'), findsOneWidget);
-    // 비 오는 날은 indoor=true 로 8개를 불러온다.
-    // 탐색 탭도 미리 한 번 불러오므로, 홈이 보낸 요청(size 8)을 골라서 확인한다.
-    final homeCall = api.spotCalls.firstWhere((c) => c['size'] == 8);
-    expect(homeCall, containsPair('indoor', true));
+  testWidgets('언어를 English 로 바꾸면 탭 이름과 문구가 바뀐다', (tester) async {
+    await pumpApp(tester, server);
+    await tester.tap(find.text('한국어'));
+    await settle(tester);
+    await tester.tap(find.text('English').last);
+    await settle(tester);
+    expect(find.descendant(of: find.byType(NavigationBar), matching: find.text('Home')), findsOneWidget);
+    expect(find.text('Saryeoni Forest Trail Meditation Walk'), findsWidgets);
   });
 
-  testWidgets('홈: 테마 칩을 누르면 탐색 탭으로 가서 theme 로 검색', (tester) async {
-    final api = FakeApi(spots: sampleSpots(2), rainy: false);
-    await pumpApp(tester, api);
-
-    await tester.tap(find.widgetWithText(ActionChip, '바다'));
-    await tester.pumpAndSettle();
-
-    expect(api.spotCalls.last, containsPair('theme', '바다'));
+  testWidgets('탐색: 테마 칩으로 거르기', (tester) async {
+    await pumpApp(tester, server);
+    await tapTab(tester, '탐색');
     expect(find.text('총 2곳'), findsOneWidget);
+    final chip = find.widgetWithText(ChoiceChip, '역사').last;
+    await tester.ensureVisible(chip);
+    await settle(tester);
+    await tester.tap(chip);
+    await settle(tester);
+    expect(find.text('총 1곳'), findsOneWidget);
+    expect(find.text('만장굴'), findsWidgets);
   });
 
-  testWidgets('탐색: 결과가 20개를 넘으면 더 보기가 보이고 누르면 next_cursor 로 이어 불러온다', (tester) async {
-    final api = FakeApi(spots: sampleSpots(20), total: 45);
-    await pumpApp(tester, api);
-
-    await tester.tap(find.text('탐색'));
-    await tester.pumpAndSettle();
-    expect(find.text('총 45곳'), findsOneWidget);
-
-    await tester.scrollUntilVisible(find.text('더 보기'), 400, scrollable: find.byType(Scrollable).last);
-    await tester.tap(find.text('더 보기'));
-    await tester.pumpAndSettle();
-    expect(api.spotCalls.last, containsPair('cursor', 20));
+  testWidgets('웰니스: 분류 칩을 누르면 그 조건으로 서버에 묻는다', (tester) async {
+    await pumpApp(tester, server);
+    await tapTab(tester, '웰니스');
+    expect(find.text('제주 웰니스 체험 프로그램'), findsOneWidget);
+    expect(find.text('총 2개 프로그램'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, '바다').last);
+    await settle(tester);
+    expect(server.calls('/wellness').last.url.queryParameters['category'], 'sea');
   });
 
-  testWidgets('탐색: 결과가 없으면 안내 문구', (tester) async {
-    final api = FakeApi(spots: const []);
-    await pumpApp(tester, api);
+  testWidgets('쉼 찾기 → 결과 → 이 결과로 하루 코스 만들기', (tester) async {
+    await pumpApp(tester, server);
+    await tapTab(tester, '쉼 찾기');
+    final find1 = find.text('나에게 필요한 쉼 찾기');
+    await tester.ensureVisible(find1);
+    await settle(tester);
+    await tester.tap(find1);
+    await settle(tester);
+    expect(find.textContaining('몸을 풀어 줄 때예요'), findsOneWidget);
 
-    await tester.tap(find.text('탐색'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('조건에 맞는 곳이 없어요'), findsOneWidget);
+    final toCourse = find.text('이 결과로 하루 코스 만들기');
+    await tester.ensureVisible(toCourse);
+    await settle(tester);
+    await tester.tap(toCourse);
+    await settle(tester);
+    expect(find.textContaining('미리 채워 두었어요'), findsOneWidget);
   });
 
-  testWidgets('탐색: 서버 오류면 안내 문구와 다시 시도 버튼, 누르면 다시 불러온다', (tester) async {
-    final api = FakeApi(spots: sampleSpots(1), failSpots: true);
-    await pumpApp(tester, api);
-
-    await tester.tap(find.text('탐색'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('서버에 연결할 수 없어요'), findsWidgets);
-
-    api.failSpots = false;
-    await tester.tap(find.text('다시 시도').last);
-    await tester.pumpAndSettle();
-    expect(find.text('관광지 1'), findsOneWidget);
+  testWidgets('맞춤 코스: 만들기를 누르면 코스가 타임라인으로 나온다', (tester) async {
+    await pumpApp(tester, server);
+    await tapTab(tester, '맞춤 코스');
+    final make = find.text('나만의 코스 만들기');
+    await tester.ensureVisible(make);
+    await settle(tester);
+    await tester.tap(make);
+    await settle(tester);
+    expect(find.text('추천 코스 2곳'), findsOneWidget);
+    expect(server.calls('/wellness/course').length, 1);
   });
 
-  testWidgets('내 여행: Supabase 설정이 없으면 안내 문구(앱이 죽지 않음)', (tester) async {
-    final api = FakeApi(spots: sampleSpots(1));
-    await pumpApp(tester, api);
-
-    await tester.tap(find.text('내 여행'));
-    await tester.pumpAndSettle();
-    expect(find.text('로그인 설정이 아직 없어요'), findsOneWidget);
+  testWidgets('없는 프로그램 번호면 "찾을 수 없어요" 화면', (tester) async {
+    server.overrides['/wellness/1'] = (404, {'detail': '없음'});
+    await pumpApp(tester, server);
+    await tapTab(tester, '웰니스');
+    final card = find.text('사려니숲길 숲 명상 걷기').first;
+    await tester.ensureVisible(card);
+    await settle(tester);
+    await tester.tap(card);
+    await settle(tester);
+    expect(find.text('이 프로그램을 찾을 수 없어요'), findsOneWidget);
   });
 
-  testWidgets('넓은 화면(웹): 왼쪽 메뉴가 보이고 홈·탐색이 깨지지 않는다', (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final api = FakeApi(spots: sampleSpots(6), rainy: false);
-    await tester.pumpWidget(JejuApp(api: api, auth: AuthService.disabled()));
-    await tester.pumpAndSettle();
-
+  testWidgets('넓은 화면(웹 · 태블릿)은 왼쪽 메뉴, 화면마다 넘침 없이 그려진다', (tester) async {
+    await pumpApp(tester, server, size: const Size(1280, 900));
     expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
-    await tester.tap(find.text('탐색'));
-    await tester.pumpAndSettle();
-    expect(find.text('총 6곳'), findsOneWidget);
+    for (final label in ['탐색', '쉼 찾기', '웰니스', '맞춤 코스', '홈']) {
+      await tester.tap(find.descendant(of: find.byType(NavigationRail), matching: find.text(label)));
+      await settle(tester);
+    }
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('플래너: 글을 쓰고 "일정 짜기"를 누르면 결과가 보이고, 글이 비어 있으면 안내만', (tester) async {
-    final api = PlanApi();
-    await pumpApp(tester, api);
-    await tester.tap(find.text('AI 플래너').last);
-    await tester.pumpAndSettle();
+  testWidgets('숙소 · 카페/식당 · 제품 · 지도 화면이 열린다', (tester) async {
+    await pumpApp(tester, server);
+    Future<void> openAndBack(String seeAllTitle, String expectText) async {
+      final title = find.text(seeAllTitle);
+      await tester.ensureVisible(title);
+      await settle(tester);
+      // 그 줄의 '전체 보기'
+      final seeAll = find.descendant(
+        of: find.ancestor(of: title, matching: find.byType(Row)).first,
+        matching: find.text('전체 보기'),
+      );
+      await tester.tap(seeAll);
+      await settle(tester);
+      expect(find.text(expectText), findsWidgets);
+      await tester.pageBack();
+      await settle(tester);
+    }
 
-    await tester.tap(find.text('일정 짜기'));
-    await tester.pump();
-    expect(find.text('하고 싶은 여행을 적어 주세요.'), findsOneWidget);
-    expect(api.planCalls, isEmpty);
+    await openAndBack('웰니스 숙소', '총 1곳');
+    await openAndBack('웰니스 카페 · 식당', '총 1곳 · 카드를 누르면 구글 지도로 열려요');
+    await openAndBack('집에서 이어 가는 웰니스', '총 1개 제품');
 
-    await tester.enterText(find.byType(TextField), '바다 보고 싶어요');
-    await tester.tap(find.text('3일'));
-    await tester.tap(find.text('연인'));
-    await tester.tap(find.text('일정 짜기'));
-    await tester.pumpAndSettle();
-
-    expect(api.planCalls.single, containsPair('message', '바다 보고 싶어요'));
-    expect(api.planCalls.single, containsPair('days', 3));
-    expect(api.planCalls.single, containsPair('companions', '연인'));
-    expect(find.text('추천이에요'), findsOneWidget);
-    expect(find.text('내 여행에 저장'), findsOneWidget);
+    final full = find.text('크게 보기');
+    await tester.ensureVisible(full);
+    await settle(tester);
+    await tester.tap(full);
+    await settle(tester);
+    expect(find.text('제주 웰니스 지도'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

@@ -1,0 +1,1223 @@
+{
+ "programs": {
+  "JW001": {
+   "en": {
+    "title": "Saryeoni Forest Trail Meditation Walk",
+    "sub": "Misty forest walking meditation",
+    "overview": "A walking meditation along a trail thick with cedar trees, moving slowly and focusing on your breath and each step."
+   },
+   "zh": {
+    "title": "思连伊林荫路森林冥想步行",
+    "sub": "雾中森林步行冥想",
+    "overview": "沿着杉树茂密的林间小路慢慢行走，专注于呼吸与脚步的步行冥想。"
+   },
+   "ja": {
+    "title": "思連伊（サリョニ）の森の道 森林瞑想ウォーク",
+    "sub": "霧の森の歩く瞑想",
+    "overview": "杉がうっそうと茂る森の道をゆっくり歩きながら、呼吸と足取りに意識を向ける歩く瞑想です。"
+   }
+  },
+  "JW002": {
+   "en": {
+    "title": "Bijarim Forest Therapy",
+    "sub": "Forest breathing & stretching",
+    "overview": "Walk the earthen paths of an ancient nutmeg-yew forest with a forest guide and some light stretching."
+   },
+   "zh": {
+    "title": "榧子林森林疗法",
+    "sub": "森林呼吸与拉伸",
+    "overview": "漫步在古老榧子树林的泥土小路上，同时听森林讲解、做轻度拉伸。"
+   },
+   "ja": {
+    "title": "榧子林（ビジャリム）森林セラピー",
+    "sub": "森の呼吸＆ストレッチ",
+    "overview": "古い榧（カヤ）の木の森の土の道を歩きながら、森の解説と軽いストレッチを一緒に行います。"
+   }
+  },
+  "JW003": {
+   "en": {
+    "title": "Gyorae Forest Singing Bowl Rest",
+    "sub": "Singing bowl sound bath",
+    "overview": "A deep relaxation program where you lie on a mat in the forest shade and let the sound of singing bowls wash over you."
+   },
+   "zh": {
+    "title": "桥来林间颂钵休憩",
+    "sub": "颂钵声音浴",
+    "overview": "躺在林荫下的垫子上，把身体交给颂钵声的深度放松项目。"
+   },
+   "ja": {
+    "title": "橋来（キョレ）の森のシンギングボウル休息",
+    "sub": "シンギングボウル・サウンドバス",
+    "overview": "森の木陰でマットに横たわり、シンギングボウルの音にからだを委ねる深いリラックスプログラムです。"
+   }
+  },
+  "JW004": {
+   "en": {
+    "title": "Gotjawal Eco Healing Trail",
+    "sub": "Guided gotjawal forest walk",
+    "overview": "A guided walk through gotjawal, a unique forest that grows on lava rock, learning about its ecology along the way."
+   },
+   "zh": {
+    "title": "Gotjawal 生态疗愈步道",
+    "sub": "Gotjawal 森林讲解步行",
+    "overview": "在熔岩上生长出的独特森林——Gotjawal 中边走边了解其生态的讲解项目。"
+   },
+   "ja": {
+    "title": "コッチャワル生態ヒーリングトレイル",
+    "sub": "コッチャワルの森の解説ウォーク",
+    "overview": "溶岩の上に育った独特の森、コッチャワルの生態を学びながら歩く解説付きプログラムです。"
+   }
+  },
+  "JW005": {
+   "en": {
+    "title": "Soesokkak Valley Water-Sound Meditation",
+    "sub": "Listening-to-water meditation",
+    "overview": "A seated sound meditation and stroll set to the sound of clear valley water."
+   },
+   "zh": {
+    "title": "牛沼河口溪水声冥想",
+    "sub": "聆听水声冥想",
+    "overview": "以清澈的溪水声为背景，坐着进行的声音冥想与散步。"
+   },
+   "ja": {
+    "title": "牛沼峡（ソェソカク）渓谷の水音瞑想",
+    "sub": "水音を聴く瞑想",
+    "overview": "澄んだ渓谷の水音を背景に、座って行う音の瞑想と散策です。"
+   }
+  },
+  "JW006": {
+   "en": {
+    "title": "Waterfall Trail Negative-Ion Walk",
+    "sub": "Evening waterfall stroll",
+    "overview": "Wind down the day with a slow sunset walk along the path leading to a waterfall."
+   },
+   "zh": {
+    "title": "瀑布步道负离子漫步",
+    "sub": "瀑布小路傍晚散步",
+    "overview": "在黄昏时分沿着通往瀑布的步道慢慢行走，整理一天的心情。"
+   },
+   "ja": {
+    "title": "滝の散策路 マイナスイオンウォーク",
+    "sub": "滝への道の夕方散歩",
+    "overview": "滝へと続く散策路を夕暮れどきにゆっくり歩き、1日を振り返ります。"
+   }
+  },
+  "JW007": {
+   "en": {
+    "title": "Seopjikoji Wave Meditation",
+    "sub": "Cliffside wave meditation",
+    "overview": "A coastal meditation program where you breathe in rhythm with the waves crashing against the rocks."
+   },
+   "zh": {
+    "title": "涉地可支海浪冥想",
+    "sub": "海岸悬崖海浪冥想",
+    "overview": "随着拍打岩石的海浪声调整呼吸的海岸冥想项目。"
+   },
+   "ja": {
+    "title": "渉地可支（ソプチコジ）波の瞑想",
+    "sub": "海岸の断崖で波の瞑想",
+    "overview": "岩に打ち寄せる波の音に合わせて呼吸する、海辺の瞑想プログラムです。"
+   }
+  },
+  "JW008": {
+   "en": {
+    "title": "Haenyeo Stories & Seaside Rest",
+    "sub": "Haenyeo (women divers) culture experience",
+    "overview": "A local experience: hear about the lives and stories of Jeju's haenyeo (women divers) and walk the coastal path together."
+   },
+   "zh": {
+    "title": "海女故事与海边休憩",
+    "sub": "海女文化体验",
+    "overview": "聆听济州海女的生活与故事，并一起沿海岸小路散步的在地体验。"
+   },
+   "ja": {
+    "title": "海女（ヘニョ）の物語と海辺の休息",
+    "sub": "海女文化体験",
+    "overview": "済州の海女の暮らしと物語を聞き、海岸の道を一緒に歩くローカル体験です。"
+   }
+  },
+  "JW009": {
+   "en": {
+    "title": "Hamdeok Beach Sunset Yoga",
+    "sub": "Sunset beach yoga",
+    "overview": "A beginner-friendly yoga class on the sand as the sun goes down."
+   },
+   "zh": {
+    "title": "咸德海滩日落瑜伽",
+    "sub": "黄昏海滩瑜伽",
+    "overview": "在晚霞映照的沙滩上进行、初学者也能跟上的瑜伽课。"
+   },
+   "ja": {
+    "title": "咸徳（ハムドク）ビーチ サンセットヨガ",
+    "sub": "夕暮れのビーチヨガ",
+    "overview": "夕焼けに染まる砂浜で、初心者でも気軽に参加できるヨガクラスです。"
+   }
+  },
+  "JW010": {
+   "en": {
+    "title": "Woljeong-ri Morning Sea Yoga",
+    "sub": "Sunrise yoga",
+    "overview": "Morning yoga to start your day facing the emerald sea."
+   },
+   "zh": {
+    "title": "月汀里清晨海边瑜伽",
+    "sub": "日出瑜伽",
+    "overview": "望着翡翠色的大海开启一天的晨间瑜伽。"
+   },
+   "ja": {
+    "title": "月汀里（ウォルジョンリ）朝の海ヨガ",
+    "sub": "サンライズヨガ",
+    "overview": "エメラルド色の海を眺めながら1日を始める朝のヨガです。"
+   }
+  },
+  "JW011": {
+   "en": {
+    "title": "Seongsan Sunrise Meditation",
+    "sub": "Sunrise breathing meditation",
+    "overview": "Breathing meditation while watching the sun rise over the sea, followed by a warm cup of tea."
+   },
+   "zh": {
+    "title": "城山日出冥想",
+    "sub": "日出呼吸冥想",
+    "overview": "望着海面上升起的太阳进行呼吸冥想，再来一杯热茶。"
+   },
+   "ja": {
+    "title": "城山 日の出瞑想",
+    "sub": "日の出の呼吸瞑想",
+    "overview": "海から昇る朝日を眺めながら行う呼吸瞑想と、あたたかいお茶をどうぞ。"
+   }
+  },
+  "JW012": {
+   "en": {
+    "title": "Seogwipo Coastal Olle Walk",
+    "sub": "Seaside Olle healing walk",
+    "overview": "Walk part of a coastal Olle trail with a guide as the waves roll in."
+   },
+   "zh": {
+    "title": "西归浦海岸偶来小路步行",
+    "sub": "海边偶来疗愈步行",
+    "overview": "在向导陪同下，走一段海浪涌来的海岸偶来小路。"
+   },
+   "ja": {
+    "title": "西帰浦（ソギポ）海岸オルレウォーク",
+    "sub": "海のオルレ・ヒーリングウォーク",
+    "overview": "波が打ち寄せる海岸オルレの一部区間を、ガイドと一緒に歩きます。"
+   }
+  },
+  "JW013": {
+   "en": {
+    "title": "Yongnuni Oreum Wind Trek",
+    "sub": "Oreum ridge walk",
+    "overview": "Climb a softly curving oreum (volcanic cone) and clear your mind amid the wind and scenery."
+   },
+   "zh": {
+    "title": "龙眼寄生火山迎风徒步",
+    "sub": "寄生火山山脊步行",
+    "overview": "登上曲线柔和的寄生火山（Oreum），在风与风景中整理心绪。"
+   },
+   "ja": {
+    "title": "龍眼（ヨンヌニ）オルム 風のトレッキング",
+    "sub": "オルムの稜線歩き",
+    "overview": "なだらかな曲線のオルム（寄生火山）に登り、風と景色の中で心を整えます。"
+   }
+  },
+  "JW014": {
+   "en": {
+    "title": "Stone Wall Path Hallasan View Walk",
+    "sub": "Stone wall village walk",
+    "overview": "A stroll through village lanes lined with Jeju's stone walls, with Hallasan in the distance."
+   },
+   "zh": {
+    "title": "石墙小路汉拿山景散步",
+    "sub": "石墙村落步行",
+    "overview": "漫步在济州石墙绵延的村路上，远眺汉拿山的散步。"
+   },
+   "ja": {
+    "title": "石垣の道 漢拏山ビュー散歩",
+    "sub": "石垣の村歩き",
+    "overview": "済州の石垣が続く村の道を歩きながら、遠くに漢拏山を望む散歩です。"
+   }
+  },
+  "JW015": {
+   "en": {
+    "title": "Oreum Starlight Camping Meditation",
+    "sub": "Stargazing & night meditation",
+    "overview": "A night meditation program: pitch a tent in a field below an oreum and meditate under the stars."
+   },
+   "zh": {
+    "title": "寄生火山星光露营冥想",
+    "sub": "观星与夜间冥想",
+    "overview": "在寄生火山脚下的原野上搭起帐篷，一边看星星一边进行的夜间冥想项目。"
+   },
+   "ja": {
+    "title": "オルム 星空キャンプ瞑想",
+    "sub": "星空観察＆夜の瞑想",
+    "overview": "オルムのふもとの野原にテントを張り、星を眺めながら行う夜の瞑想プログラムです。"
+   }
+  },
+  "JW016": {
+   "en": {
+    "title": "Green Tea Field Tea Ceremony",
+    "sub": "Tea field stroll & tea ceremony",
+    "overview": "A tea ceremony class: stroll through the green tea fields, then brew your own tea and relax."
+   },
+   "zh": {
+    "title": "绿茶园茶道体验",
+    "sub": "茶园散步与茶道",
+    "overview": "在绿色茶园散步后，亲手泡茶、静心休息的茶道课。"
+   },
+   "ja": {
+    "title": "緑茶畑の茶道体験",
+    "sub": "茶葉散歩＆茶道",
+    "overview": "緑の茶畑を散歩したあと、自分でお茶を淹れてひと息つく茶道クラスです。"
+   }
+  },
+  "JW017": {
+   "en": {
+    "title": "First-Flush Tea Picking & Roasting",
+    "sub": "Tea leaf picking",
+    "overview": "A seasonal tea experience where you pick and pan-roast spring's first tea leaves yourself."
+   },
+   "zh": {
+    "title": "采新茶与炒茶体验",
+    "sub": "采茶体验",
+    "overview": "亲手采摘并炒制春季新茶的季节限定茶体验。"
+   },
+   "ja": {
+    "title": "新茶摘み＆釜炒り体験",
+    "sub": "茶摘み体験",
+    "overview": "春の新茶を自分で摘んで炒ってみる、季節限定のお茶体験です。"
+   }
+  },
+  "JW018": {
+   "en": {
+    "title": "Carbonated Hot Spring Relax",
+    "sub": "Hot spring & foot bath",
+    "overview": "End the day with a warm hot spring soak and foot bath that melt away travel fatigue."
+   },
+   "zh": {
+    "title": "碳酸温泉放松",
+    "sub": "温泉与足浴",
+    "overview": "用温暖的温泉和足浴消除旅途疲劳，为一天画上句号。"
+   },
+   "ja": {
+    "title": "炭酸温泉リラックス",
+    "sub": "温泉＆足湯",
+    "overview": "旅の疲れを癒すあたたかい温泉と足湯で、1日を締めくくります。"
+   }
+  },
+  "JW019": {
+   "en": {
+    "title": "Forest Open-Air Spa",
+    "sub": "Private open-air bath",
+    "overview": "A private spa in a wooden tub surrounded by forest."
+   },
+   "zh": {
+    "title": "林间露天水疗",
+    "sub": "私享露天浴池",
+    "overview": "在森林环绕的木浴桶中享受的私享水疗。"
+   },
+   "ja": {
+    "title": "森の露天スパ",
+    "sub": "プライベート露天風呂",
+    "overview": "森に囲まれた木の浴槽で楽しむプライベートスパです。"
+   }
+  },
+  "JW020": {
+   "en": {
+    "title": "Jeju Basalt Stone Therapy",
+    "sub": "Stone massage",
+    "overview": "Stone therapy that eases body tension using warmed Jeju basalt."
+   },
+   "zh": {
+    "title": "济州玄武岩热石疗法",
+    "sub": "热石按摩",
+    "overview": "用加热的玄武岩舒缓身体紧张的热石疗法。"
+   },
+   "ja": {
+    "title": "済州玄武岩ストーンセラピー",
+    "sub": "ストーンマッサージ",
+    "overview": "あたたかく温めた玄武岩で、からだの緊張をほぐすストーンセラピーです。"
+   }
+  }
+ },
+ "stays": {
+  "JS001": {
+   "en": {
+    "title": "Cedar Forest Wellness Stay",
+    "sub": "Forest stay",
+    "overview": "Wooden cabins at the edge of a cedar forest. Guests can join morning forest meditation and evening singing bowl sessions.",
+    "extra": [
+     "Forest trails",
+     "Meditation room",
+     "Breakfast (seasonal vegetables)",
+     "Private terrace"
+    ]
+   },
+   "zh": {
+    "title": "杉树林康养民宿",
+    "sub": "林间住宿",
+    "overview": "位于杉树林边缘的小木屋。为住客提供清晨森林冥想和傍晚颂钵休憩。",
+    "extra": [
+     "森林步道",
+     "冥想室",
+     "早餐（时令蔬菜）",
+     "独立露台"
+    ]
+   },
+   "ja": {
+    "title": "杉の森ウェルネスステイ",
+    "sub": "森の宿",
+    "overview": "杉の森のほとりに建つ木の小屋。朝の森林瞑想と夜のシンギングボウル休息を宿泊者向けに行っています。",
+    "extra": [
+     "森の散策路",
+     "瞑想室",
+     "朝食（旬の野菜）",
+     "専用テラス"
+    ]
+   }
+  },
+  "JS002": {
+   "en": {
+    "title": "Sunrise Sea Wellness Resort",
+    "sub": "Resort",
+    "overview": "A resort with a pool overlooking the sea. Sunrise and wave meditation programs start right on the grounds.",
+    "extra": [
+     "Ocean-view pool",
+     "Yoga deck",
+     "Spa",
+     "Breakfast"
+    ]
+   },
+   "zh": {
+    "title": "日出海景康养度假村",
+    "sub": "度假村",
+    "overview": "拥有俯瞰大海的泳池的度假村。日出冥想和海浪冥想项目从度假村内出发。",
+    "extra": [
+     "海景泳池",
+     "瑜伽平台",
+     "水疗",
+     "早餐"
+    ]
+   },
+   "ja": {
+    "title": "日の出の海ウェルネスリゾート",
+    "sub": "リゾート",
+    "overview": "海を見下ろすプールのあるリゾート。日の出瞑想と波の瞑想プログラムをリゾート内から始めます。",
+    "extra": [
+     "オーシャンビュープール",
+     "ヨガデッキ",
+     "スパ",
+     "朝食"
+    ]
+   }
+  },
+  "JS003": {
+   "en": {
+    "title": "Oreum Breeze Healing Pension",
+    "sub": "Pension (guesthouse)",
+    "overview": "A small pension with oreum views. The owner leads dawn oreum treks and serves warm tea when you return.",
+    "extra": [
+     "Guided oreum trekking",
+     "Barbecue",
+     "Parking"
+    ]
+   },
+   "zh": {
+    "title": "火山清风疗愈民宿",
+    "sub": "民宿",
+    "overview": "能望见寄生火山的小民宿。老板会带领清晨寄生火山徒步，回来后奉上一杯热茶。",
+    "extra": [
+     "寄生火山徒步向导",
+     "烧烤",
+     "停车场"
+    ]
+   },
+   "ja": {
+    "title": "オルムの風ヒーリングペンション",
+    "sub": "ペンション",
+    "overview": "オルムが見える小さなペンション。オーナーが早朝のオルムトレッキングを案内し、戻るとあたたかいお茶を出してくれます。",
+    "extra": [
+     "オルムトレッキング案内",
+     "バーベキュー",
+     "駐車場"
+    ]
+   }
+  },
+  "JS004": {
+   "en": {
+    "title": "Green Tea Field Tea Stay",
+    "sub": "Tea stay",
+    "overview": "Quiet rooms with large windows looking out over green tea fields. Includes a guests-only tea ceremony.",
+    "extra": [
+     "Tea ceremony",
+     "Tea field walk",
+     "Breakfast"
+    ]
+   },
+   "zh": {
+    "title": "绿茶园茶居",
+    "sub": "茶主题住宿",
+    "overview": "透过大窗可以看到绿色茶园的安静客房。含住客专属茶道体验。",
+    "extra": [
+     "茶道体验",
+     "茶园散步",
+     "早餐"
+    ]
+   },
+   "ja": {
+    "title": "緑茶畑のティーステイ",
+    "sub": "ティーステイ",
+    "overview": "大きな窓から緑の茶畑が見える静かな客室。宿泊者専用の茶道体験が含まれています。",
+    "extra": [
+     "茶道体験",
+     "茶畑の散歩",
+     "朝食"
+    ]
+   }
+  },
+  "JS005": {
+   "en": {
+    "title": "Four Seasons Hot Spring Wellness Hotel",
+    "sub": "Hotel",
+    "overview": "A hotel with an indoor hot spring pool and spa. Finish your day with stone therapy after a soak.",
+    "extra": [
+     "Indoor hot spring",
+     "Spa",
+     "Fitness center",
+     "Restaurant"
+    ]
+   },
+   "zh": {
+    "title": "四季温泉康养酒店",
+    "sub": "酒店",
+    "overview": "设有室内温泉泳池和水疗的酒店。泡完温泉后可用热石疗法结束一天。",
+    "extra": [
+     "室内温泉",
+     "水疗",
+     "健身房",
+     "餐厅"
+    ]
+   },
+   "ja": {
+    "title": "四季の温泉ウェルネスホテル",
+    "sub": "ホテル",
+    "overview": "屋内温泉プールとスパのあるホテル。温泉のあとはストーンセラピーで1日を締めくくれます。",
+    "extra": [
+     "屋内温泉",
+     "スパ",
+     "フィットネス",
+     "レストラン"
+    ]
+   }
+  },
+  "JS006": {
+   "en": {
+    "title": "Hamdeok Yoga Guesthouse",
+    "sub": "Guesthouse",
+    "overview": "A guesthouse with a wooden veranda facing the sea. Hosts a beach yoga meetup every evening at sunset.",
+    "extra": [
+     "Sea-view veranda",
+     "Shared kitchen",
+     "Yoga mat rental"
+    ]
+   },
+   "zh": {
+    "title": "咸德瑜伽青年旅舍",
+    "sub": "青年旅舍",
+    "overview": "拥有海景木质阳台的青年旅舍。每天黄昏举办海滩瑜伽聚会。",
+    "extra": [
+     "海景阳台",
+     "公共厨房",
+     "瑜伽垫租借"
+    ]
+   },
+   "ja": {
+    "title": "咸徳（ハムドク）ヨガゲストハウス",
+    "sub": "ゲストハウス",
+    "overview": "海が見える木のベランダがあるゲストハウス。毎日夕暮れどきにビーチヨガの集まりを開いています。",
+    "extra": [
+     "海の見えるベランダ",
+     "共用キッチン",
+     "ヨガマットのレンタル"
+    ]
+   }
+  },
+  "JS007": {
+   "en": {
+    "title": "Gotjawal Meditation Retreat",
+    "sub": "Retreat",
+    "overview": "A 3-day, 2-night digital detox retreat: hand in your phone and spend your days on forest walks, meditation and healthy meals.",
+    "extra": [
+     "Digital detox",
+     "Meditation classes",
+     "3 healthy meals a day"
+    ]
+   },
+   "zh": {
+    "title": "Gotjawal 冥想静修营",
+    "sub": "静修营",
+    "overview": "三天两夜交出手机，以森林步行 · 冥想 · 健康餐度过的数字排毒静修营。",
+    "extra": [
+     "数字排毒",
+     "冥想课",
+     "三餐健康饮食"
+    ]
+   },
+   "ja": {
+    "title": "コッチャワル瞑想リトリート",
+    "sub": "リトリート",
+    "overview": "2泊3日、スマートフォンを預けて森歩き・瞑想・ヘルシーな食事で過ごすデジタルデトックス・リトリートです。",
+    "extra": [
+     "デジタルデトックス",
+     "瞑想クラス",
+     "ヘルシーな食事3食"
+    ]
+   }
+  },
+  "JS008": {
+   "en": {
+    "title": "Haenyeo Village Stone Wall Homestay",
+    "sub": "Homestay",
+    "overview": "A homestay in an old house enclosed by Jeju stone walls. You can book the village haenyeo story experience with your stay.",
+    "extra": [
+     "Stone-walled yard",
+     "Haenyeo story experience",
+     "Bike rental"
+    ]
+   },
+   "zh": {
+    "title": "海女村石墙民宿",
+    "sub": "民宿",
+    "overview": "被济州石墙环绕的老房子民宿。可与住宿一起预约村里的海女故事体验。",
+    "extra": [
+     "石墙庭院",
+     "海女故事体验",
+     "自行车租借"
+    ]
+   },
+   "ja": {
+    "title": "海女の村 石垣の民宿",
+    "sub": "民宿",
+    "overview": "済州の石垣に囲まれた古民家の民宿。村の海女の物語体験を宿泊と一緒に予約できます。",
+    "extra": [
+     "石垣の庭",
+     "海女の物語体験",
+     "自転車のレンタル"
+    ]
+   }
+  }
+ },
+ "places": {
+  "JP001": {
+   "en": {
+    "title": "Forest Herbal Tea Café",
+    "sub": "Jeju herbal blend tea · nutmeg-yew cookies",
+    "overview": "A quiet teahouse at the forest trailhead, serving caffeine-free herbal teas to warm you up after forest meditation.",
+    "note": "Small space · best for up to 4"
+   },
+   "zh": {
+    "title": "林间花草茶咖啡馆",
+    "sub": "济州花草混合茶 · 榧子曲奇",
+    "overview": "林间小路入口处的安静茶馆。森林冥想后，送上一杯温暖身体的无咖啡因花草茶。",
+    "note": "空间较小 · 建议4人以下"
+   },
+   "ja": {
+    "title": "森のハーブティーカフェ",
+    "sub": "済州ハーブのブレンドティー・榧（カヤ）のクッキー",
+    "overview": "森の道の入口にある静かな茶房。森林瞑想のあとにからだをあたためるノンカフェインのハーブティーを出してくれます。",
+    "note": "小さな店内・4名以下がおすすめ"
+   }
+  },
+  "JP002": {
+   "en": {
+    "title": "Green Tea Field Teahouse",
+    "sub": "Matcha latte · green iced tea · tea sweets",
+    "overview": "A spacious teahouse overlooking the tea fields. A nice place to relax together after a group tea ceremony.",
+    "note": "40 group seats · reservations available"
+   },
+   "zh": {
+    "title": "绿茶园茶屋",
+    "sub": "抹茶拿铁 · 绿茶冰茶 · 茶点",
+    "overview": "可俯瞰茶园的宽敞茶屋。团体茶道体验后一起歇歇脚正合适。",
+    "note": "团体座40席 · 可预约"
+   },
+   "ja": {
+    "title": "緑茶畑のティーハウス",
+    "sub": "抹茶ラテ・緑茶アイスティー・茶菓子",
+    "overview": "茶畑を見下ろす広いティーハウス。団体での茶道体験のあと、みんなでひと休みするのにぴったりです。",
+    "note": "団体席40席・予約可"
+   }
+  },
+  "JP003": {
+   "en": {
+    "title": "Woljeong Seaside Vegan Bakery",
+    "sub": "Vegan carrot cake · oat latte",
+    "overview": "A vegan bakery for resting with a sea view after morning yoga. Lots of single seats by the window.",
+    "note": "Single window seats · not suited to groups"
+   },
+   "zh": {
+    "title": "月汀海边纯素烘焙坊",
+    "sub": "纯素胡萝卜蛋糕 · 燕麦拿铁",
+    "overview": "适合晨间瑜伽后看海休息的纯素烘焙坊。靠窗单人座很多。",
+    "note": "靠窗单人座 · 不便接待团体"
+   },
+   "ja": {
+    "title": "月汀（ウォルジョン）の海のヴィーガンベーカリー",
+    "sub": "ヴィーガンキャロットケーキ・オーツラテ",
+    "overview": "朝ヨガのあと、海を眺めてくつろげるヴィーガンベーカリー。窓際の1人席がたくさんあります。",
+    "note": "窓際の1人席・団体は難しい"
+   }
+  },
+  "JP004": {
+   "en": {
+    "title": "Oreum-side Kombucha Bar",
+    "sub": "House kombucha · seasonal fruit yogurt",
+    "overview": "A small bar beside an oreum trailhead. House-fermented kombucha to refresh you after a hike.",
+    "note": "20 outdoor seats"
+   },
+   "zh": {
+    "title": "火山脚下康普茶吧",
+    "sub": "手工康普茶 · 时令水果酸奶",
+    "overview": "寄生火山徒步起点旁的小吧台。用自家发酵的康普茶让走完路的身体清爽起来。",
+    "note": "户外座位20席"
+   },
+   "ja": {
+    "title": "オルムのふもとのコンブチャバー",
+    "sub": "自家製コンブチャ・旬のフルーツヨーグルト",
+    "overview": "オルムトレッキングの出発地点の横にある小さなバー。自家発酵のコンブチャで、歩いたあとのからだをすっきりと。",
+    "note": "屋外テーブル20席"
+   }
+  },
+  "JP005": {
+   "en": {
+    "title": "Fresh-Pressed Tangerine Juice Bar",
+    "sub": "Fresh tangerine juice · Hallabong smoothie",
+    "overview": "A juice bar midway along a coastal Olle trail. Grab a bottle of Jeju tangerine juice pressed that day and sip as you walk.",
+    "note": "Group orders · takeout available"
+   },
+   "zh": {
+    "title": "柑橘鲜榨果汁吧",
+    "sub": "鲜榨柑橘汁 · 汉拿峰冰沙",
+    "overview": "海岸偶来小路途中的果汁吧。把当天现榨的济州柑橘汁装瓶，边走边喝。",
+    "note": "可团体订购 · 可外带"
+   },
+   "ja": {
+    "title": "みかんの搾りたてジュースバー",
+    "sub": "搾りたてみかんジュース・漢拏峰（ハルラボン）スムージー",
+    "overview": "海岸オルレの途中にあるジュースバー。その日に搾った済州みかんジュースをボトルに入れて、歩きながら飲めます。",
+    "note": "団体注文・テイクアウト可"
+   }
+  },
+  "JP006": {
+   "en": {
+    "title": "Hamdeok Seasonal Vegetable Table",
+    "sub": "Seasonal greens set meal · hijiki bibimbap",
+    "overview": "Healthy meals made with Jeju garden vegetables and seaweed. Both single set meals and group spreads are available.",
+    "note": "Single set meals · group spreads for 30"
+   },
+   "zh": {
+    "title": "咸德时令蔬菜家常饭",
+    "sub": "时令野菜套餐 · 羊栖菜拌饭",
+    "overview": "用济州菜园蔬菜和海藻做的健康餐。单人套餐和团体桌餐都可以。",
+    "note": "单人套餐 · 团体30人桌餐"
+   },
+   "ja": {
+    "title": "咸徳（ハムドク）旬の野菜ごはん",
+    "sub": "旬のナムル定食・ひじきビビンバ",
+    "overview": "済州の畑の野菜と海藻でととのえるヘルシーな食卓。1人用定食も団体のお膳も対応しています。",
+    "note": "1人用定食・団体30名のお膳"
+   }
+  },
+  "JP007": {
+   "en": {
+    "title": "Haenyeo Village Sea Snail Porridge House",
+    "sub": "Sea snail (bomal) porridge · seaweed set meal",
+    "overview": "Gentle sea snail porridge and seaweed side dishes. A village restaurant to drop by after the haenyeo story experience.",
+    "note": "Group bookings up to 20"
+   },
+   "zh": {
+    "title": "海女村海螺粥店",
+    "sub": "海螺粥 · 海藻套餐",
+    "overview": "养胃的海螺粥配海藻小菜。适合在海女故事体验后顺路去的村中小馆。",
+    "note": "团体预约最多20人"
+   },
+   "ja": {
+    "title": "海女の村のボマル粥の店",
+    "sub": "ボマル（巻貝）粥・海藻定食",
+    "overview": "おなかにやさしいボマル粥と海藻のおかず。海女の物語体験のあとに立ち寄りやすい村の食堂です。",
+    "note": "団体予約は20名まで"
+   }
+  },
+  "JP008": {
+   "en": {
+    "title": "Gotjawal Natural Food Table",
+    "sub": "Natural food course · mountain greens bibimbap",
+    "overview": "A natural food course with mild seasoning. Its large floor-seating rooms are popular with retreat and group guests.",
+    "note": "Course for 4+ · groups up to 50"
+   },
+   "zh": {
+    "title": "Gotjawal 自然食料理",
+    "sub": "自然食套餐 · 山野菜拌饭",
+    "overview": "减少刺激性调味的自然食套餐。有宽敞的坐式包间，很受静修营和团体客人欢迎。",
+    "note": "套餐4人起 · 团体50人"
+   },
+   "ja": {
+    "title": "コッチャワル自然食のお膳",
+    "sub": "自然食コース・山菜ビビンバ",
+    "overview": "刺激の強い味付けを控えた自然食コース。広いお座敷があり、リトリートや団体のお客さまがよく訪れます。",
+    "note": "コースは4名以上・団体50名"
+   }
+  },
+  "JP009": {
+   "en": {
+    "title": "Seongsan Poke & Salad",
+    "sub": "Jeju flatfish poke · quinoa salad",
+    "overview": "Light poke and salads after sunrise meditation. Bar seating makes it easy to dine alone.",
+    "note": "Mostly bar seating · solo diners welcome"
+   },
+   "zh": {
+    "title": "城山波奇饭与沙拉",
+    "sub": "济州比目鱼波奇饭 · 藜麦沙拉",
+    "overview": "日出冥想后轻松享用的波奇饭和沙拉。有适合一人食的吧台座位。",
+    "note": "以吧台座位为主 · 欢迎一人食"
+   },
+   "ja": {
+    "title": "城山ポケ＆サラダ",
+    "sub": "済州ヒラメのポケ・キヌアサラダ",
+    "overview": "日の出瞑想のあとに軽く食べられるポケとサラダ。おひとりさまに便利なカウンター席があります。",
+    "note": "カウンター席中心・おひとりさま歓迎"
+   }
+  },
+  "JP010": {
+   "en": {
+    "title": "Namwon Shiitake Hot Pot",
+    "sub": "Medicinal shiitake hot pot · buckwheat sujebi",
+    "overview": "A warming hot pot made with Jeju shiitake and buckwheat. Shared from a big pot, it's perfect for group meals.",
+    "note": "Hot pot for 2+ · groups up to 40"
+   },
+   "zh": {
+    "title": "南元香菇火锅",
+    "sub": "香菇药膳火锅 · 荞麦面片汤",
+    "overview": "用济州香菇和荞麦煮的暖心火锅。大锅分享，适合团体用餐。",
+    "note": "火锅2人起 · 团体40人"
+   },
+   "ja": {
+    "title": "南元（ナムウォン）しいたけ鍋",
+    "sub": "しいたけの薬膳鍋・そばすいとん",
+    "overview": "済州産しいたけとそば粉で作るあたたかい鍋。大鍋を取り分けて食べるので団体の食事に向いています。",
+    "note": "鍋は2名以上・団体40名"
+   }
+  }
+ },
+ "spots": {
+  "1": {
+   "en": {
+    "title": "Seongsan Ilchulbong (Sunrise Peak)",
+    "overview": "Jeju's iconic landmark, where you climb a crater rising from the sea to watch the sunrise."
+   },
+   "zh": {
+    "title": "城山日出峰",
+    "overview": "登上耸立于海上的火山口观赏日出，济州的代表性名胜。"
+   },
+   "ja": {
+    "title": "城山日出峰",
+    "overview": "海からそびえる噴火口に登って日の出を見る、済州を代表する名所です。"
+   }
+  },
+  "2": {
+   "en": {
+    "title": "Manjanggul Lava Tube",
+    "overview": "A lava tube several kilometers long, carved by flowing lava."
+   },
+   "zh": {
+    "title": "万丈窟",
+    "overview": "由熔岩流动形成、长达数公里的熔岩洞窟。"
+   },
+   "ja": {
+    "title": "万丈窟（マンジャングル）",
+    "overview": "溶岩が流れてできた、長さ数キロメートルにおよぶ溶岩洞窟です。"
+   }
+  },
+  "3": {
+   "en": {
+    "title": "Hyeopjae Beach",
+    "overview": "A beloved beach with shallow emerald water, white sand and views of Biyangdo Island across the way."
+   },
+   "zh": {
+    "title": "挟才海水浴场",
+    "overview": "以翡翠色浅海、白沙和对面飞扬岛的风景而深受喜爱的海滩。"
+   },
+   "ja": {
+    "title": "挟才（ヒョプチェ）海水浴場",
+    "overview": "エメラルド色の浅い海と白い砂浜、向かいに浮かぶ飛揚島（ピヤンド）の景色で愛されるビーチです。"
+   }
+  },
+  "4": {
+   "en": {
+    "title": "Cheonjiyeon Waterfall",
+    "overview": "A waterfall you reach after a short walk along a forest path."
+   },
+   "zh": {
+    "title": "天地渊瀑布",
+    "overview": "沿着林间小路稍走一段就能看到的瀑布。"
+   },
+   "ja": {
+    "title": "天地淵瀑布",
+    "overview": "森の道を少し歩くと出会える滝です。"
+   }
+  },
+  "5": {
+   "en": {
+    "title": "O'sulloc Tea Museum",
+    "overview": "A tea museum and café beside vast green tea fields."
+   },
+   "zh": {
+    "title": "O'sulloc 茶博物馆",
+    "overview": "位于广阔绿茶园旁的茶博物馆兼咖啡馆。"
+   },
+   "ja": {
+    "title": "オソルロク ティーミュージアム",
+    "overview": "広い緑茶畑の横にある、お茶の博物館兼カフェです。"
+   }
+  },
+  "6": {
+   "en": {
+    "title": "Aqua Planet Jeju",
+    "overview": "An indoor aquarium with giant tanks, marine life exhibits and shows."
+   },
+   "zh": {
+    "title": "济州水族馆（Aqua Planet）",
+    "overview": "可以观看大型水槽、海洋生物展示和表演的室内水族馆。"
+   },
+   "ja": {
+    "title": "アクアプラネット済州",
+    "overview": "大型水槽や海の生き物の展示、ショーが楽しめる屋内水族館です。"
+   }
+  },
+  "7": {
+   "en": {
+    "title": "Jeju National Museum",
+    "overview": "A museum showcasing Jeju's history and culture from prehistoric times to the modern era."
+   },
+   "zh": {
+    "title": "国立济州博物馆",
+    "overview": "展示济州从史前时代到近现代历史与文化的博物馆。"
+   },
+   "ja": {
+    "title": "国立済州博物館",
+    "overview": "先史時代から近現代までの済州の歴史と文化を展示する博物館です。"
+   }
+  },
+  "8": {
+   "en": {
+    "title": "Saryeoni Forest Trail",
+    "overview": "A flat forest trail thick with cedar trees."
+   },
+   "zh": {
+    "title": "思连伊林荫路",
+    "overview": "杉树茂密、地势平坦的林间小路。"
+   },
+   "ja": {
+    "title": "思連伊（サリョニ）の森の道",
+    "overview": "杉がうっそうと茂る平坦な森の道です。"
+   }
+  },
+  "9": {
+   "en": {
+    "title": "Saebyeol Oreum",
+    "overview": "An oreum (volcanic cone) famous for its autumn silver grass."
+   },
+   "zh": {
+    "title": "新星寄生火山（Saebyeol Oreum）",
+    "overview": "以秋季芒草闻名的寄生火山。"
+   },
+   "ja": {
+    "title": "セビョルオルム",
+    "overview": "秋のススキで有名なオルム（寄生火山）です。"
+   }
+  },
+  "10": {
+   "en": {
+    "title": "Camellia Hill",
+    "overview": "A garden famous for its winter camellias."
+   },
+   "zh": {
+    "title": "山茶花之丘（Camellia Hill）",
+    "overview": "以冬季山茶花闻名的庭园。"
+   },
+   "ja": {
+    "title": "カメリアヒル",
+    "overview": "冬の椿の花で有名な庭園です。"
+   }
+  },
+  "11": {
+   "en": {
+    "title": "Dongmun Traditional Market",
+    "overview": "The largest traditional market in Jeju City."
+   },
+   "zh": {
+    "title": "东门传统市场",
+    "overview": "济州市最大的传统市场。"
+   },
+   "ja": {
+    "title": "東門在来市場",
+    "overview": "済州市でいちばん大きな在来市場です。"
+   }
+  },
+  "12": {
+   "en": {
+    "title": "Black Pork Street",
+    "overview": "A street lined with restaurants grilling Jeju black pork."
+   },
+   "zh": {
+    "title": "黑猪肉一条街",
+    "overview": "济州黑猪肉烤肉店聚集的街道。"
+   },
+   "ja": {
+    "title": "黒豚通り",
+    "overview": "済州黒豚の焼肉店が集まる通りです。"
+   }
+  }
+ },
+ "products": {
+  "JH001": {
+   "en": {
+    "title": "Jeju Green Tea Bag Set",
+    "sub": "Steep in 80℃ water for 2 minutes",
+    "overview": "Green tea grown in Jeju's tea fields, in tea bags. Brew a cup in the afternoon and take a short break."
+   },
+   "zh": {
+    "title": "济州绿茶茶包套装",
+    "sub": "用80℃的水冲泡2分钟",
+    "overview": "济州茶园出产的绿茶，做成了茶包。下午泡上一杯，稍作休憩。"
+   },
+   "ja": {
+    "title": "済州緑茶ティーバッグセット",
+    "sub": "80℃のお湯で2分蒸らす",
+    "overview": "済州の茶畑で育った緑茶をティーバッグに。午後に一杯いれて、ひと息つきましょう。"
+   }
+  },
+  "JH002": {
+   "en": {
+    "title": "Bedtime Herbal Tea Blend",
+    "sub": "An hour before bed, steep in hot water for 5 minutes",
+    "overview": "An evening tea blending caffeine-free herbs with tangerine peel. Drink it warm before you go to sleep."
+   },
+   "zh": {
+    "title": "睡前草本茶",
+    "sub": "睡前1小时，用热水冲泡5分钟",
+    "overview": "混合了无咖啡因草本和柑橘皮的晚间茶。睡前趁热喝。"
+   },
+   "ja": {
+    "title": "おやすみ前のハーブティーブレンド",
+    "sub": "寝る1時間前に、熱いお湯で5分",
+    "overview": "カフェインのないハーブとみかんの皮をブレンドした夜用のお茶。寝る前に温かくどうぞ。"
+   }
+  },
+  "JH003": {
+   "en": {
+    "title": "Jeju Roasted Barley · Buckwheat Tea",
+    "sub": "1 tea bag in boiling water, 3–5 minutes",
+    "overview": "A tea made from nutty roasted barley and buckwheat. An everyday tea that feels easy on the stomach after meals."
+   },
+   "zh": {
+    "title": "济州大麦 · 荞麦炒茶",
+    "sub": "1个茶包放入开水中，3~5分钟",
+    "overview": "用香喷喷的大麦和荞麦炒制而成的茶。饭后让肠胃舒服的日常茶饮。"
+   },
+   "ja": {
+    "title": "済州の麦・そば焙煎茶",
+    "sub": "沸騰したお湯にティーバッグ1つ、3〜5分",
+    "overview": "香ばしい麦とそばを焙煎したお茶。食後におなかを落ち着かせてくれるデイリーティーです。"
+   }
+  },
+  "JH004": {
+   "en": {
+    "title": "Cedar Forest Aroma Oil",
+    "sub": "2–3 drops in a diffuser",
+    "overview": "A woody oil that recalls a cedar forest path. One or two drops in your room create a forest-meditation mood."
+   },
+   "zh": {
+    "title": "杉树林香薰精油",
+    "sub": "在香薰机中滴2~3滴",
+    "overview": "让人联想起杉树林小路的木质香精油。在房间里滴一两滴，营造森林冥想的氛围。"
+   },
+   "ja": {
+    "title": "杉の森アロマオイル",
+    "sub": "ディフューザーに2〜3滴",
+    "overview": "杉の森の小道を思わせるウッディな香りのオイル。お部屋に1〜2滴で、森の瞑想の雰囲気をつくります。"
+   }
+  },
+  "JH005": {
+   "en": {
+    "title": "Tangerine Aroma Roll-On",
+    "sub": "Lightly on your wrists · back of the neck",
+    "overview": "A dab of fresh tangerine scent on your wrist. A small habit to lift your mood on a sluggish afternoon."
+   },
+   "zh": {
+    "title": "柑橘香薰滚珠",
+    "sub": "轻轻涂在手腕 · 后颈",
+    "overview": "在手腕上点一下清新的柑橘香。无精打采的午后转换心情的小习惯。"
+   },
+   "ja": {
+    "title": "みかんアロマロールオン",
+    "sub": "手首・首の後ろに軽く",
+    "overview": "さわやかなみかんの香りを手首にちょんと。だるい午後に気分を切り替える小さな習慣です。"
+   }
+  },
+  "JH006": {
+   "en": {
+    "title": "Volcanic Scoria Foot & Bath Salt",
+    "sub": "One spoonful in warm water, 15-minute foot bath",
+    "overview": "Bath salt with Jeju volcanic scoria (songi). Soak your feet in warm water and let go of the day's tension."
+   },
+   "zh": {
+    "title": "火山石泡脚 · 泡澡盐",
+    "sub": "温水中加入一勺，泡脚15分钟",
+    "overview": "含有济州火山石的泡澡盐。把脚泡进温水里，放松一天的紧张。"
+   },
+   "ja": {
+    "title": "火山石（ソンイ）の足湯・入浴ソルト",
+    "sub": "温かいお湯にスプーン1杯、15分の足湯",
+    "overview": "済州の火山石（ソンイ）を配合した入浴ソルト。温かいお湯に足をひたして、一日の緊張をほぐしましょう。"
+   }
+  },
+  "JH007": {
+   "en": {
+    "title": "Sleep Mask & Pillow Mist",
+    "sub": "Spray twice on your pillow before bed",
+    "overview": "A set of a soft eye mask that blocks out light and a mist with a gentle scent to spray on your pillow."
+   },
+   "zh": {
+    "title": "睡眠眼罩 & 枕头喷雾",
+    "sub": "睡前在枕头上喷2下",
+    "overview": "能遮光的柔软眼罩，加上喷在枕头上的淡雅香氛喷雾套装。"
+   },
+   "ja": {
+    "title": "アイマスク＆ピローミスト",
+    "sub": "寝る前に枕へ2回スプレー",
+    "overview": "光をさえぎるやわらかなアイマスクと、枕に吹きかけるほのかな香りのミストのセット。"
+   }
+  },
+  "JH008": {
+   "en": {
+    "title": "Foam Roller · Stretching Band",
+    "sub": "10 minutes a day, roll slowly",
+    "overview": "A basic tool set for slowly loosening stiff shoulders and lower back at home. Comes with simple follow-along cards."
+   },
+   "zh": {
+    "title": "泡沫轴 · 拉伸带",
+    "sub": "每天10分钟，慢慢滚动",
+    "overview": "在家慢慢放松僵硬肩膀和腰部的基础工具套装。附有简单的跟练卡片。"
+   },
+   "ja": {
+    "title": "フォームローラー・ストレッチバンド",
+    "sub": "1日10分、ゆっくり転がす",
+    "overview": "こった肩や腰をおうちでゆっくりほぐす基本の道具セット。かんたんなお手本カード付きです。"
+   }
+  },
+  "JH009": {
+   "en": {
+    "title": "Home Yoga Mat",
+    "sub": "Follow a 15-minute morning beach yoga video",
+    "overview": "A non-slip mat that makes it easy to start morning yoga · stretching in your living room."
+   },
+   "zh": {
+    "title": "居家瑜伽垫",
+    "sub": "跟着15分钟晨间海边瑜伽视频练习",
+    "overview": "适合在客厅开始晨间瑜伽 · 拉伸的防滑垫。"
+   },
+   "ja": {
+    "title": "ホームヨガマット",
+    "sub": "朝15分のビーチヨガ動画をまねて",
+    "overview": "リビングで朝のヨガ・ストレッチを始めるのにぴったりの滑り止めマット。"
+   }
+  },
+  "JH010": {
+   "en": {
+    "title": "Camellia Oil Hand Cream",
+    "sub": "Press gently on your palms · between your fingers",
+    "overview": "Hand cream with Jeju camellia oil. A one-minute rest, slowly massaging your hands as you apply it."
+   },
+   "zh": {
+    "title": "山茶花油护手霜",
+    "sub": "按压手掌 · 指缝",
+    "overview": "含有济州山茶花油的护手霜。涂抹时慢慢按摩双手的1分钟休憩。"
+   },
+   "ja": {
+    "title": "椿オイルのハンドクリーム",
+    "sub": "手のひら・指の間をぎゅっと押しながら",
+    "overview": "済州の椿オイルを配合したハンドクリーム。塗りながら手をゆっくりマッサージする1分間の休み。"
+   }
+  },
+  "JH011": {
+   "en": {
+    "title": "Mind Journal",
+    "sub": "Write 3 lines before bed",
+    "overview": "Three lines a day of gratitude · mood notes. Helps you practice setting down tangled thoughts on paper."
+   },
+   "zh": {
+    "title": "心情记录手账",
+    "sub": "睡前写3行",
+    "overview": "每天三行感恩 · 心情记录。帮助你练习把纷乱的思绪放到纸上。"
+   },
+   "ja": {
+    "title": "こころの記録ジャーナル",
+    "sub": "寝る前に3行書く",
+    "overview": "一日3行の感謝・気分の記録。ごちゃごちゃした考えを紙に置いていく練習を手伝います。"
+   }
+  },
+  "JH012": {
+   "en": {
+    "title": "Jeju Sea · Forest Sound Meditation Audio",
+    "sub": "Listen for 10 minutes somewhere quiet",
+    "overview": "A 10-minute meditation recording (download) of waves · wind · forest birdsong. Put on your earphones and close your eyes."
+   },
+   "zh": {
+    "title": "济州海洋 · 森林声音冥想音频",
+    "sub": "在安静的地方听10分钟",
+    "overview": "收录海浪 · 风声 · 林间鸟鸣的10分钟冥想音频（下载）。戴上耳机，闭上眼睛。"
+   },
+   "ja": {
+    "title": "済州の海・森の音の瞑想音源",
+    "sub": "静かな場所で10分聴く",
+    "overview": "波・風・森の鳥の声を収めた10分の瞑想音源（ダウンロード）。イヤホンをつけて目を閉じましょう。"
+   }
+  },
+  "JH013": {
+   "en": {
+    "title": "Camellia-Scented Soy Candle",
+    "sub": "Light it for 30 minutes in the evening, without your phone",
+    "overview": "A soybean wax candle with a soft floral scent. Light it and make an evening hour where you put your phone down."
+   },
+   "zh": {
+    "title": "山茶花香大豆蜡烛",
+    "sub": "傍晚点上30分钟，放下手机",
+    "overview": "带有淡淡花香的大豆蜡烛。点上蜡烛，营造放下手机的傍晚时光。"
+   },
+   "ja": {
+    "title": "椿の香りのソイキャンドル",
+    "sub": "夜に30分、スマホを置いて灯す",
+    "overview": "ほのかな花の香りの大豆ワックスキャンドル。火を灯して、スマホを置く夜の時間をつくりましょう。"
+   }
+  },
+  "JH014": {
+   "en": {
+    "title": "Conversation Card Game for Sharing",
+    "sub": "2–6 players, 20 minutes a round",
+    "overview": "A game where family · friends take turns drawing question cards and talking. Share how you feel without pressure."
+   },
+   "zh": {
+    "title": "一起玩的聊天卡牌游戏",
+    "sub": "2~6人，一局20分钟",
+    "overview": "和家人 · 朋友轮流抽问题卡聊天的游戏。轻松地分享心情。"
+   },
+   "ja": {
+    "title": "みんなで楽しむ会話カードゲーム",
+    "sub": "2〜6人、1回20分",
+    "overview": "家族・友だちと順番に質問カードを引いて話すゲーム。気負わずに気持ちを分かち合えます。"
+   }
+  }
+ }
+}

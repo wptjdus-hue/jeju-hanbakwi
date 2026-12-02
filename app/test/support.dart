@@ -1,167 +1,236 @@
-import 'dart:async';
+// 테스트가 함께 쓰는 것: 서버 응답 모양(JSON) · 가짜 서버 · 사전 읽기 · 앱 띄우기.
 
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/widgets.dart' show Size;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
-import 'package:jeju_hanbakwi/models/itinerary.dart';
-import 'package:jeju_hanbakwi/models/spot.dart';
-import 'package:jeju_hanbakwi/models/topic.dart';
-import 'package:jeju_hanbakwi/models/trip.dart';
-import 'package:jeju_hanbakwi/models/weather.dart';
+import 'package:jeju_hanbakwi/app.dart';
+import 'package:jeju_hanbakwi/i18n/strings.dart';
 
-import 'topics_support.dart';
+// ---------- 서버 응답 모양 (docs/api.md) ----------
 
-export 'topics_support.dart';
+Map<String, dynamic> spotJson({int id = 1, String title = '성산일출봉', List<String> tags = const ['바다', '오름']}) => {
+      'id': id,
+      'title': title,
+      'category': '관광지',
+      'area': '동부',
+      'address': '제주특별자치도 서귀포시 성산읍 일출로 284-12',
+      'lat': 33.4581,
+      'lng': 126.9426,
+      'image_url': null,
+      'image_credit': null,
+      'image_source_url': null,
+      'overview': '바다 위로 솟은 화산',
+      'one_liner': '해돋이 명소',
+      'theme_tags': tags,
+      'indoor': false,
+    };
 
-/// 테스트에서 쓰는 관광지 JSON (docs/api.md 의 Spot 모양).
-Map<String, dynamic> spotJson({int id = 1, String title = '성산일출봉', bool indoor = false, String? imageUrl}) => {
-  'id': id,
-  'title': title,
-  'category': '관광지',
-  'area': '동부',
-  'address': '제주특별자치도 서귀포시 성산읍 일출로 284-12',
-  'lat': 33.4581,
-  'lng': 126.9426,
-  'image_url': imageUrl,
-  'overview': '긴 소개 글',
-  'one_liner': '한 줄 소개',
-  'theme_tags': ['오름', '바다'],
-  'indoor': indoor,
-};
+Map<String, dynamic> programJson({int id = 1, String sourceId = 'JW001', String category = 'forest', double? lat = 33.42}) => {
+      'id': id,
+      'source_id': sourceId,
+      'category': category,
+      'category_label': '숲',
+      'title': '사려니숲길 숲 명상 걷기',
+      'program': '안개 숲 걷기 명상',
+      'address': '제주특별자치도 제주시 조천읍 교래리',
+      'lat': lat,
+      'lng': 126.62,
+      'image_url': null,
+      'image_credit': 'Unsplash License',
+      'overview': '삼나무 숲길을 천천히 걸어요',
+      'duration': '2시간',
+      'level': '쉬움',
+      'price': 25000,
+      'rating': 4.8,
+      'seasons': ['봄', '여름'],
+      'party': ['solo', 'group'],
+      'intensity': 'light',
+      'social': 'both',
+      'benefits': ['마음 안정'],
+      'tel': '064-000-0001',
+    };
 
-Map<String, dynamic> weatherJson({bool rainy = true}) => {
-  'rainy_today': rainy,
-  'message': '오늘 제주는 비 소식이 있어요. 실내 코스를 추천해요.',
-  'areas': [
-    {
-      'area': '제주시',
-      'days': [
-        {'date': '2026-12-01', 'label': '비', 'icon': 'rain', 'temp_min': 8.1, 'temp_max': 12.4, 'rain_prob': 80},
+Map<String, dynamic> stayJson({int id = 1, List<Map<String, dynamic>> programs = const []}) => {
+      'id': id,
+      'source_id': 'JS001',
+      'category': 'forest',
+      'category_label': '숲',
+      'stay_type': '숲속 스테이',
+      'title': '교래 숲속 쉼 스테이',
+      'address': '제주특별자치도 제주시 조천읍',
+      'lat': 33.43,
+      'lng': 126.66,
+      'image_url': null,
+      'image_credit': null,
+      'overview': '숲속에서 쉬어요',
+      'price_per_night': 120000,
+      'rating': 4.7,
+      'amenities': ['조식', '족욕'],
+      'program_ids': ['JW001'],
+      'party': ['solo'],
+      'tel': '',
+      'programs': programs,
+    };
+
+Map<String, dynamic> placeJson({int id = 1, String kind = 'cafe'}) => {
+      'id': id,
+      'source_id': 'JP001',
+      'kind': kind,
+      'kind_label': '카페',
+      'category': 'tea',
+      'category_label': '차',
+      'title': '숨 찻집',
+      'menu': '녹차',
+      'address': '제주특별자치도 서귀포시',
+      'lat': 33.3,
+      'lng': 126.3,
+      'image_url': null,
+      'image_credit': null,
+      'overview': '조용한 찻집',
+      'avg_price': 9000,
+      'rating': 4.5,
+      'party': ['solo'],
+      'group_note': '',
+      'tags': [],
+      'tel': '',
+    };
+
+Map<String, dynamic> productJson({int id = 1}) => {
+      'id': id,
+      'source_id': 'JH001',
+      'kind': 'tea',
+      'title': '제주 녹차 티백',
+      'overview': '따뜻한 차 한 잔',
+      'how_to': '뜨거운 물에 3분',
+      'benefits': ['마음 안정'],
+      'intensity': 'static',
+      'social': 'solo',
+      'price': 12000,
+      'rating': 4.6,
+      'image_url': null,
+      'image_credit': null,
+    };
+
+Map<String, dynamic> pageJson(List<Map<String, dynamic>> items) =>
+    {'items': items, 'total': items.length, 'page': 1, 'size': 50};
+
+Map<String, dynamic> metaJson() => {
+      'topic': {'title': '제주 웰니스', 'question': '', 'target': '', 'scope': '', 'story': '', 'official': 'https://www.data.go.kr'},
+      'categories': [],
+      'seasons': [],
+      'parties': [],
+      'place_kinds': [],
+      'intensities': [],
+      'socials': [],
+      'notice': '학습용 결과물입니다.',
+    };
+
+Map<String, dynamic> needsJson({bool care = false}) => {
+      'type': {'id': 'body', 'emoji': '♨️', 'title': '몸을 풀어 줄 때예요', 'description': ''},
+      'understood': ['몸의 에너지가 낮아요'],
+      'understood_codes': ['needs.low_energy'],
+      'gauges': [
+        {'label': '몸의 여유', 'value': 25, 'hint': ''},
+        {'label': '마음의 여유', 'value': 50, 'hint': ''},
+        {'label': '연결', 'value': 30, 'hint': ''},
       ],
-    },
-  ],
-};
+      'solo': [
+        {'reason': '몸 이완에 좋아요', 'reason_code': 'pick.benefit', 'reason_params': {'benefit': '몸 이완', 'intensity': 'static'}, 'program': programJson()},
+      ],
+      'together': [],
+      'products': [
+        {'reason': '마음 안정', 'reason_code': 'product.benefit', 'reason_params': {'benefit': '마음 안정'}, 'product': productJson()},
+      ],
+      'care': care ? {'message': '...', 'contacts': ['1577-0199']} : null,
+      'course_hint': {'energy': 2, 'stress': 4, 'sleep': 2, 'prefer': ['tea', 'forest', 'mountain']},
+      'notice': '의학적 진단이 아닙니다.',
+    };
 
-/// 서버 없이 화면을 시험하기 위한 가짜 ApiClient. 어떤 조건으로 불렸는지 기록합니다.
-class FakeApi extends ApiClient {
-  FakeApi({this.spots = const [], this.total, this.rainy = true, this.failSpots = false})
-    : super(baseUrl: 'http://fake');
+Map<String, dynamic> courseJson() => {
+      'understood': ['많이 지쳐 있어요'],
+      'understood_codes': ['course.tired'],
+      'steps': [
+        {'order': 1, 'slot': '낮', 'move_km': 0.0, 'reason': '부담이 적어요', 'reason_code': 'reason.gentle', 'reason_params': {}, 'program': programJson()},
+        {'order': 2, 'slot': '저녁', 'move_km': 3.2, 'reason': '쉬어요', 'reason_code': '', 'reason_params': {}, 'program': programJson(id: 2, sourceId: 'JW002')},
+      ],
+      'meals': [
+        {'when': '점심', 'when_code': 'meal.lunch', 'reason': '가까워요', 'reason_code': '', 'move_km': 1.5, 'place': placeJson(kind: 'restaurant')},
+      ],
+      'total_price': 50000,
+      'total_move_km': 3.2,
+      'tips': ['운영 시간은 바뀔 수 있어요'],
+      'tip_codes': ['tip.official'],
+      'notice': '학습용 결과물입니다.',
+    };
 
-  final List<Spot> spots;
-  final int? total;
-  final bool rainy;
-  bool failSpots;
+// ---------- 가짜 서버 ----------
 
-  final List<Map<String, Object?>> spotCalls = [];
+/// 진짜 ApiClient 에 가짜 http 를 꽂은 서버. 받은 요청을 [requests] 에 남깁니다.
+/// [down] 을 true 로 하면 서버가 꺼진 것처럼 연결 오류를 냅니다.
+class FakeServer {
+  final List<http.Request> requests = [];
+  bool down = false;
 
-  @override
-  Future<Meta> getMeta() async => const Meta(themes: ['바다', '오름'], areas: ['제주시', '동부'], categories: ['관광지']);
+  /// 경로별 응답을 바꾸고 싶을 때: {'/wellness/9': (404, {...})}
+  final Map<String, (int, Object)> overrides = {};
 
-  @override
-  Future<Weather> getWeather() async => Weather.fromJson(weatherJson(rainy: rainy));
+  late final ApiClient api = ApiClient(baseUrl: 'http://fake', client: MockClient(_handle));
 
-  // 기업 주제: 화면 테스트가 서버 없이 돌도록 샘플 응답을 줍니다.
-  @override
-  Future<List<Topic>> getTopics() async => [for (final j in topicsJson()) Topic.fromJson(j)];
+  Future<http.Response> _handle(http.Request req) async {
+    requests.add(req);
+    if (down) throw const SocketException('꺼짐');
+    final path = req.url.path;
+    final (status, body) = overrides[path] ?? _route(path);
+    return http.Response.bytes(utf8.encode(jsonEncode(body)), status,
+        headers: {'content-type': 'application/json; charset=utf-8'});
+  }
 
-  @override
-  Future<CoastTour> getCoastTour() async => CoastTour.fromJson(coastJson());
+  (int, Object) _route(String path) {
+    if (path == '/spots') return (200, pageJson([spotJson(), spotJson(id: 2, title: '만장굴', tags: ['역사'])]));
+    if (path.startsWith('/spots/')) return (200, spotJson(id: int.parse(path.split('/').last)));
+    if (path == '/wellness/meta') return (200, metaJson());
+    if (path == '/wellness') return (200, pageJson([programJson(), programJson(id: 2, sourceId: 'JW002', category: 'sea')]));
+    if (path == '/wellness/stays') return (200, pageJson([stayJson()]));
+    if (path.startsWith('/wellness/stays/')) return (200, stayJson(programs: [programJson()]));
+    if (path == '/wellness/places') return (200, pageJson([placeJson()]));
+    if (path == '/wellness/products') return (200, pageJson([productJson()]));
+    if (path == '/wellness/needs') return (200, needsJson());
+    if (path == '/wellness/course') return (200, courseJson());
+    if (path.startsWith('/wellness/')) return (200, programJson(id: int.parse(path.split('/').last)));
+    return (404, {'detail': '없음'});
+  }
 
-  @override
-  Future<GlobalGuide> getGlobalGuide({String lang = 'en'}) async => GlobalGuide.fromJson(globalJson(lang: lang));
+  /// 어떤 경로로 몇 번 불렸는지
+  List<http.Request> calls(String path) => requests.where((r) => r.url.path == path).toList();
+}
 
-  @override
-  Future<LocalGuide> getLocalGuide({int? month}) async => LocalGuide.fromJson(localJson(month: month ?? 11));
+// ---------- 사전 · 앱 ----------
 
-  @override
-  Future<SpotPage> getSpots({
-    String? q,
-    String? theme,
-    String? area,
-    String? category,
-    bool? indoor,
-    int? cursor,
-    int size = 20,
-  }) async {
-    spotCalls.add({'q': q, 'theme': theme, 'area': area, 'indoor': indoor, 'cursor': cursor, 'size': size});
-    if (failSpots) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
-    // 진짜 서버처럼: total 은 첫 묶음(cursor 없음)에서만, 아직 남았으면 next_cursor 를 줍니다.
-    final all = total ?? spots.length;
-    final received = (cursor ?? 0) + spots.length;
-    return SpotPage(
-      items: spots,
-      nextCursor: received < all ? received : null,
-      total: cursor == null ? all : null,
-      size: size,
-    );
+/// assets/i18n 의 사전을 파일로 읽습니다. (flutter test 는 app 폴더에서 돕니다)
+Strings testStrings([Lang lang = Lang.ko]) {
+  Map<String, dynamic> read(String name) =>
+      jsonDecode(File('assets/i18n/$name.json').readAsStringSync()) as Map<String, dynamic>;
+  return stringsFromJson(dicts: {for (final l in Lang.values) l: read(l.name)}, content: read('content'), lang: lang);
+}
+
+/// 휴대폰 크기 화면에 앱을 띄웁니다. 숨 쉬는 원이 계속 움직이므로 pumpAndSettle 대신 정해진 시간만 흘립니다.
+Future<void> pumpApp(WidgetTester tester, FakeServer server, {Size size = const Size(420, 900)}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(JejuApp(api: server.api, strings: testStrings()));
+  await settle(tester);
+}
+
+/// 응답 · 화면 전환이 끝날 만큼 시간을 흘립니다.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
   }
 }
 
-/// 응답 시점을 테스트가 정하는 API. gated 를 켜면 getSpots 가 Completer 가 풀릴 때까지 기다립니다.
-class GatedApi extends FakeApi {
-  GatedApi({super.spots, super.total});
-  bool gated = false;
-  final pending = <({String? theme, int? cursor, Completer<SpotPage> done})>[];
-
-  @override
-  Future<SpotPage> getSpots({
-    String? q,
-    String? theme,
-    String? area,
-    String? category,
-    bool? indoor,
-    int? cursor,
-    int size = 20,
-  }) {
-    if (!gated) {
-      return super.getSpots(q: q, theme: theme, area: area, category: category, indoor: indoor, cursor: cursor, size: size);
-    }
-    final done = Completer<SpotPage>();
-    pending.add((theme: theme, cursor: cursor, done: done));
-    return done.future;
-  }
-}
-
-/// 테스트용 묶음. 첫 묶음(기본)은 total 이 숫자, 이어지는 묶음은 total 을 null 로 줍니다.
-SpotPage pageOf(List<String> titles, {int? total = 2, int? nextCursor, int startId = 100}) => SpotPage(
-  items: [for (var i = 0; i < titles.length; i++) Spot.fromJson(spotJson(id: startId + i, title: titles[i]))],
-  nextCursor: nextCursor,
-  total: total,
-  size: 20,
-);
-
-const planDay = ItineraryDay(
-  day: 1,
-  date: null,
-  weather: null,
-  items: [ItineraryItem(time: '오전', spotId: 1, title: '성산일출봉', reason: '일출')],
-);
-
-/// 일정 짜기·저장만 흉내 내는 가짜 서버. 불린 내용을 기록합니다.
-class PlanApi extends FakeApi {
-  bool failPlan = false;
-  bool failSave = false;
-
-  /// true 면 서버가 일정을 자동으로 저장해 준 것처럼 답합니다(로그인한 채로 짠 경우).
-  bool autoSaved = false;
-  final planCalls = <Map<String, Object?>>[];
-  final saveCalls = <String>[];
-
-  @override
-  Future<PlanResult> plan({required String message, int days = 2, String? companions, String? startDate}) async {
-    planCalls.add({'message': message, 'days': days, 'companions': companions, 'startDate': startDate});
-    if (failPlan) throw const ApiException('지금은 이 기능을 쓸 수 없어요.', statusCode: 503);
-    return PlanResult(
-      mode: 'ai',
-      answer: '추천이에요',
-      itinerary: const [planDay],
-      sources: const [],
-      savedTrip: autoSaved ? (id: 7, title: message) : null,
-    );
-  }
-
-  @override
-  Future<Trip> saveTrip({required String title, required List<ItineraryDay> itinerary}) async {
-    saveCalls.add(title);
-    if (failSave) throw const ApiException('로그인이 필요해요.', statusCode: 401);
-    return Trip(id: 1, title: title, itinerary: itinerary, createdAt: '');
-  }
-}

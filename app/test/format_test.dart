@@ -1,35 +1,84 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/config.dart';
 import 'package:jeju_hanbakwi/format.dart';
+import 'package:jeju_hanbakwi/i18n/strings.dart';
+import 'package:jeju_hanbakwi/models/spot.dart';
+import 'package:jeju_hanbakwi/models/wellness.dart';
 
-/// 웹(web/src/lib/format.test.ts)과 같은 규칙·같은 사례로 맞춘 날짜 표기 테스트입니다.
+import 'support.dart';
+
 void main() {
-  test('formatDate: 요일을 붙인다', () => expect(formatDate('2026-12-01'), '12월 1일 (화)'));
-  test('formatDate: 금요일 사례', () => expect(formatDate('2026-11-20'), '11월 20일 (금)'));
-  test('formatDate: null 이거나 모양이 틀리면 null', () {
-    expect(formatDate(null), isNull);
-    expect(formatDate('어제쯤'), isNull);
-  });
-  test('dayTitle: 일차 제목', () {
-    expect(dayTitle(1, '2026-12-01'), '1일차 · 12월 1일 (화)');
-    expect(dayTitle(1, '2026-11-20'), '1일차 · 11월 20일 (금)');
-    expect(dayTitle(2, null), '2일차');
-  });
-  test('formatSavedAt: 저장 시각은 기기 시간대의 날짜로 보여 준다', () {
-    // 기기 시간 12월 2일 0시 30분 = 한국에서는 UTC 로 12월 1일. 글자만 자르면 하루 전이 나옵니다.
-    final savedAt = DateTime(2026, 12, 2, 0, 30).toUtc().toIso8601String();
-    expect(formatSavedAt(savedAt), '2026년 12월 2일');
-  });
-  test('formatSavedAt: 이상한 값이면 빈 문자열', () => expect(formatSavedAt('어제쯤'), ''));
+  final ko = testStrings();
 
-  group('distanceText (거리 표시)', () {
-    test('100m 안쪽은 바로 근처', () => expect(distanceText(0), '바로 근처'));
-    test('1km 안쪽은 미터로', () {
-      expect(distanceText(0.3), '약 300m');
-      expect(distanceText(0.9), '약 900m');
+  test('errorText: 못 닿음 · 서버 오류 번호 · 그 밖', () {
+    expect(errorText(ko, const ApiException('x')), ko.t('error.connect'));
+    expect(errorText(ko, const ApiException('x', statusCode: 500)), '요청을 처리하지 못했어요. (오류 500)');
+    expect(errorText(ko, StateError('?')), ko.t('error.unknown'));
+  });
+
+  group('filterSpots', () {
+    final spots = [Spot.fromJson(spotJson()), Spot.fromJson(spotJson(id: 2, title: '만장굴', tags: ['역사']))];
+
+    test('조건이 없으면 모두', () => expect(filterSpots(spots).length, 2));
+    test('테마', () => expect(filterSpots(spots, theme: '역사').single.title, '만장굴'));
+    test('검색어 (대소문자 무시, 앞뒤 빈칸 무시)', () => expect(filterSpots(spots, q: ' 만장 ').single.id, 2));
+    test('다른 언어로 보고 있으면 그 언어 이름으로도 찾는다', () {
+      final en = ko.withLang(Lang.en);
+      final name = en.contentOf('spots', 1)!.title.toLowerCase();
+      expect(filterSpots(spots, q: name, strings: en).single.id, 1);
+      expect(filterSpots(spots, q: name, strings: ko), isEmpty);
     });
-    test('1km 부터는 킬로미터로', () {
-      expect(distanceText(1), '약 1.0km');
-      expect(distanceText(12.34), '약 12.3km');
+  });
+
+  test('moodForMonth: 계절별 처음 분위기', () {
+    expect([1, 3, 6, 9, 12].map(moodForMonth), ['tea', 'forest', 'sea', 'oreum', 'tea']);
+  });
+
+  test('mapsLink: 좌표가 없으면 null', () {
+    expect(mapsLink(33.1, 126.2), 'https://www.google.com/maps/search/?api=1&query=33.1,126.2');
+    expect(mapsLink(null, 126.2), isNull);
+  });
+
+  test('대체 그림 색', () {
+    expect(fallbackTone(['폭포']), 'sea');
+    expect(fallbackTone(['숲']), 'green');
+    expect(fallbackTone([]), 'sand');
+    expect(['sea', 'forest', 'oreum', 'tea'].map(toneForCategory), ['sea', 'green', 'green', 'sand']);
+  });
+
+  group('toggleCategory', () {
+    test('좋아요를 켜고 끈다', () {
+      var r = toggleCategory(const CourseRequest(), prefer: true, id: 'sea');
+      expect(r.prefer, ['sea']);
+      r = toggleCategory(r, prefer: true, id: 'sea');
+      expect(r.prefer, isEmpty);
     });
+    test('빼기에 넣으면 좋아요에서는 빠진다', () {
+      final r = toggleCategory(const CourseRequest(prefer: ['sea', 'tea']), prefer: false, id: 'sea');
+      expect(r.prefer, ['tea']);
+      expect(r.avoid, ['sea']);
+    });
+  });
+
+  test('CourseRequest.fromHint: 범위 밖 값은 3, 모르는 분류는 버린다', () {
+    final r = CourseRequest.fromHint(const CourseHint(energy: 9, stress: 4, sleep: 0, prefer: ['tea', 'mountain']));
+    expect([r.energy, r.stress, r.sleep], [3, 4, 3]);
+    expect(r.prefer, ['tea']);
+  });
+
+  test('CourseRequest: null 로 바꾸기와 서버로 보낼 모양', () {
+    final r = const CourseRequest(easyWalk: true).withSeason('겨울').withBudget(50000).withParty('solo').withSeason(null);
+    expect(r.toJson(), containsPair('mobility', 'easy'));
+    expect(r.toJson()['season'], isNull);
+    expect(r.toJson()['budget'], 50000);
+    expect(r.toJson()['party'], 'solo');
+  });
+
+  test('resolveApiUrl: 비면 기본 주소, 크롬에서 10.0.2.2 는 localhost 로', () {
+    expect(resolveApiUrl('', isWeb: true), 'http://localhost:8000');
+    expect(resolveApiUrl('', isWeb: false), 'http://10.0.2.2:8000');
+    expect(resolveApiUrl('http://10.0.2.2:8000/', isWeb: true), 'http://localhost:8000');
+    expect(resolveApiUrl('https://my-api.example.com', isWeb: false), 'https://my-api.example.com');
   });
 }
