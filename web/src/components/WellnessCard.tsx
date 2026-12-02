@@ -41,7 +41,7 @@ export function WellnessCard({ program, className = "" }: { program: WellnessPro
   const { t, label, price, duration } = useI18n();
   const text = useProgramText(program);
   return (
-    <article className={`overflow-hidden rounded-card border border-line bg-surface transition-shadow hover:shadow-md ${className}`}>
+    <article className={`overflow-hidden rounded-card border border-line bg-surface card-lift ${className}`}>
       <Link href={`/wellness/${program.id}`} className="block">
         <SpotImage imageUrl={program.image_url} title={text.title} tags={FALLBACK_TAGS[program.category] ?? []} className="aspect-4/3 w-full" />
         <div className="space-y-1.5 p-4">

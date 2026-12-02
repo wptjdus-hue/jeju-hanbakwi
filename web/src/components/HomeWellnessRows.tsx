@@ -13,6 +13,7 @@ import { useI18n } from "./I18nProvider";
 import { PartyChips } from "./PartyChips";
 import { PlaceCard } from "./PlaceCard";
 import { ProductCard } from "./ProductCard";
+import { Reveal } from "./Reveal";
 import { StayCard } from "./StayCard";
 import { WellnessCard } from "./WellnessCard";
 
@@ -88,6 +89,7 @@ function Row<T>({
 }) {
   const { t } = useI18n();
   return (
+    <Reveal>
     <section aria-label={title} className="space-y-3">
       <div className="flex items-end justify-between gap-3">
         <div>
@@ -113,5 +115,6 @@ function Row<T>({
         <p className="rounded-card border border-line bg-surface p-4 text-sm text-muted">{t("home.row_empty")}</p>
       )}
     </section>
+    </Reveal>
   );
 }

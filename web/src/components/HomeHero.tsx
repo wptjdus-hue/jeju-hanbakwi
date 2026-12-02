@@ -66,7 +66,7 @@ export function HomeHero() {
           <div className="flex flex-wrap gap-2">
             <Link
               href="/needs"
-              className="inline-flex items-center gap-2 rounded-pill bg-white px-5 py-3 text-sm font-bold text-ink shadow-lg transition-transform hover:-translate-y-0.5"
+              className="breathe-halo inline-flex items-center gap-2 rounded-pill bg-white px-5 py-3 text-sm font-bold text-ink shadow-lg transition-transform hover:-translate-y-0.5"
             >
               <Search size={17} aria-hidden="true" />
               {t("hero.cta_needs")}

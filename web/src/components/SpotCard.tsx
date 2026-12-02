@@ -31,7 +31,7 @@ export function SpotCard({ spot, className = "" }: Props) {
   const { label } = useI18n();
   const text = useSpotText(spot);
   return (
-    <article className={`overflow-hidden rounded-card border border-line bg-surface ${className}`}>
+    <article className={`card-lift overflow-hidden rounded-card border border-line bg-surface ${className}`}>
       <Link href={`/spots/${spot.id}`} className="block">
         <SpotImage imageUrl={spot.image_url} title={text.title} tags={spot.theme_tags} className="aspect-4/3 w-full" />
         <div className="space-y-1.5 p-4">

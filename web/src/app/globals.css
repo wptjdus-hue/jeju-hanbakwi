@@ -72,3 +72,76 @@ body {
   .breathe-in-text { opacity: 1; }
   .breathe-out-text { opacity: 0; }
 }
+
+/*
+  움직임 — 모두 '천천히, 부드럽게'. 숨 쉬는 원(10초)처럼 서두르지 않는 느낌을 맞춥니다.
+  ① 카드: 마우스를 올리면(키보드로 가도) 살짝 들리고 사진이 조금 커집니다.
+  ② 내릴 때 떠오르기: 화면 아래에 있던 덩어리가 보일 때 살며시 올라옵니다 (components/Reveal.tsx 가 class 를 붙임).
+  ③ 쉼 찾기 막대: 0 에서 제 값까지 차오릅니다.
+  ④ 표지의 '쉼 찾기' 버튼: 숨 쉬는 원과 같은 10초 박자로 빛이 번졌다 사라집니다.
+*/
+.card-lift {
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+.card-lift:hover,
+.card-lift:focus-within {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px -14px rgb(31 42 39 / 0.3);
+}
+.card-lift img {
+  transition: transform 0.8s ease;
+}
+.card-lift:hover img,
+.card-lift:focus-within img {
+  transform: scale(1.05);
+}
+
+.reveal-hidden {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.reveal-shown {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+
+@keyframes gauge-grow {
+  from { transform: scaleX(0); }
+}
+.gauge-fill {
+  transform-origin: left;
+  animation: gauge-grow 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes breathe-halo {
+  0% { box-shadow: 0 0 0 0 rgb(255 255 255 / 0); }
+  40% { box-shadow: 0 0 0 10px rgb(255 255 255 / 0.28); }
+  100% { box-shadow: 0 0 0 0 rgb(255 255 255 / 0); }
+}
+.breathe-halo {
+  animation: breathe-halo 10s ease-in-out infinite;
+}
+
+/* 움직임을 줄이는 설정을 켠 사람에게는 위 움직임을 모두 끕니다. (내용은 처음부터 다 보입니다) */
+@media (prefers-reduced-motion: reduce) {
+  .card-lift,
+  .card-lift img,
+  .reveal-shown {
+    transition: none;
+  }
+  .card-lift:hover,
+  .card-lift:focus-within,
+  .card-lift:hover img,
+  .card-lift:focus-within img {
+    transform: none;
+  }
+  .reveal-hidden {
+    opacity: 1;
+    transform: none;
+  }
+  .gauge-fill,
+  .breathe-halo {
+    animation: none;
+  }
+}

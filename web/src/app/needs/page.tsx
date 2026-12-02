@@ -172,7 +172,7 @@ function Result({ result, resultRef }: { result: NeedsResult; resultRef: React.R
                   <span className="text-muted">{g.value}</span>
                 </p>
                 <div className="h-2.5 overflow-hidden rounded-pill bg-line" role="img" aria-label={`${name} ${g.value}`}>
-                  <div className="h-full rounded-pill bg-violet-600" style={{ width: `${g.value}%` }} />
+                  <div className="gauge-fill h-full rounded-pill bg-violet-600" style={{ width: `${g.value}%`, animationDelay: `${i * 0.15}s` }} />
                 </div>
                 <p className="text-[11px] text-muted">{GAUGE_KEYS[i] ? t(`needs.gauge.${GAUGE_KEYS[i]}_hint`) : g.hint}</p>
               </div>

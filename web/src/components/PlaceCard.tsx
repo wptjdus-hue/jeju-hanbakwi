@@ -66,7 +66,7 @@ export function PlaceCard({ place, className = "" }: { place: WellnessPlace; cla
     </>
   );
 
-  const box = `block overflow-hidden rounded-card border border-line bg-surface transition-shadow hover:shadow-md ${className}`;
+  const box = `block overflow-hidden rounded-card border border-line bg-surface ${map ? "card-lift" : ""} ${className}`;
   return map ? (
     <a href={map} target="_blank" rel="noreferrer" className={box} aria-label={`${title} — ${t("common.map")}`}>
       {body}
