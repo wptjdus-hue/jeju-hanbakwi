@@ -19,3 +19,15 @@ double breathScale(double t) {
   final eased = (1 - math.cos(math.pi * phase)) / 2; // 부드럽게 (ease-in-out)
   return 0.72 + 0.28 * eased;
 }
+
+/// 홈 표지 배경이 저절로 천천히 바뀌는 순서 (웹 lib/heroScenes.ts 와 같음):
+/// 바다(협재 · 비양도) → 숲(한라산 어리목) → 새벽(성산일출봉, 분위기 id 는 tea).
+const heroScenes = ['sea', 'forest', 'tea'];
+const heroSceneDuration = Duration(seconds: 8); // 한 장면을 보여 주는 시간
+const heroFadeDuration = Duration(milliseconds: 2500); // 다음 장면으로 겹쳐 바뀌는 시간
+
+/// 다음 장면. 지금 장면이 목록에 없으면(예: 오름을 골랐을 때) 첫 장면부터
+String nextScene(String current, [List<String> scenes = heroScenes]) {
+  final i = scenes.indexOf(current);
+  return scenes[(i + 1) % scenes.length];
+}

@@ -5,6 +5,8 @@
 // 처음 분위기는 지금 달로 고릅니다(format.dart 의 moodForMonth).
 // 사진은 위키미디어 공용의 공개 라이선스(CC BY-SA)라, 지금 보이는 사진의 저작자 · 라이선스를 보여 주고 누르면 원본이 열립니다.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
@@ -58,6 +60,35 @@ class _HomeHeroState extends State<HomeHero> {
   // 한국 시간(UTC+9)으로 이번 달을 셉니다 → 웹과 같은 분위기로 시작합니다.
   String _mood = moodForMonth(DateTime.now().toUtc().add(const Duration(hours: 9)).month);
 
+  // 그다음에는 바다 → 숲 → 새벽 세 장면이 8초마다 천천히 겹쳐 바뀝니다 (웹과 같음).
+  // 분위기 칩을 누르면 그 장면에 머물고(_auto = false), 기기의 '움직임 줄이기'를 켜면 저절로 바뀌지 않습니다.
+  Timer? _timer;
+  bool _auto = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_auto && !reduced) {
+      _timer ??= Timer.periodic(heroSceneDuration, (_) {
+        if (mounted) setState(() => _mood = nextScene(_mood));
+      });
+    } else {
+      _stop();
+    }
+  }
+
+  void _stop() {
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  @override
+  void dispose() {
+    _stop();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = I18n.of(context);
@@ -71,7 +102,8 @@ class _HomeHeroState extends State<HomeHero> {
             Positioned.fill(
               child: AnimatedOpacity(
                 opacity: mood == _mood ? 1 : 0,
-                duration: const Duration(milliseconds: 1600),
+                duration: heroFadeDuration,
+                curve: Curves.easeInOut,
                 child: NetImage(url: _moodPhotos[mood]!.url, tone: toneForCategory(mood), aspectRatio: 1),
               ),
             ),
@@ -132,7 +164,11 @@ class _HomeHeroState extends State<HomeHero> {
                       button: true,
                       selected: mood == _mood,
                       child: GestureDetector(
-                        onTap: () => setState(() => _mood = mood),
+                        onTap: () {
+                          _auto = false; // 고른 장면에 머물기
+                          _stop();
+                          setState(() => _mood = mood);
+                        },
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 250),
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),

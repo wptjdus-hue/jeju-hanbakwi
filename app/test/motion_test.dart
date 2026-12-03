@@ -5,6 +5,18 @@ import 'package:jeju_hanbakwi/motion.dart';
 import 'package:jeju_hanbakwi/widgets/motion.dart';
 
 void main() {
+  group('표지 장면 순서 (웹 heroScenes 와 같음)', () {
+    test('바다 → 숲 → 새벽 → 다시 바다', () {
+      expect(heroScenes, ['sea', 'forest', 'tea']);
+      expect(nextScene('sea'), 'forest');
+      expect(nextScene('forest'), 'tea');
+      expect(nextScene('tea'), 'sea');
+    });
+    test('목록에 없는 장면(오름)에서는 첫 장면으로', () {
+      expect(nextScene('oreum'), 'sea');
+    });
+  });
+
   group('shouldReveal', () {
     test('화면 아래에 있는 덩어리는 떠오르기를 씁니다', () {
       expect(shouldReveal(top: 900, viewportHeight: 800, reducedMotion: false), isTrue);

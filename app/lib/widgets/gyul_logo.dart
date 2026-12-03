@@ -1,9 +1,6 @@
-// 귤멍 로고: 손으로 그린 듯한 귤 한 알 (살짝 찌그러진 몸통 · 가는 꼭지 · 잎 한 장 · 고운 종이 결) + 영어 이름 'Gyulmeong'.
+// 귤멍 로고: 속을 비운 귤 한 알(주황 선) + 위에 붙은 가는 꼭지와 초록 잎 한 장 + 영어 이름 'Gyulmeong'.
 // 웹의 web/src/app/icon.svg · components/Logo.tsx 와 같은 모양을 패키지 없이 CustomPainter 로 그립니다.
 // (SVG 를 그리려면 패키지를 더해야 해서, 좌표 64×64 를 그대로 옮겨 그렸습니다. 하나를 고치면 셋을 함께 고치세요)
-// 웹의 종이 결(SVG 필터)은 Flutter 에 없어서, 같은 자리에 늘 같은 작은 밝은 점들을 찍어 비슷한 느낌을 냅니다.
-
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 
@@ -57,12 +54,6 @@ class GyulWordmark extends StatelessWidget {
 class _GyulPainter extends CustomPainter {
   const _GyulPainter();
 
-  // 종이 결: 늘 같은 자리에 찍히도록 고정된 씨앗으로 만든 작은 점들 (몸통 좌표 기준)
-  static final List<Offset> _specks = () {
-    final r = Random(7);
-    return [for (var i = 0; i < 140; i++) Offset(12 + r.nextDouble() * 39, 21 + r.nextDouble() * 39)];
-  }();
-
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
@@ -73,7 +64,7 @@ class _GyulPainter extends CustomPainter {
       ..strokeWidth = width
       ..strokeCap = StrokeCap.round;
 
-    // 몸통: 살짝 찌그러진 귤
+    // 몸통: 살짝 찌그러진 귤 모양
     final body = Path()
       ..moveTo(31, 22)
       ..cubicTo(41.5, 21.2, 50.6, 28.2, 50.4, 39.6)
@@ -81,20 +72,18 @@ class _GyulPainter extends CustomPainter {
       ..cubicTo(20.6, 59.6, 12, 51.6, 12.2, 40.2)
       ..cubicTo(12.4, 28.6, 20.2, 22.6, 31, 22)
       ..close();
-    canvas.drawPath(body, Paint()..color = const Color(0xFFF4A126));
-    // 종이 결 (작게 그릴 때는 점이 뭉개지므로 생략)
-    if (size.width >= 40) {
-      canvas.save();
-      canvas.clipPath(body);
-      final dot = Paint()..color = const Color(0xFFFFE6B3).withValues(alpha: 0.35);
-      for (final p in _specks) {
-        canvas.drawCircle(p, 0.35, dot);
-      }
-      canvas.restore();
-    }
+    // 속을 비우고 주황 선 하나로
+    canvas.drawPath(
+      body,
+      Paint()
+        ..color = const Color(0xFFF4A126)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.4
+        ..strokeJoin = StrokeJoin.round,
+    );
 
     // 가는 꼭지 · 잎 · 잎맥
-    canvas.drawPath(Path()..moveTo(31.2, 23)..cubicTo(31, 18.4, 29.9, 15.4, 27.4, 12.6), stroke(0xFF4A6B57, 1.7));
+    canvas.drawPath(Path()..moveTo(31.2, 22.4)..cubicTo(31, 18.4, 29.9, 15.4, 27.4, 12.6), stroke(0xFF4A6B57, 1.9));
     final leaf = Path()
       ..moveTo(28.6, 13.8)
       ..cubicTo(32.6, 8.6, 39.6, 6.6, 46.4, 7.6)
