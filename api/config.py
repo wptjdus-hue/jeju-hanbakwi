@@ -26,5 +26,10 @@ class Settings:
     # 이 서버를 불러도 되는 화면 주소들(쉼표로 구분). 배포한 웹·앱 주소를 여기에 추가합니다.
     allowed_origins = [o.strip() for o in _env("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
 
+    # 챗봇(Gemini). 키는 비밀 값 → api/.env 와 배포 서비스의 환경변수에만
+    gemini_api_key = _env("GEMINI_API_KEY")
+    gemini_model = _env("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    chat_free_limit = int(_env("CHAT_FREE_LIMIT", "3"))  # 서버 키로 무료로 물어볼 수 있는 횟수 (기기 · IP 마다)
+
 
 settings = Settings()

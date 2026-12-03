@@ -15,6 +15,8 @@
   list_products(kind, benefit, page, size) → (집에서 쓰는 웰니스 제품, 전체 개수)
   list_care_centers(kind) → 제주 공공 상담센터 목록 (몇 곳뿐이라 쪽 나눔 없음)
   list_beauty(kind, party, page, size) → (뷰티 · 스파 가게, 전체 개수)
+  count_free_chats(client_id, ip_hash) → 서버 키로 답한 횟수 (그 기기 또는 그 IP)
+  add_chat_usage(client_id, ip_hash, key_source, tokens) → 한 줄 적기
 """
 
 from functools import lru_cache
@@ -104,6 +106,21 @@ class SupabaseRepo:
         start = (page - 1) * size
         result = query.order("id").range(start, start + size - 1).execute()
         return result.data, result.count or 0
+
+    # ---------- 챗봇 사용량 ----------
+    def count_free_chats(self, client_id: str, ip_hash: str) -> int:
+        # client_id 는 라우터에서 글자 모양을 검사해 받은 값이라 or 조건에 그대로 넣어도 안전합니다
+        result = (
+            self.db.table("chat_usage").select("id", count="exact")
+            .eq("key_source", "server").or_(f"client_id.eq.{client_id},ip_hash.eq.{ip_hash}")
+            .limit(1).execute()
+        )
+        return result.count or 0
+
+    def add_chat_usage(self, client_id: str, ip_hash: str, key_source: str, tokens: int = 0) -> None:
+        self.db.table("chat_usage").insert(
+            {"client_id": client_id, "ip_hash": ip_hash, "key_source": key_source, "tokens": tokens}
+        ).execute()
 
     # ---------- 뷰티 · 스파 ----------
     def list_beauty(self, kind=None, party=None, page=1, size=20):

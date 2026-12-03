@@ -32,6 +32,7 @@ services:
       - ../supabase/migrations/104_wellness_products.sql:/docker-entrypoint-initdb.d/14_wellness_products.sql:ro
       - ../supabase/migrations/106_care_centers.sql:/docker-entrypoint-initdb.d/16_care_centers.sql:ro
       - ../supabase/migrations/107_wellness_beauty.sql:/docker-entrypoint-initdb.d/17_wellness_beauty.sql:ro
+      - ../supabase/migrations/108_chat_usage.sql:/docker-entrypoint-initdb.d/18_chat_usage.sql:ro
       - ../supabase/seed_wellness.sql:/docker-entrypoint-initdb.d/20_seed_wellness.sql:ro
       - ../supabase/seed_wellness_stays.sql:/docker-entrypoint-initdb.d/21_seed_wellness_stays.sql:ro
       - ../supabase/seed_wellness_places.sql:/docker-entrypoint-initdb.d/22_seed_wellness_places.sql:ro

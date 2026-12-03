@@ -382,3 +382,41 @@ class WellnessBeautyList(BaseModel):
     total: int
     page: int
     size: int
+
+
+# ---------- 챗봇 (POST /chat) ----------
+class ChatTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    text: str = Field(max_length=600)
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=500)
+    history: list[ChatTurn] = Field(default=[], max_length=6)   # 최근 대화 몇 번만 (토큰 아끼기)
+    lang: Literal["ko", "en", "zh", "ja"] = "ko"
+
+
+class ChatPick(BaseModel):
+    kind: str                      # program · stay · place · beauty
+    id: int
+    source_id: str = ""
+    title: str
+    reason: str = ""
+    image_url: str | None = None
+    lat: float | None = None
+    lng: float | None = None
+
+
+class ChatUsage(BaseModel):
+    free_limit: int
+    used: int
+    remaining: int
+    own_key: bool = False          # 이번 요청에 본인 키를 썼는지
+
+
+class ChatResponse(BaseModel):
+    answer: str
+    picks: list[ChatPick] = []
+    hotlines: list[CareHotline] = []   # 위기 표현일 때만
+    source: Literal["ai", "care"]      # ai = AI 답, care = AI 없이 바로 상담 안내
+    usage: ChatUsage

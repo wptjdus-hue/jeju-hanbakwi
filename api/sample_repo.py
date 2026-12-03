@@ -27,6 +27,9 @@ def _page(rows: list[dict], page: int, size: int):
 
 
 class SampleRepo:
+    # 샘플 모드의 챗봇 사용량: 요청마다 새 저장소를 만들므로 클래스에 두어 서버가 켜져 있는 동안 기억합니다
+    chat_usage: list[dict] = []
+
     def __init__(self):
         self.spots = _load("sample_spots.json")
         # DB 처럼 id 를 1 부터 붙입니다 (시드 SQL 이 넣는 순서와 같음).
@@ -73,6 +76,13 @@ class SampleRepo:
     def list_products(self, kind=None, benefit=None, page=1, size=20):
         rows = [p for p in self.products if (not kind or p["kind"] == kind) and (not benefit or benefit in p["benefits"])]
         return _page(rows, page, size)
+
+    # ---------- 챗봇 사용량 ----------
+    def count_free_chats(self, client_id, ip_hash):
+        return sum(1 for r in self.chat_usage if r["key_source"] == "server" and (r["client_id"] == client_id or r["ip_hash"] == ip_hash))
+
+    def add_chat_usage(self, client_id, ip_hash, key_source, tokens=0):
+        self.chat_usage.append({"client_id": client_id, "ip_hash": ip_hash, "key_source": key_source, "tokens": tokens})
 
     # ---------- 뷰티 · 스파 ----------
     def list_beauty(self, kind=None, party=None, page=1, size=20):

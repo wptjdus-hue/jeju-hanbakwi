@@ -82,6 +82,8 @@
 | POST | `/wellness/needs` | - | 나에게 필요한 쉼 찾기 (저장 안 함) |
 | POST | `/wellness/course` | - | 컨디션 · 선호도로 하루 웰니스 코스 |
 | GET | `/care` | - | 마음 돌봄: 긴급 상담 전화 · 제주 공공 상담센터 |
+| POST | `/chat` | - (기기 id 머리글) | 귤멍 쉼 도우미 챗봇 (Gemini) |
+| GET | `/chat/usage` | - (기기 id 머리글) | 챗봇 무료 사용 횟수 |
 
 웰니스 주소의 자세한 모양은 맨 아래 [웰니스 (내 주제)](#웰니스-내-주제) 에 있습니다.
 
@@ -430,3 +432,55 @@
 - `hotlines` 는 늘 같은 순서로 4개 옵니다. 화면은 `code` 로 번역 문구를 찾고, 없으면 `label` 을 그대로 씁니다. `hours` 는 확인하지 못했으면 `null`.
 - `centers` 의 `address` · `lat` · `lng` · `homepage` · `note` 는 `null` 일 수 있습니다. 좌표가 없는 센터는 지도에 그리지 않습니다.
 - 정해진 순서(`id`)로 오며 쪽 나눔은 없습니다(몇 곳뿐이라서).
+
+## 챗봇 — 귤멍 쉼 도우미 (POST /chat)
+
+컨디션 · 기분 · 함께 가는 사람 · 예산을 말하면, **우리 DB 에 있는** 웰니스(프로그램 · 숙소 · 카페/식당 · 뷰티)만 골라 최대 3개 추천합니다. AI 는 Gemini(`GEMINI_MODEL`, 기본 `gemini-3.5-flash-lite`).
+
+- AI 가 목록에 없는 곳을 말하면 버립니다. 같은 것은 한 번만, 최대 3개.
+- **위기 표현**(죽고 싶다 · 자해 · suicide · 死にたい 등)이면 AI 를 부르지 않고 바로 공공 상담 전화를 돌려줍니다(`source: "care"`, 무료 횟수도 쓰지 않음).
+- 제주 웰니스와 관계없는 질문은 짧게 정중히 거절합니다. 의학적 진단 · 치료 이야기는 하지 않습니다.
+- 질문 내용은 저장하지 않습니다. 사용량 표(`chat_usage`)에는 기기 id · IP 해시 · 키 종류 · 토큰 수만 적습니다.
+
+머리글:
+
+| 이름 | 필수 | 뜻 |
+|---|---|---|
+| `X-Client-Id` | 예 | 브라우저 · 앱이 처음 만든 무작위 id (영문 · 숫자 · `-` 8~64자). 없으면 400 `no_client` |
+| `X-Gemini-Key` | 아니오 | 본인 Gemini 키. 있으면 무료 횟수와 상관없이 이 키로 묻습니다. 서버는 저장 · 기록하지 않습니다 |
+
+요청:
+
+```json
+{ "message": "어깨가 뭉치고 잠을 잘 못 자요. 혼자 조용히 쉬고 싶어요", "history": [ { "role": "user", "text": "..." }, { "role": "assistant", "text": "..." } ], "lang": "ko" }
+```
+
+- `message` 1~500자, `history` 최근 6개까지(각 600자), `lang`: `ko` · `en` · `zh` · `ja` (답하는 언어)
+
+응답:
+
+```json
+{
+  "answer": "몸과 마음을 푹 쉴 수 있도록 편안한 프로그램과 스파를 골라 보았어요.",
+  "picks": [ { "kind": "program", "id": 3, "source_id": "JW003", "title": "교래 숲속 싱잉볼 휴식", "reason": "...", "image_url": "...", "lat": 33.4, "lng": 126.6 } ],
+  "hotlines": [],
+  "source": "ai",
+  "usage": { "free_limit": 3, "used": 1, "remaining": 2, "own_key": false }
+}
+```
+
+- `kind`: `program`(→ `/wellness/{id}`) · `stay`(→ `/stays/{id}`) · `place` · `beauty`(→ 지도). 화면은 `source_id` 로 번역 이름을 찾습니다.
+
+무분별한 호출 막기 (오류는 `{ "detail": { "code": "...", "message": "..." } }`):
+
+| 상태 | code | 언제 |
+|---|---|---|
+| 429 | `free_limit` | 서버 키 무료 질문을 다 씀 — **같은 기기 id 또는 같은 IP** 마다 `CHAT_FREE_LIMIT`(기본 3)번. 브라우저를 지워도 IP 가 같으면 그대로 |
+| 429 | `too_fast` | 같은 IP 에서 1분에 10번 넘게 (서버가 켜져 있는 동안 기억) |
+| 400 | `bad_key` | 넣은 본인 키를 Gemini 가 받지 않음 |
+| 503 | `no_server_key` · `server_key_error` | 서버 키가 없거나 쓸 수 없음 (본인 키를 넣으면 쓸 수 있음) |
+| 502 | `ai_error` | AI 가 답하지 못함 |
+
+### GET /chat/usage
+
+`X-Client-Id` 머리글 → `{ "free_limit": 3, "used": 1, "remaining": 2, "own_key": false }`

@@ -53,3 +53,4 @@ class FakeRepo(SampleRepo):
         self.stays = [dict(s) for s in self.stays]
         self.places = [dict(p) for p in self.places]
         self.products = [dict(p) for p in self.products]
+        self.chat_usage = []  # 챗봇 무료 횟수: 테스트마다 새로 (샘플 모드는 클래스에 모아 둠)
