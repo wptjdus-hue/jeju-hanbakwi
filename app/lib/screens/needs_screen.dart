@@ -17,6 +17,7 @@ import '../widgets/gradient_header.dart';
 import 'places_screen.dart';
 import 'products_screen.dart';
 import 'stays_screen.dart';
+import 'care_screen.dart';
 
 /// 나에게 필요한 쉼 찾기 (웹 /needs):
 /// ① 몸 · 마음 · 관계 질문 8개 → ② 쉼 유형 · 상태 막대 → ③ 혼자 하는 쉼 · 함께 하는 쉼 → ④ 이 결과로 하루 코스 만들기
@@ -167,6 +168,13 @@ class _NeedsResultView extends StatelessWidget {
               const SizedBox(height: 6),
               for (final c in [s.t('needs.care_crisis'), s.t('needs.care_suicide')])
                 Text('☎ $c', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.violet)),
+              // 가까운 공공 상담센터 · 누르면 바로 거는 전화까지 한 번에 (웹과 같음)
+              TextButton(
+                style: TextButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: AppColors.violet),
+                onPressed: () => CareScreen.open(context),
+                child: Text('${s.t('needs.care_more')} →',
+                    style: const TextStyle(fontWeight: FontWeight.w800, decoration: TextDecoration.underline)),
+              ),
             ]),
           ),
           gap,

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:jeju_hanbakwi/widgets/state_views.dart';
+
 import 'support.dart';
 
 void main() {
@@ -66,9 +68,16 @@ void main() {
     expect(needed, lessThanOrEqualTo(411 / 5));
   });
 
-  testWidgets('탐색: 테마 칩으로 거르기', (tester) async {
+  testWidgets('탐색: 홈의 검색창에서 열고, 테마 칩으로 거르기', (tester) async {
     await pumpApp(tester, server);
-    await tapTab(tester, '탐색');
+    // 탐색은 하단 탭이 아니라 홈의 검색 · 테마에서 여는 화면 (하단 탭 자리는 귤멍)
+    expect(find.descendant(of: find.byType(NavigationBar), matching: find.text('탐색')), findsNothing);
+    await tester.scrollUntilVisible(find.byType(SearchPill), 300, scrollable: homeList);
+    await settle(tester);
+    final search = find.descendant(of: find.byType(SearchPill), matching: find.byType(TextField));
+    await tester.enterText(search, '');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await settle(tester);
     expect(find.text('총 2곳'), findsOneWidget);
     final chip = find.widgetWithText(ChoiceChip, '역사').last;
     await tester.ensureVisible(chip);
@@ -134,7 +143,7 @@ void main() {
   testWidgets('넓은 화면(웹 · 태블릿)은 왼쪽 메뉴, 화면마다 넘침 없이 그려진다', (tester) async {
     await pumpApp(tester, server, size: const Size(1280, 900));
     expect(find.byType(NavigationRail), findsOneWidget);
-    for (final label in ['탐색', '쉼 찾기', '웰니스', '맞춤 코스', '홈']) {
+    for (final label in ['귤멍', '쉼 찾기', '웰니스', '맞춤 코스', '홈']) {
       await tester.tap(find.descendant(of: find.byType(NavigationRail), matching: find.text(label)));
       await settle(tester);
     }

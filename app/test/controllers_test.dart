@@ -162,7 +162,7 @@ void main() {
     await map.load();
     expect(map.failed, isTrue);
     final all = map.allPoints((kind, id, title) => title);
-    expect(countByKind(all), {MapKind.program: 2, MapKind.stay: 0, MapKind.place: 1, MapKind.spot: 2});
+    expect(countByKind(all), {MapKind.program: 2, MapKind.stay: 0, MapKind.place: 1, MapKind.spot: 2, MapKind.care: 1});
     map.toggle(MapKind.spot);
     expect(map.shown.contains(MapKind.spot), isFalse);
     map.toggle(MapKind.spot);

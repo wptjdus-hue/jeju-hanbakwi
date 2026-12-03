@@ -25,6 +25,6 @@ void main() {
 
   test('켜 둔 종류만 · 종류별 개수', () {
     expect(filterPoints(points, {MapKind.stay}).single.kind, MapKind.stay);
-    expect(countByKind(points), {MapKind.program: 1, MapKind.stay: 1, MapKind.place: 1, MapKind.spot: 1});
+    expect(countByKind(points), {MapKind.program: 1, MapKind.stay: 1, MapKind.place: 1, MapKind.spot: 1, MapKind.care: 0});
   });
 }

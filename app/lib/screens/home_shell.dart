@@ -6,19 +6,22 @@ import '../theme.dart';
 import '../widgets/language_menu.dart';
 import '../widgets/motion.dart';
 import 'course_screen.dart';
-import 'explore_screen.dart';
+import 'care_screen.dart';
 import 'home_screen.dart';
 import 'needs_screen.dart';
+import 'rest_screen.dart';
 import 'wellness_screen.dart';
 
-/// 탭 5개를 담는 틀 (웹의 하단 탭과 같은 순서: 홈 · 탐색 · 쉼 찾기 · 웰니스 · 맞춤 코스).
-/// 좁은 화면은 하단 탭, 넓은 화면(웹)은 왼쪽 메뉴. 위쪽에는 서비스 이름과 언어 고르기.
+/// 탭 5개를 담는 틀 (웹의 하단 탭과 같은 순서: 홈 · 귤멍 · 쉼 찾기 · 웰니스 · 맞춤 코스).
+/// 좁은 화면은 하단 탭, 넓은 화면(웹)은 왼쪽 메뉴. 위쪽에는 서비스 이름 · 마음 돌봄 · 언어 고르기.
+/// 웹은 '마음이 힘들 때'를 모든 화면 맨 아래(footer)에 두지만, 앱은 스크롤 끝까지 내려가지 않아도 되도록
+/// 위쪽 막대에 늘 보이는 버튼으로 둡니다.
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key});
 
   static const _tabs = [
     (tab: AppTab.home, icon: Icons.home_outlined, selected: Icons.home),
-    (tab: AppTab.explore, icon: Icons.explore_outlined, selected: Icons.explore),
+    (tab: AppTab.rest, icon: Icons.self_improvement_outlined, selected: Icons.self_improvement),
     (tab: AppTab.needs, icon: Icons.search, selected: Icons.saved_search),
     (tab: AppTab.wellness, icon: Icons.spa_outlined, selected: Icons.spa),
     (tab: AppTab.course, icon: Icons.auto_awesome_outlined, selected: Icons.auto_awesome),
@@ -38,12 +41,20 @@ class HomeShell extends StatelessWidget {
           changeKey: index,
           child: IndexedStack(
             index: index,
-            children: const [HomeScreen(), ExploreScreen(), NeedsScreen(), WellnessScreen(), CourseScreen()],
+            children: const [HomeScreen(), RestScreen(), NeedsScreen(), WellnessScreen(), CourseScreen()],
           ),
         );
         final appBar = AppBar(
           title: Text(s.t('brand.name'), style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
-          actions: const [LanguageMenu(), SizedBox(width: 8)],
+          actions: [
+            IconButton(
+              tooltip: s.t('footer.care'),
+              icon: const Icon(Icons.volunteer_activism_outlined, color: AppColors.pinCare),
+              onPressed: () => CareScreen.open(context),
+            ),
+            const LanguageMenu(),
+            const SizedBox(width: 8),
+          ],
         );
         void select(int i) => shell.go(_tabs[i].tab);
 

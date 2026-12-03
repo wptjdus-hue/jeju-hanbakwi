@@ -18,6 +18,7 @@ import 'map_screen.dart';
 import 'places_screen.dart';
 import 'products_screen.dart';
 import 'stays_screen.dart';
+import 'explore_screen.dart';
 
 /// 홈: 내 주제(웰니스)가 먼저 보이도록 웹 홈과 같은 순서로 둡니다.
 ///   표지 → 웰니스 프로그램 · 숙소 · 카페/식당 · 제품 → 지도 → 제주 관광지(검색 · 테마 · 추천)
@@ -74,14 +75,14 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SearchPill(controller: _search, onSubmitted: (q) => shell.goExplore(q: q)),
+                SearchPill(controller: _search, onSubmitted: (q) => ExploreScreen.open(context, q: q)),
                 const SizedBox(height: 24),
                 Text(s.t('home.themes'), style: AppText.section),
                 const SizedBox(height: 10),
                 ChoiceRow<String>(
                   options: [for (final t in spotThemes) ChoiceOption(t, s.label('theme', t))],
                   selected: '',
-                  onSelected: (theme) => shell.goExplore(theme: theme),
+                  onSelected: (theme) => ExploreScreen.open(context, theme: theme),
                 ),
                 const SizedBox(height: 24),
                 // 지금 가기 좋은 관광지: 서버(GET /spots)에서 받아 옴

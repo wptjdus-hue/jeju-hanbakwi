@@ -6,12 +6,12 @@ import 'controllers/explore_controller.dart';
 import 'controllers/filtered_list_controller.dart';
 import 'models/wellness.dart';
 
-/// 하단 탭 순서 (웹의 NAV_ITEMS 와 같음)
-enum AppTab { home, explore, needs, wellness, course }
+/// 하단 탭 순서 (웹의 NAV_ITEMS 와 같음). 탐색은 탭이 아니라 홈의 검색 · 테마에서 여는 화면입니다.
+enum AppTab { home, rest, needs, wellness, course }
 
 /// 탭 이동과 탭 사이 전달을 맡는 작은 컨트롤러.
 /// 탐색 · 웰니스 · 맞춤 코스 컨트롤러를 여기 두는 까닭: 다른 탭에서 "이 조건으로 보여 줘" 하고 값을 넘겨야 하기 때문입니다.
-///   홈의 검색 · 테마 칩 → 탐색,  홈의 '전체 보기'(누구와) → 웰니스,  쉼 찾기 결과 → 맞춤 코스
+///   홈의 검색 · 테마 칩 → 탐색(열 때마다 같은 조건 · 결과를 이어 씀),  홈의 '전체 보기'(누구와) → 웰니스,  쉼 찾기 결과 → 맞춤 코스
 class ShellController extends ChangeNotifier {
   ShellController(ApiClient api)
       : explore = ExploreController(api),
@@ -28,14 +28,6 @@ class ShellController extends ChangeNotifier {
   void go(AppTab next) {
     tab = next;
     notifyListeners();
-  }
-
-  /// 홈에서 검색하거나 테마를 누르면: 탐색 탭으로 가서 그 조건으로 보여 줍니다.
-  void goExplore({String q = '', String theme = ''}) {
-    explore
-      ..setQuery(q)
-      ..setTheme(theme);
-    go(AppTab.explore);
   }
 
   /// 웰니스 프로그램 탭으로 (홈에서 고른 "누구와"를 그대로)

@@ -40,6 +40,14 @@ class AppColors {
   static const pinStay = secondary;
   static const pinPlace = accent;
   static const pinSpot = Color(0xFF5B6560);
+  static const pinCare = Color(0xFF7C5AA6); // 마음 돌봄: 쉼 찾기의 상담 안내와 같은 보라
+}
+
+/// 귤멍 모드의 귤 그림 색 (웹 TangerinePeel 과 같은 값)
+class TangerineColors {
+  static const peel = Color(0xFFF08A2C), peelAlt = Color(0xFFEC7F22), peelLine = Color(0xFFE57519);
+  static const flesh = Color(0xFFF8B65C), fleshLine = Color(0xFFFDE3B8);
+  static const stem = Color(0xFF4D7C3A), leaf = Color(0xFF5F9446);
 }
 
 /// 제목 크기 두 가지 (웹 globals.css 의 title-page · title-section 과 같음).

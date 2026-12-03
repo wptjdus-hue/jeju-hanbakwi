@@ -1,10 +1,14 @@
-// 지도에 그릴 핀 만들기. 프로그램 · 숙소 · 카페/식당 · 관광지를 한 모양(MapPoint)으로 모읍니다.
+// 지도에 그릴 핀 만들기. 프로그램 · 숙소 · 카페/식당 · 관광지 · 상담센터를 한 모양(MapPoint)으로 모읍니다.
 // 웹의 web/src/lib/mapPoints.ts 와 같은 규칙입니다. 순수 함수라서 test/map_points_test.dart 에서 시험합니다.
 
+import 'models/care.dart';
 import 'models/spot.dart';
 import 'models/wellness.dart';
 
-enum MapKind { program, stay, place, spot }
+enum MapKind { program, stay, place, spot, care }
+
+/// 처음에 켜 두는 종류. 상담센터는 웰니스 지도에 늘 보이기보다, 필요한 사람이 켜서 보도록 꺼 둡니다(웹과 같음).
+const defaultShown = {MapKind.program, MapKind.stay, MapKind.place, MapKind.spot};
 
 class MapPoint {
   final String key; // 지도 안에서 겹치지 않는 이름 (예: program-3)
@@ -28,6 +32,7 @@ List<MapPoint> toMapPoints({
   List<WellnessStay> stays = const [],
   List<WellnessPlace> places = const [],
   List<Spot> spots = const [],
+  List<CareCenter> care = const [],
   Namer name = _sameName,
 }) {
   final points = <MapPoint>[];
@@ -47,6 +52,9 @@ List<MapPoint> toMapPoints({
   }
   for (final s in spots) {
     add(MapKind.spot, s.id, '${s.id}', s.title, s.lat, s.lng);
+  }
+  for (final c in care) {
+    add(MapKind.care, c.id, c.sourceId, c.title, c.lat, c.lng);
   }
   return points;
 }

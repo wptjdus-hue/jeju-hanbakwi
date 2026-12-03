@@ -1,0 +1,117 @@
+// 마음 돌봄 · 귤멍 모드 · 제주 소리의 순수 함수 시험 (웹 care.test.ts · rest.test.ts 와 같은 경우들)
+import 'dart:io';
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/models/care.dart';
+import 'package:jeju_hanbakwi/motion.dart';
+import 'package:jeju_hanbakwi/rest.dart';
+import 'package:jeju_hanbakwi/sound.dart';
+
+import 'support.dart';
+
+void main() {
+  group('마음 돌봄', () {
+    test('서버 응답을 읽는다 (주소 · 좌표가 없는 센터도)', () {
+      final info = CareInfo.fromJson(careJson());
+      expect(info.hotlines.map((h) => h.number), ['119', '109', '1577-0199', '1388']);
+      expect(info.centers[1].address, isNull);
+      expect(info.centers[1].lat, isNull);
+      expect(info.verifiedOn, '2026-12-02');
+    });
+
+    test('전화 주소는 숫자만 남긴다', () {
+      expect(telUri('064-717-3000'), 'tel:0647173000');
+      expect(telUri('1577-0199'), 'tel:15770199');
+    });
+
+    test('종류로 거르기 (null 이면 전부)', () {
+      final centers = CareInfo.fromJson(careJson()).centers;
+      expect(filterCenters(centers, null).length, 2);
+      expect(filterCenters(centers, 'youth').single.sourceId, 'C002');
+      expect(filterCenters(centers, 'addiction'), isEmpty);
+    });
+
+    test('서버가 꺼졌을 때 보여 줄 긴급 전화가 서버 목록(api/constants.py)과 같다', () {
+      final py = File('../api/constants.py').readAsStringSync();
+      for (final h in fallbackHotlines) {
+        expect(py, contains('"code": "${h.code}", "number": "${h.number}"'));
+      }
+      expect(RegExp(r'"code": "').allMatches(py.substring(py.indexOf('CARE_HOTLINES'), py.indexOf('CARE_KINDS'))).length,
+          fallbackHotlines.length);
+    });
+  });
+
+  group('귤멍 모드', () {
+    test('다 깐 뒤 문장은 6개를 돌아가며', () {
+      expect(pickMessage(0), 'rest.msg.1');
+      expect(pickMessage(5), 'rest.msg.6');
+      expect(pickMessage(6), 'rest.msg.1');
+    });
+
+    test('아직 안 깐 가장 앞 조각, 다 깠으면 -1', () {
+      expect(nextPiece([true, false, false]), 1);
+      expect(nextPiece(List.filled(peelPieces, true)), -1);
+    });
+
+    test('손가락 위치 → 조각 번호 (12시부터 시계 방향, 귤 밖은 없음)', () {
+      expect(pieceAt(const Offset(5, -80), 96), 0); // 12시 바로 오른쪽
+      expect(pieceAt(const Offset(80, 5), 96), 2); // 3시 바로 아래
+      expect(pieceAt(const Offset(-5, 80), 96), 4); // 6시 바로 왼쪽
+      expect(pieceAt(const Offset(-5, -80), 96), 7); // 12시 바로 왼쪽
+      expect(pieceAt(const Offset(100, 0), 96), isNull);
+    });
+
+    test('남은 시간 글자', () {
+      expect(formatTime(180), '3:00');
+      expect(formatTime(59.2), '1:00');
+      expect(formatTime(-3), '0:00');
+    });
+
+    test('4초 들이쉬고 6초 내쉬기, 원은 4초에 가장 크다', () {
+      expect(isInhale(0), isTrue);
+      expect(isInhale(3.9), isTrue);
+      expect(isInhale(4), isFalse);
+      expect(isInhale(13), isTrue);
+      expect(breathScale(0.4), closeTo(1, 1e-9));
+      expect(breathScale(0), closeTo(0.72, 1e-9));
+    });
+  });
+
+  group('제주 소리', () {
+    test('갈색 잡음은 -1 ~ 1 안에 있다', () {
+      final brown = brownNoise(whiteNoise(5000, math.Random(1)));
+      expect(brown.every((v) => v >= -1 && v <= 1), isTrue);
+    });
+
+    test('한 바퀴 길이와 크기 (가장 큰 소리 0.8)', () {
+      for (final kind in SoundKind.values) {
+        final loop = makeLoop(kind, sampleRate: 8000, random: math.Random(2));
+        expect(loop.length, loopSeconds(kind) * 8000);
+        expect(loop.map((v) => v.abs()).reduce(math.max), closeTo(0.8, 1e-9));
+      }
+    });
+
+    test('되풀이할 때 이음매가 튀지 않는다 (끝 → 처음 차이가 평소 이웃 차이 수준)', () {
+      final loop = makeLoop(SoundKind.wave, sampleRate: 8000, random: math.Random(3));
+      var maxStep = 0.0;
+      for (var i = 1; i < loop.length; i++) {
+        maxStep = math.max(maxStep, (loop[i] - loop[i - 1]).abs());
+      }
+      expect((loop.first - loop.last).abs(), lessThanOrEqualTo(maxStep));
+    });
+
+    test('WAV 머리글: RIFF · 16비트 모노 · 길이', () {
+      final wav = toWav(Float64List.fromList([0, 1, -1]), sampleRate: 8000);
+      final b = ByteData.sublistView(wav);
+      expect(String.fromCharCodes(wav.sublist(0, 4)), 'RIFF');
+      expect(String.fromCharCodes(wav.sublist(8, 12)), 'WAVE');
+      expect(b.getUint16(22, Endian.little), 1);
+      expect(b.getUint32(24, Endian.little), 8000);
+      expect(b.getUint32(40, Endian.little), 6);
+      expect(b.getInt16(46, Endian.little), 32767);
+      expect(wav.length, 44 + 6);
+    });
+  });
+}

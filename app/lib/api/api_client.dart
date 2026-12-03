@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../config.dart';
+import '../models/care.dart';
 import '../models/spot.dart';
 import '../models/wellness.dart';
 
@@ -88,6 +89,9 @@ class ApiClient {
   /// 컨디션 · 선호도로 나만의 웰니스 코스
   Future<Course> makeCourse(CourseRequest request) async =>
       Course.fromJson(await _send('POST', '/wellness/course', body: request.toJson()));
+
+  /// 마음 돌봄: 공공 상담 전화 + 제주 공공 상담센터 (몇 곳뿐이라 쪽 나눔 없이 한 번에)
+  Future<CareInfo> getCare() async => CareInfo.fromJson(await _get('/care'));
 
   // ---- 공통 처리 ----
 

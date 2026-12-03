@@ -49,6 +49,15 @@ void main() {
     expect(jsonDecode(server.requests.single.body)['mobility'], 'normal');
   });
 
+  test('마음 돌봄: GET /care 를 한 번에 읽고, 주소 · 좌표가 없는 센터는 null 로', () async {
+    final care = await server.api.getCare();
+    expect(server.requests.single.url.path, '/care');
+    expect(care.hotlines.map((h) => h.number), ['119', '109', '1577-0199', '1388']);
+    expect(care.centers.first.sourceId, 'C001');
+    expect(care.centers.last.lat, isNull);
+    expect(care.verifiedOn, '2026-12-02');
+  });
+
   test('404 는 statusCode 를 담은 ApiException (isMissing)', () async {
     server.overrides['/wellness/99'] = (404, {'detail': '웰니스 프로그램을 찾을 수 없습니다.'});
     await expectLater(

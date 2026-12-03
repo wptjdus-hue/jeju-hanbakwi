@@ -4,14 +4,13 @@
 //   버튼  쉼 찾기 · 맞춤 코스 · 지도
 // 처음 분위기는 지금 달로 고릅니다(format.dart 의 moodForMonth). 사진은 Unsplash 무료 라이선스.
 
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
 import '../format.dart';
 import '../i18n/i18n.dart';
 import '../models/wellness.dart';
+import '../motion.dart';
 import '../theme.dart';
 import 'motion.dart';
 import 'net_image.dart';
@@ -179,13 +178,6 @@ class _BreathingCircleState extends State<_BreathingCircle> with SingleTickerPro
     super.dispose();
   }
 
-  /// 0~1 진행도 → 크기. 0~0.4 는 커지고(들이쉬기), 0.4~1 은 작아집니다(내쉬기).
-  static double scaleAt(double t) {
-    final phase = t < 0.4 ? t / 0.4 : 1 - (t - 0.4) / 0.6;
-    final eased = (1 - math.cos(math.pi * phase)) / 2; // 부드럽게 (ease-in-out)
-    return 0.72 + 0.28 * eased;
-  }
-
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -197,7 +189,7 @@ class _BreathingCircleState extends State<_BreathingCircle> with SingleTickerPro
           child: AnimatedBuilder(
             animation: _c,
             builder: (context, _) {
-              final scale = scaleAt(_c.value);
+              final scale = breathScale(_c.value);
               final inhaling = _c.value < 0.4;
               return Stack(alignment: Alignment.center, children: [
                 Transform.scale(

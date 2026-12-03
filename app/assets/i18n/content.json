@@ -1219,5 +1219,85 @@
     "overview": "家族・友だちと順番に質問カードを引いて話すゲーム。気負わずに気持ちを分かち合えます。"
    }
   }
+ },
+ "care": {
+  "C001": {
+   "en": {
+    "title": "Jeju Provincial Mental Health Welfare Center",
+    "note": "Covers all of Jeju · also offers addiction counseling"
+   },
+   "zh": {
+    "title": "济州特别自治道广域精神健康福利中心",
+    "note": "负责济州全境 · 也提供成瘾咨询"
+   },
+   "ja": {
+    "title": "済州特別自治道 広域精神健康福祉センター",
+    "note": "済州全域を担当 · 依存症の相談も"
+   }
+  },
+  "C002": {
+   "en": {
+    "title": "Jeju City Mental Health Welfare Center"
+   },
+   "zh": {
+    "title": "济州市精神健康福利中心"
+   },
+   "ja": {
+    "title": "済州市 精神健康福祉センター"
+   }
+  },
+  "C003": {
+   "en": {
+    "title": "Seogwipo City Mental Health Welfare Center"
+   },
+   "zh": {
+    "title": "西归浦市精神健康福利中心"
+   },
+   "ja": {
+    "title": "西帰浦市 精神健康福祉センター"
+   }
+  },
+  "C004": {
+   "en": {
+    "title": "Jeju Addiction Management Support Center",
+    "note": "Counseling for alcohol, gambling, internet and other addictions"
+   },
+   "zh": {
+    "title": "济州成瘾管理综合支援中心",
+    "note": "酒精、赌博、网络等成瘾咨询"
+   },
+   "ja": {
+    "title": "済州 依存症管理統合支援センター",
+    "note": "アルコール・ギャンブル・インターネットなどの依存症相談"
+   }
+  },
+  "C005": {
+   "en": {
+    "title": "Seogwipo Addiction Management Support Center",
+    "note": "Counseling for alcohol, gambling, internet and other addictions"
+   },
+   "zh": {
+    "title": "西归浦成瘾管理综合支援中心",
+    "note": "酒精、赌博、网络等成瘾咨询"
+   },
+   "ja": {
+    "title": "西帰浦 依存症管理統合支援センター",
+    "note": "アルコール・ギャンブル・インターネットなどの依存症相談"
+   }
+  },
+  "C006": {
+   "en": {
+    "title": "Jeju Youth Counseling & Welfare Center",
+    "note": "Counseling for young people and parents"
+   },
+   "zh": {
+    "title": "济州特别自治道青少年咨询福利中心",
+    "note": "青少年及家长咨询"
+   },
+   "ja": {
+    "title": "済州特別自治道 青少年相談福祉センター",
+    "note": "青少年と保護者の相談"
+   }
+  }
  }
 }

@@ -40,6 +40,7 @@ dependencies:
   # 구글 지도 · 공식 출처 링크를 바깥 브라우저(지도 앱)로 여는 데 씁니다.
   url_launcher: ^6.3.2
   shared_preferences: ^2.5.5
+  audioplayers: ^6.7.1
 
 dev_dependencies:
   flutter_test:

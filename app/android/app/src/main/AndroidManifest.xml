@@ -51,5 +51,10 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- 마음 돌봄의 상담 전화: 누르면 전화 앱이 번호를 띄웁니다 (안드로이드 11+ 에서 전화 앱을 찾으려면 필요) -->
+        <intent>
+            <action android:name="android.intent.action.DIAL"/>
+            <data android:scheme="tel"/>
+        </intent>
     </queries>
 </manifest>

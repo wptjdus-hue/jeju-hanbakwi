@@ -1,0 +1,195 @@
+// 마음 돌봄 · 귤멍 모드 화면 시험: 가짜 서버로 앱을 띄워 웹과 같은 흐름이 되는지 봅니다.
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/controllers/sound_controller.dart';
+import 'package:jeju_hanbakwi/controllers/wellness_map_controller.dart';
+import 'package:jeju_hanbakwi/map_points.dart';
+import 'package:jeju_hanbakwi/sound.dart';
+
+import 'support.dart';
+
+/// 소리를 내지 않고 무엇을 부탁받았는지만 적어 두는 플레이어
+class FakeLoopPlayer implements LoopPlayer {
+  final calls = <String>[];
+  Uint8List? lastWav;
+  bool broken = false;
+
+  @override
+  Future<void> playLoop(Uint8List wav, double volume) async {
+    if (broken) throw Exception('소리 장치 없음');
+    lastWav = wav;
+    calls.add('play $volume');
+  }
+
+  @override
+  Future<void> setVolume(double volume) async => calls.add('volume $volume');
+
+  @override
+  Future<void> stop() async => calls.add('stop');
+
+  @override
+  void dispose() => calls.add('dispose');
+}
+
+void main() {
+  late FakeServer server;
+  setUp(() => server = FakeServer());
+
+  Future<void> tapTab(WidgetTester tester, String label) async {
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)));
+    await settle(tester);
+  }
+
+  Future<void> openCare(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('마음이 힘들 때'));
+    await settle(tester);
+  }
+
+  group('마음 돌봄', () {
+    testWidgets('위쪽 막대의 버튼으로 열면 긴급 전화와 제주 상담센터가 보인다', (tester) async {
+      await pumpApp(tester, server);
+      await openCare(tester);
+      expect(find.text('지금 바로 이야기하고 싶다면'), findsOneWidget);
+      for (final n in ['119', '109', '1577-0199', '1388']) {
+        expect(find.text(n), findsOneWidget);
+      }
+      await tester.scrollUntilVisible(find.text('064-717-3000'), 300, scrollable: find.byType(Scrollable).last);
+      expect(find.text('제주특별자치도 광역정신건강복지센터'), findsOneWidget);
+      // 주소를 확인하지 못한 센터는 전화로 확인하라는 안내
+      expect(find.text('주소는 전화로 확인해 주세요'), findsOneWidget);
+    });
+
+    testWidgets('종류 칩으로 거르기', (tester) async {
+      await pumpApp(tester, server);
+      await openCare(tester);
+      final chip = find.widgetWithText(ChoiceChip, '청소년');
+      await tester.ensureVisible(chip);
+      await tester.tap(chip);
+      await settle(tester);
+      expect(find.text('제주특별자치도 광역정신건강복지센터'), findsNothing);
+      expect(find.text('제주특별자치도 청소년상담복지센터'), findsOneWidget);
+    });
+
+    testWidgets('서버가 꺼져 있어도 긴급 전화는 보이고, 센터 자리에는 오류 안내', (tester) async {
+      server.down = true;
+      await pumpApp(tester, server);
+      await openCare(tester);
+      expect(find.text('119'), findsOneWidget);
+      expect(find.text('1577-0199'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('다시 시도').last, 300, scrollable: find.byType(Scrollable).last);
+      expect(find.textContaining('서버에 연결하지 못했어요'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('쉼 찾기 결과의 상담 안내에서 상담센터 화면으로', (tester) async {
+      server.overrides['/wellness/needs'] = (200, needsJson(care: true));
+      await pumpApp(tester, server);
+      await tapTab(tester, '쉼 찾기');
+      final submit = find.text('나에게 필요한 쉼 찾기');
+      await tester.ensureVisible(submit);
+      await settle(tester);
+      await tester.tap(submit);
+      await settle(tester);
+      final link = find.text('제주의 공공 상담센터 보기 →');
+      await tester.ensureVisible(link);
+      await settle(tester);
+      await tester.tap(link);
+      await settle(tester);
+      expect(find.text('지금 바로 이야기하고 싶다면'), findsOneWidget);
+    });
+
+    test('지도: 상담센터는 받아 오지만 처음에는 꺼 둔다 (좌표 있는 곳만 핀)', () async {
+      final map = WellnessMapController(server.api);
+      await map.load();
+      expect(map.care.length, 2);
+      expect(map.shown.contains(MapKind.care), isFalse);
+      expect(map.allPoints((k, id, t) => t).where((p) => p.kind == MapKind.care).length, 1);
+      map.toggle(MapKind.care);
+      expect(map.shown.contains(MapKind.care), isTrue);
+    });
+  });
+
+  group('귤멍 모드', () {
+    testWidgets('하단 탭 귤멍: 한 조각씩 8번 까면 한 줄 문장과 하나 더 까기', (tester) async {
+      await pumpApp(tester, server);
+      await tapTab(tester, '귤멍');
+      expect(find.text('0 / 8 조각'), findsOneWidget);
+      final one = find.text('한 조각 까기');
+      await tester.ensureVisible(one);
+      for (var i = 0; i < 8; i++) {
+        await tester.tap(one);
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await settle(tester);
+      expect(find.text('오늘은 여기까지 잘 왔어요.'), findsOneWidget);
+      await tester.tap(find.text('하나 더 까기'));
+      await settle(tester);
+      expect(find.text('0 / 8 조각'), findsOneWidget);
+    });
+
+    testWidgets('귤을 손가락으로 문지르면 조각이 벗겨진다', (tester) async {
+      await pumpApp(tester, server);
+      await tapTab(tester, '귤멍');
+      final peel = find.bySemanticsLabel(RegExp('귤 까기'));
+      final center = tester.getCenter(peel);
+      // 가운데에서 오른쪽 위로 반 바퀴 문지르기
+      final gesture = await tester.startGesture(center + const Offset(10, -70));
+      for (final o in [const Offset(60, -40), const Offset(70, 10), const Offset(40, 60)]) {
+        await gesture.moveTo(center + o);
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await gesture.up();
+      await settle(tester);
+      expect(find.text('0 / 8 조각'), findsNothing);
+      expect(find.text('4 / 8 조각'), findsOneWidget);
+    });
+
+    testWidgets('숨 고르기 1분: 시작하면 들이쉬고 → 1분 뒤 끝났다는 말', (tester) async {
+      await pumpApp(tester, server);
+      await tapTab(tester, '귤멍');
+      final one = find.widgetWithText(ChoiceChip, '1분');
+      await tester.ensureVisible(one);
+      await settle(tester);
+      await tester.tap(one);
+      await tester.pump();
+      expect(find.text('1:00'), findsOneWidget);
+      await tester.tap(find.text('시작'));
+      await tester.pump(); // 시계가 이 화면부터 0초
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('들이쉬고'), findsWidgets);
+      await tester.pump(const Duration(seconds: 4));
+      expect(find.text('내쉬고'), findsWidgets);
+      expect(find.text('남은 시간 0:55'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 55));
+      await tester.pump();
+      expect(find.text('1분 동안 쉬었어요. 잘했어요.'), findsOneWidget);
+      expect(find.text('시작'), findsOneWidget);
+    });
+  });
+
+  group('제주 소리 (소리 없는 가짜 플레이어)', () {
+    test('고르면 만든 WAV 를 되풀이해 틀고, 같은 것을 다시 누르면 끈다', () async {
+      final player = FakeLoopPlayer();
+      final sound = SoundController(player: player);
+      await sound.choose(SoundKind.rain);
+      expect(sound.playing, SoundKind.rain);
+      expect(String.fromCharCodes(player.lastWav!.sublist(0, 4)), 'RIFF');
+      expect(player.calls, ['play 0.4']);
+      sound.setVolume(0.7);
+      await sound.choose(SoundKind.rain);
+      expect(sound.playing, isNull);
+      expect(player.calls, ['play 0.4', 'volume 0.7', 'stop']);
+      sound.dispose();
+      expect(player.calls.last, 'dispose');
+    });
+
+    test('소리를 못 내는 기기면 앱이 멈추지 않고 안내', () async {
+      final sound = SoundController(player: FakeLoopPlayer()..broken = true);
+      await sound.choose(SoundKind.wave);
+      expect(sound.playing, isNull);
+      expect(sound.failed, isTrue);
+    });
+  });
+}

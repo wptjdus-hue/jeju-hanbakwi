@@ -7,6 +7,7 @@ import '../format.dart';
 import '../i18n/i18n.dart';
 import '../links.dart';
 import '../map_points.dart';
+import '../screens/care_screen.dart';
 import '../screens/spot_detail_screen.dart';
 import '../screens/stay_detail_screen.dart';
 import '../screens/wellness_detail_screen.dart';
@@ -18,6 +19,7 @@ import '../theme.dart';
       MapKind.stay => (color: AppColors.pinStay, emoji: '🛏️'),
       MapKind.place => (color: AppColors.pinPlace, emoji: '☕'),
       MapKind.spot => (color: AppColors.pinSpot, emoji: '📍'),
+      MapKind.care => (color: AppColors.pinCare, emoji: '💜'),
     };
 
 /// 지도로 보기: 종류 칩(켜고 끄기) + 지도 + 안내. 홈(작게, '크게 보기')과 지도 화면(크게)이 함께 씁니다.
@@ -35,7 +37,7 @@ class MapExplorer extends StatelessWidget {
       listenable: controller,
       builder: (context, _) {
         // 핀 이름은 지금 언어로 (데이터 번역이 없으면 한국어)
-        const kindKey = {MapKind.program: 'programs', MapKind.stay: 'stays', MapKind.place: 'places', MapKind.spot: 'spots'};
+        const kindKey = {MapKind.program: 'programs', MapKind.stay: 'stays', MapKind.place: 'places', MapKind.spot: 'spots', MapKind.care: 'care'};
         final all = controller.allPoints((kind, id, title) => s.contentOf(kindKey[kind]!, id)?.title ?? title);
         final counts = countByKind(all);
         final points = filterPoints(all, controller.shown);
@@ -215,6 +217,9 @@ class WellnessMap extends StatelessWidget {
       case MapKind.place:
         final link = mapsLink(p.lat, p.lng);
         if (link != null) openLink(link);
+      case MapKind.care:
+        // 상담센터는 전화 · 안내가 모인 마음 돌봄 화면으로 (웹과 같음)
+        CareScreen.open(context);
     }
   }
 }

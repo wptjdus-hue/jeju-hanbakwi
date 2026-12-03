@@ -168,6 +168,29 @@ Map<String, dynamic> courseJson() => {
       'notice': '학습용 결과물입니다.',
     };
 
+Map<String, dynamic> careJson() => {
+      'hotlines': [
+        {'code': 'emergency', 'number': '119', 'label': '생명이 위급할 때', 'hours': '24시간'},
+        {'code': 'suicide', 'number': '109', 'label': '자살예방 상담전화', 'hours': '24시간'},
+        {'code': 'crisis', 'number': '1577-0199', 'label': '정신건강 위기상담', 'hours': '24시간'},
+        {'code': 'youth', 'number': '1388', 'label': '청소년 상담', 'hours': null},
+      ],
+      'centers': [
+        {
+          'id': 1, 'source_id': 'C001', 'kind': 'mental', 'title': '제주특별자치도 광역정신건강복지센터',
+          'address': '제주시 아란13길 15', 'lat': 33.46694, 'lng': 126.54539, 'tel': '064-717-3000',
+          'homepage': 'http://jejumind.or.kr', 'note': '제주 전체를 맡는 센터',
+        },
+        {
+          'id': 2, 'source_id': 'C002', 'kind': 'youth', 'title': '제주특별자치도 청소년상담복지센터',
+          'address': null, 'lat': null, 'lng': null, 'tel': '064-759-9951', 'homepage': null, 'note': null,
+        },
+      ],
+      'notice': '진단을 하지 않는 안내 정보입니다.',
+      'verified_on': '2026-12-02',
+      'sources': ['https://www.mohw.go.kr'],
+    };
+
 // ---------- 가짜 서버 ----------
 
 /// 진짜 ApiClient 에 가짜 http 를 꽂은 서버. 받은 요청을 [requests] 에 남깁니다.
@@ -201,6 +224,7 @@ class FakeServer {
     if (path == '/wellness/products') return (200, pageJson([productJson()]));
     if (path == '/wellness/needs') return (200, needsJson());
     if (path == '/wellness/course') return (200, courseJson());
+    if (path == '/care') return (200, careJson());
     if (path.startsWith('/wellness/')) return (200, programJson(id: int.parse(path.split('/').last)));
     return (404, {'detail': '없음'});
   }

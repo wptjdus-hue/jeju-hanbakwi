@@ -11,6 +11,7 @@ import '../widgets/badges.dart';
 import '../widgets/net_image.dart';
 import '../widgets/spot_card.dart';
 import 'detail_scaffold.dart';
+import 'explore_screen.dart';
 
 /// 관광지 상세: 큰 사진 → 분류 · 지역 · 실내/실외 → 제목 → 한 줄 소개 → 태그 → 소개 글 → 주소 (웹 /spots/[id])
 class SpotDetailScreen extends StatefulWidget {
@@ -44,7 +45,6 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
       failedTitle: s.t('spot.not_found'),
       builder: (spot) {
         final text = spotText(s, spot);
-        final shell = AppScope.of(context).shell;
         return [
           NetImage(url: spot.imageUrl, tone: fallbackTone(spot.themeTags), aspectRatio: 16 / 9, radius: AppRadius.card),
           // 공개 라이선스(CC BY 등) 사진은 저작자 · 라이선스를 보여 줘야 쓸 수 있습니다. 원본 쪽으로 가는 링크도 함께 (웹과 같음)
@@ -73,10 +73,7 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
               for (final tag in spot.themeTags)
                 // 태그를 누르면 그 테마로 탐색합니다.
                 InkWell(
-                  onTap: () {
-                    Navigator.of(context).popUntil((r) => r.isFirst);
-                    shell.goExplore(theme: tag);
-                  },
+                  onTap: () => ExploreScreen.open(context, theme: tag),
                   child: Pill('#${s.label('theme', tag)}'),
                 ),
             ]),
