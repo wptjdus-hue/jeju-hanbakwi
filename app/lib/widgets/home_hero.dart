@@ -1,27 +1,47 @@
 // 홈 표지: "숨 고르러, 제주" (웹의 HomeHero)
-//   배경  제주 자연 사진(숲 · 바다 · 오름 · 차밭) — 칩으로 분위기를 바꾸면 사진이 부드럽게 바뀝니다
+//   배경  한눈에 제주인 자연 풍경 — 칩으로 분위기를 바꾸면 사진이 부드럽게 바뀝니다 (웹과 같은 사진)
 //   가운데 숨 쉬는 원 — 4초 들이쉬고 6초 내쉬는 박자로 커졌다 작아집니다
 //   버튼  쉼 찾기 · 맞춤 코스 · 지도
-// 처음 분위기는 지금 달로 고릅니다(format.dart 의 moodForMonth). 사진은 Unsplash 무료 라이선스.
+// 처음 분위기는 지금 달로 고릅니다(format.dart 의 moodForMonth).
+// 사진은 위키미디어 공용의 공개 라이선스(CC BY-SA)라, 지금 보이는 사진의 저작자 · 라이선스를 보여 주고 누르면 원본이 열립니다.
 
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
 import '../format.dart';
 import '../i18n/i18n.dart';
+import '../links.dart';
 import '../models/wellness.dart';
 import '../motion.dart';
 import '../theme.dart';
 import 'motion.dart';
 import 'net_image.dart';
 
-String _photo(String id) => 'https://images.unsplash.com/photo-$id?w=1200&q=70&auto=format&fit=crop';
+const _commons = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/';
+const _file = 'https://commons.wikimedia.org/wiki/File:';
 
+/// 분위기 → (사진, 저작자 · 라이선스, 원본). 휴대폰이라 가로 1280px 사진을 씁니다.
 const _moodPhotos = {
-  'forest': '1673963853464-516106d51635', // 안개 낀 숲길
-  'sea': '1613186448181-7ba25cc0ff2a', // 해 질 녘 바다와 섬
-  'oreum': '1724078715426-4655c0087e8e', // 초록 오름 능선
-  'tea': '1593335663758-4da70281a917', // 녹차밭
+  'forest': ( // 한라산 어리목 탐방로, 해 질 녘 숲
+    url: '${_commons}5/56/Wooden_staircase_steps_in_the_forest_of_Hallasan_Park_Eorimok_Trail_at_dusk_on_Jeju_Island_in_South_Korea.jpg/1280px-Wooden_staircase_steps_in_the_forest_of_Hallasan_Park_Eorimok_Trail_at_dusk_on_Jeju_Island_in_South_Korea.jpg',
+    credit: 'Basile Morin · CC BY-SA 4.0',
+    source: '${_file}Wooden_staircase_steps_in_the_forest_of_Hallasan_Park_Eorimok_Trail_at_dusk_on_Jeju_Island_in_South_Korea.jpg',
+  ),
+  'sea': ( // 협재해수욕장과 비양도
+    url: '${_commons}2/2e/Hyeopjae_Beach_Scenery.jpg/1280px-Hyeopjae_Beach_Scenery.jpg',
+    credit: 'Lcarrion88 · CC BY-SA 4.0',
+    source: '${_file}Hyeopjae_Beach_Scenery.jpg',
+  ),
+  'oreum': ( // 하늘에서 본 성산일출봉
+    url: '${_commons}6/61/Seongsan_Ilchulbong_from_the_air.jpg/1280px-Seongsan_Ilchulbong_from_the_air.jpg',
+    credit: 'Korea.net / Korean Culture and Information Service · CC BY-SA 2.0',
+    source: '${_file}Seongsan_Ilchulbong_from_the_air.jpg',
+  ),
+  'tea': ( // 새벽빛 성산일출봉 — 겨울 아침의 고요함
+    url: '${_commons}f/f4/Sunrise_with_Seongsan_Ilchulbong.jpg/1280px-Sunrise_with_Seongsan_Ilchulbong.jpg',
+    credit: 'Sukkim1996 · CC BY-SA 4.0',
+    source: '${_file}Sunrise_with_Seongsan_Ilchulbong.jpg',
+  ),
 };
 
 class HomeHero extends StatefulWidget {
@@ -51,18 +71,18 @@ class _HomeHeroState extends State<HomeHero> {
             Positioned.fill(
               child: AnimatedOpacity(
                 opacity: mood == _mood ? 1 : 0,
-                duration: const Duration(milliseconds: 900),
-                child: NetImage(url: _photo(_moodPhotos[mood]!), tone: toneForCategory(mood), aspectRatio: 1),
+                duration: const Duration(milliseconds: 1600),
+                child: NetImage(url: _moodPhotos[mood]!.url, tone: toneForCategory(mood), aspectRatio: 1),
               ),
             ),
-          // 글씨가 잘 읽히도록 아래쪽을 어둡게
+          // 은은하게: 아래쪽만 깊게 어둡게 (웹과 같은 느낌)
           const Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
-                  colors: [Color(0xC0000000), Color(0x59000000), Color(0x33000000)],
+                  colors: [Color(0xB3000000), Color(0x33000000), Color(0x1A000000)],
                 ),
               ),
             ),
@@ -74,8 +94,15 @@ class _HomeHeroState extends State<HomeHero> {
               children: [
                 Center(child: _BreathingCircle(inhale: s.t('hero.inhale'), exhale: s.t('hero.exhale'), label: s.t('hero.breath_label'))),
                 const SizedBox(height: 22),
+                Text('JEJU · WELLNESS', style: white.copyWith(fontSize: 11, letterSpacing: 3.5, color: Colors.white70)),
+                const SizedBox(height: 6),
                 Text(s.t('brand.greeting'),
-                    style: white.copyWith(fontSize: 34, fontWeight: FontWeight.w800, height: 1.15)),
+                    style: white.copyWith(
+                        fontFamily: AppText.serif,
+                        fontFamilyFallback: AppText.serifFallback,
+                        fontSize: 34,
+                        fontWeight: FontWeight.w600,
+                        height: 1.2)),
                 const SizedBox(height: 8),
                 Text(s.t('brand.sub'), style: white.copyWith(fontSize: 15, color: Colors.white.withValues(alpha: 0.9))),
                 const SizedBox(height: 18),
@@ -100,23 +127,42 @@ class _HomeHeroState extends State<HomeHero> {
                 const SizedBox(height: 6),
                 Wrap(spacing: 6, runSpacing: 6, children: [
                   for (final mood in wellnessCategories)
-                    ChoiceChip(
-                      label: Text(s.t('category.$mood')),
+                    // 작은 알약 버튼: 고른 것은 흰 바탕, 나머지는 테두리만 (웹 표지와 같은 은은한 모양)
+                    Semantics(
+                      button: true,
                       selected: mood == _mood,
-                      onSelected: (_) => setState(() => _mood = mood),
-                      backgroundColor: Colors.black26,
-                      selectedColor: Colors.white,
-                      side: BorderSide.none,
-                      labelStyle: TextStyle(
-                        fontFamily: 'Pretendard',
-                        fontSize: 12,
-                        color: mood == _mood ? AppColors.ink : Colors.white,
+                      child: GestureDetector(
+                        onTap: () => setState(() => _mood = mood),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 250),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                          decoration: BoxDecoration(
+                            color: mood == _mood ? Colors.white.withValues(alpha: 0.92) : Colors.transparent,
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
+                            border: Border.all(color: mood == _mood ? Colors.transparent : Colors.white.withValues(alpha: 0.35)),
+                          ),
+                          child: Text(
+                            s.t('category.$mood'),
+                            style: TextStyle(
+                              fontFamily: 'Pretendard',
+                              fontSize: 12,
+                              fontWeight: mood == _mood ? FontWeight.w700 : FontWeight.w400,
+                              color: mood == _mood ? AppColors.ink : Colors.white.withValues(alpha: 0.9),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                 ]),
                 const SizedBox(height: 10),
-                Text('${s.t('brand.author', {'name': Brand.author})} · ${s.t('hero.photo')}',
-                    style: white.copyWith(fontSize: 11, color: Colors.white60)),
+                // 지금 보이는 사진의 출처. 누르면 원본(위키미디어 공용)이 열립니다.
+                GestureDetector(
+                  onTap: () => openLink(_moodPhotos[_mood]!.source),
+                  child: Text(
+                    '${s.t('brand.author', {'name': Brand.author})} · ${s.t('common.photo', {'credit': _moodPhotos[_mood]!.credit})}',
+                    style: white.copyWith(fontSize: 11, color: Colors.white60),
+                  ),
+                ),
               ],
             ),
           ),
@@ -136,9 +182,9 @@ class _GlassButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return OutlinedButton.icon(
       style: ButtonStyle(
-        backgroundColor: WidgetStatePropertyAll(Colors.white.withValues(alpha: 0.15)),
+        backgroundColor: WidgetStatePropertyAll(Colors.white.withValues(alpha: 0.06)),
         foregroundColor: const WidgetStatePropertyAll(Colors.white),
-        side: const WidgetStatePropertyAll(BorderSide(color: Colors.white60)),
+        side: WidgetStatePropertyAll(BorderSide(color: Colors.white.withValues(alpha: 0.4))),
       ),
       onPressed: onPressed,
       icon: Icon(icon, size: 17),

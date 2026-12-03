@@ -39,9 +39,9 @@ class FallbackArt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (colors, icon) = switch (tone) {
-      'sea' => (const [Color(0xFFCCEFEA), Color(0xFF7CC8BF)], Icons.waves),
-      'green' => (const [Color(0xFFDDEFD2), Color(0xFF9CCB8A)], Icons.park),
-      _ => (const [Color(0xFFFFE4CF), Color(0xFFF3D7B5)], Icons.wb_sunny_outlined),
+      'sea' => (const [Color(0xFFE2EBEC), Color(0xFFB8CED1)], Icons.waves),
+      'green' => (const [Color(0xFFE6ECE5), Color(0xFFBCCFC2)], Icons.park),
+      _ => (const [Color(0xFFF6ECDD), Color(0xFFE7D1B2)], Icons.wb_sunny_outlined),
     };
     return Container(
       width: double.infinity,

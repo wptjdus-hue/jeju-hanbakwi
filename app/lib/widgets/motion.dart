@@ -108,7 +108,7 @@ class _LiftOnHoverState extends State<LiftOnHover> {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF1F2A27).withValues(alpha: on ? 0.3 : 0),
+              color: const Color(0xFF23302B).withValues(alpha: on ? 0.3 : 0),
               blurRadius: 28,
               offset: const Offset(0, 14),
               spreadRadius: -14,
