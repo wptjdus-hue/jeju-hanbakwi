@@ -59,31 +59,31 @@ class _GyulPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     // 몸통 · 반짝임
-    canvas.drawCircle(const Offset(32, 37), 24, fill(0xFFF08A2C));
+    canvas.drawCircle(const Offset(32, 37), 24, fill(0xFFE49A5A));
     canvas.save();
     canvas.translate(22.5, 27);
     canvas.rotate(-32 * 3.1415926535 / 180);
-    canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: 14, height: 8), fill(0xFFFFC27A, 0.75));
+    canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: 14, height: 8), fill(0xFFF6CF9F, 0.75));
     canvas.restore();
 
     // 꼭지 · 잎 · 잎맥
-    canvas.drawLine(const Offset(32, 14), const Offset(32, 10), stroke(0xFF7A5230, 2.6));
+    canvas.drawLine(const Offset(32, 14), const Offset(32, 10), stroke(0xFF6B4E35, 2.6));
     final leaf = Path()
       ..moveTo(33, 11)
       ..cubicTo(37, 3.5, 47, 3, 51, 7.5)
       ..cubicTo(46.5, 12.5, 38.5, 13.5, 33, 11)
       ..close();
-    canvas.drawPath(leaf, fill(0xFF2F6B4F));
-    canvas.drawPath(Path()..moveTo(35, 10.5)..cubicTo(40, 8.5, 44.5, 7.8, 48.5, 7.8), stroke(0xFF6FAF86, 1.3));
+    canvas.drawPath(leaf, fill(0xFF34584A));
+    canvas.drawPath(Path()..moveTo(35, 10.5)..cubicTo(40, 8.5, 44.5, 7.8, 48.5, 7.8), stroke(0xFF8DB39F, 1.3));
 
     // 편히 감은 눈 · 볼 · 작은 입
     for (final x in [20.5, 35.5]) {
-      canvas.drawPath(Path()..moveTo(x, 37)..quadraticBezierTo(x + 4, 40.5, x + 8, 37), stroke(0xFF1F2A27, 2.6));
+      canvas.drawPath(Path()..moveTo(x, 37)..quadraticBezierTo(x + 4, 40.5, x + 8, 37), stroke(0xFF2A332F, 2.2));
     }
     for (final x in [18.5, 45.5]) {
-      canvas.drawOval(Rect.fromCenter(center: Offset(x, 43.5), width: 7.2, height: 4.6), fill(0xFFE4572E, 0.4));
+      canvas.drawOval(Rect.fromCenter(center: Offset(x, 43.5), width: 7.2, height: 4.6), fill(0xFFD8664A, 0.28));
     }
-    canvas.drawOval(Rect.fromCenter(center: const Offset(32, 46), width: 4.2, height: 3.4), fill(0xFF1F2A27));
+    canvas.drawOval(Rect.fromCenter(center: const Offset(32, 46), width: 4.2, height: 3.4), fill(0xFF2A332F));
     canvas.restore();
   }
 
