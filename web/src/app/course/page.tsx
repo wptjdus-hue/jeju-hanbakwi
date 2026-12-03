@@ -80,23 +80,23 @@ function CourseBuilder() {
   return (
     <div className="space-y-8">
       {/* 머리말 */}
-      <section className="overflow-hidden rounded-card bg-linear-to-br from-emerald-700 via-teal-700 to-cyan-800 px-6 py-8 text-white">
-        <p className="flex items-center gap-1.5 text-xs font-semibold tracking-widest text-emerald-100">
+      <section className="overflow-hidden rounded-card bg-linear-to-br from-primary-dark via-primary to-secondary px-6 py-8 text-white">
+        <p className="flex items-center gap-1.5 text-xs font-semibold tracking-widest text-white/75">
           <Leaf size={14} aria-hidden="true" />
           {t("topic.title")}
         </p>
         <h1 className="title-page mt-2">{t("course.h1")}</h1>
-        <p className="mt-2 max-w-xl text-sm text-emerald-50/90">
+        <p className="mt-2 max-w-xl text-sm text-white/85">
           {t("course.lead")}
         </p>
       </section>
 
       {fromNeeds ? (
-        <p className="rounded-card border border-violet-200 bg-violet-50 p-4 text-sm text-violet-900">
+        <p className="rounded-card border border-plum/25 bg-plum/10 p-4 text-sm text-plum">
           {t("course.from_needs")}
         </p>
       ) : (
-        <Link href="/needs" className="block rounded-card border border-violet-200 bg-violet-50 p-4 text-sm text-violet-900 hover:bg-violet-100">
+        <Link href="/needs" className="block rounded-card border border-plum/25 bg-plum/10 p-4 text-sm text-plum hover:bg-plum/15">
           {t("course.to_needs")}
         </Link>
       )}
@@ -240,8 +240,8 @@ function CourseBuilder() {
             {t("course.result", { n: course.steps.length })}
           </h2>
 
-          <div className={`${card} space-y-1.5 bg-emerald-50/60 p-4`}>
-            <p className="text-sm font-semibold text-emerald-800">{t("course.understood")}</p>
+          <div className={`${card} space-y-1.5 bg-primary/5 p-4`}>
+            <p className="text-sm font-semibold text-primary">{t("course.understood")}</p>
             <ul className="space-y-1 text-sm text-ink">
               {course.understood.map((note, i) => (
                 <li key={note}>· {server(course.understood_codes?.[i], note)}</li>

@@ -86,3 +86,14 @@
 | 카멜리아힐 (`S018`) | 골뱅이 · CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Waterfall,_Camellia_Hill,_Jeju_(%ED%8F%AD%ED%8F%AC,_%EC%A0%9C%EC%A3%BC_%EC%B9%B4%EB%A9%9C%EB%A6%AC%EC%95%84%ED%9E%90)_-_panoramio.jpg) |
 | 동문재래시장 (`S019`) | thddbwnd · CC BY 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_dongmun_market_4.JPG) |
 | 흑돼지거리 (`S059`) | eommina · CC0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_BBQ.jpg) |
+
+## 홈 표지 사진 (`web/src/components/HomeHero.tsx`)
+
+표지 아래에 지금 보이는 사진의 저작자 · 라이선스를 원본 링크와 함께 보여 줍니다. 위키미디어 공용 가로 1920px 사진 주소를 그대로 씁니다.
+
+| 분위기 | 사진 | 저작자 · 라이선스 | 원본 |
+|---|---|---|---|
+| 숲 | 한라산 어리목 탐방로, 해 질 녘 | Basile Morin · CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Wooden_staircase_steps_in_the_forest_of_Hallasan_Park_Eorimok_Trail_at_dusk_on_Jeju_Island_in_South_Korea.jpg) |
+| 바다 | 협재해수욕장과 비양도 | Lcarrion88 · CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Hyeopjae_Beach_Scenery.jpg) |
+| 오름 | 하늘에서 본 성산일출봉 | Korea.net / Korean Culture and Information Service · CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_from_the_air.jpg) |
+| 차·온천·스파 (겨울 기본) | 새벽빛 성산일출봉 | Sukkim1996 · CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Sunrise_with_Seongsan_Ilchulbong.jpg) |

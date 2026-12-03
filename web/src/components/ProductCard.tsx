@@ -18,7 +18,7 @@ export function ProductCard({ product, reason, className = "" }: { product: Well
       <SpotImage imageUrl={product.image_url} title={title} tags={[]} className="aspect-4/3 w-full" />
       <div className="space-y-1.5 p-4">
         <div className="flex items-center gap-2 text-xs text-muted">
-          <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-pill bg-fuchsia-50 px-2.5 py-0.5 font-semibold text-fuchsia-800">
+          <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-pill bg-plum/10 px-2.5 py-0.5 font-semibold text-plum">
             <Home size={12} aria-hidden="true" />
             {t(`pkind.${product.kind}`)}
           </span>
@@ -30,7 +30,7 @@ export function ProductCard({ product, reason, className = "" }: { product: Well
           )}
         </div>
         <h3 className="font-bold">{title}</h3>
-        {reason && <p className="text-sm text-fuchsia-800">💜 {reason}</p>}
+        {reason && <p className="text-sm text-plum">💜 {reason}</p>}
         <p className="line-clamp-1 text-sm text-muted">{overview}</p>
         <p className="flex items-start gap-1 text-xs text-muted">
           <Sparkles size={12} className="mt-0.5 shrink-0" aria-hidden="true" />

@@ -59,11 +59,11 @@ function StayDetail({ s }: { s: WellnessStayDetail }) {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="inline-flex items-center gap-1 rounded-pill bg-amber-50 px-3 py-1 font-semibold text-amber-800">
+            <span className="inline-flex items-center gap-1 rounded-pill bg-accent/10 px-3 py-1 font-semibold text-accent-dark">
               <BedDouble size={14} aria-hidden="true" />
               {text.type}
             </span>
-            <span className="rounded-pill bg-teal-50 px-3 py-1 font-semibold text-secondary">#{t(`category.${s.category}`)}</span>
+            <span className="rounded-pill bg-secondary/10 px-3 py-1 font-semibold text-secondary">#{t(`category.${s.category}`)}</span>
             <PartyBadge party={s.party} />
             {s.rating !== null && (
               <span className="inline-flex items-center gap-1 text-muted">

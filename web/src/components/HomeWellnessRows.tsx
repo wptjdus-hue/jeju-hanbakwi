@@ -51,7 +51,7 @@ export function HomeWellnessRows() {
   const { t } = useI18n();
 
   return (
-    <div className="space-y-8 rounded-card bg-emerald-50/50 p-4 ring-1 ring-emerald-100 md:p-5">
+    <div className="space-y-8 rounded-card bg-surface p-5 ring-1 ring-line md:p-7">
       <div className="space-y-2">
         <h2 className="title-section">{t("home.who_title")}</h2>
         <p className="text-sm text-muted">{t("home.who_desc")}</p>

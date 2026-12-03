@@ -148,7 +148,7 @@ function CenterCard({ center: c }: { center: CareCenter }) {
   return (
     <li className="space-y-2 rounded-card border border-line bg-surface p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-pill bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-secondary">{t(`care.kind.${c.kind}`)}</span>
+        <span className="rounded-pill bg-secondary/10 px-2.5 py-0.5 text-xs font-semibold text-secondary">{t(`care.kind.${c.kind}`)}</span>
         <h3 className="font-bold">{title}</h3>
       </div>
       {note && <p className="text-sm text-muted">{note}</p>}

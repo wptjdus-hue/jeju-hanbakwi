@@ -6,9 +6,9 @@ import { Mountain, Sun, Waves, type LucideIcon } from "lucide-react";
 import { pickFallbackTone, type FallbackTone } from "@/lib/format";
 
 const TONES: Record<FallbackTone, { bg: string; Icon: LucideIcon }> = {
-  sea: { bg: "bg-linear-to-br from-teal-100 to-cyan-300 text-teal-700", Icon: Waves },
-  green: { bg: "bg-linear-to-br from-lime-100 to-emerald-300 text-emerald-800", Icon: Mountain },
-  sand: { bg: "bg-linear-to-br from-orange-100 to-amber-200 text-orange-700", Icon: Sun },
+  sea: { bg: "bg-linear-to-br from-[#e2ebec] to-[#b8ced1] text-secondary", Icon: Waves },
+  green: { bg: "bg-linear-to-br from-[#e6ece5] to-[#bccfc2] text-primary", Icon: Mountain },
+  sand: { bg: "bg-linear-to-br from-[#f6ecdd] to-[#e7d1b2] text-accent-dark", Icon: Sun },
 };
 
 type Props = {

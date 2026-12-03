@@ -10,11 +10,11 @@ export const DEFAULT_SHOWN: MapKind[] = ["program", "stay", "place", "spot"];
 
 /** 핀 색과 그림 (지도 · 범례가 함께 씁니다). 색은 globals.css 의 숲 · 바다 · 감귤 · 현무암 톤과 같습니다. */
 export const PIN_STYLE: Record<MapKind, { color: string; emoji: string }> = {
-  program: { color: "#2f6b4f", emoji: "🌿" }, // 숲 초록 (primary)
-  stay: { color: "#1d6f7a", emoji: "🛏️" }, // 바다 청록 (secondary)
-  place: { color: "#e07a2e", emoji: "☕" }, // 감귤 (accent)
+  program: { color: "#34584a", emoji: "🌿" }, // 깊은 숲 (primary)
+  stay: { color: "#3e6e73", emoji: "🛏️" }, // 잔잔한 바다 (secondary)
+  place: { color: "#c98545", emoji: "☕" }, // 부드러운 감귤 (accent)
   spot: { color: "#5b6560", emoji: "📍" }, // 현무암 회색
-  care: { color: "#7c5aa6", emoji: "💜" }, // 마음 돌봄 (쉼 찾기의 상담 안내와 같은 보라)
+  care: { color: "#7d6a9a", emoji: "💜" }, // 마음 돌봄 (쉼 찾기의 상담 안내와 같은 보라)
 };
 
 export type MapPoint = {

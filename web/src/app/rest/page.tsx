@@ -18,7 +18,7 @@ export default function RestPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-8">
       <header className="space-y-2 text-center">
-        <p className="inline-flex items-center gap-1.5 rounded-pill bg-orange-50 px-3 py-1 text-sm font-semibold text-orange-700">
+        <p className="inline-flex items-center gap-1.5 rounded-pill bg-accent/10 px-3 py-1 text-sm font-semibold text-accent-dark">
           <LogoMark size={20} />
           {t("rest.title")}
         </p>

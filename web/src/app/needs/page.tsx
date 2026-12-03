@@ -39,13 +39,13 @@ export default function NeedsPage() {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-card bg-linear-to-br from-indigo-700 via-violet-700 to-fuchsia-700 px-6 py-8 text-white">
-        <p className="flex items-center gap-1.5 text-xs font-semibold tracking-widest text-violet-100">
+      <section className="rounded-card bg-linear-to-br from-[#4a4566] via-plum to-[#8a7397] px-6 py-8 text-white">
+        <p className="flex items-center gap-1.5 text-xs font-semibold tracking-widest text-white/75">
           <Search size={14} aria-hidden="true" />
           {t("topic.title")}
         </p>
         <h1 className="title-page mt-2">{t("needs.h1")}</h1>
-        <p className="mt-2 max-w-xl text-sm text-violet-50/90">{t("needs.lead")}</p>
+        <p className="mt-2 max-w-xl text-sm text-white/85">{t("needs.lead")}</p>
         <p className="mt-3 inline-flex items-center gap-1 rounded-pill bg-white/15 px-3 py-1 text-xs">
           <Lock size={12} aria-hidden="true" />
           {t("needs.privacy")}
@@ -64,7 +64,7 @@ export default function NeedsPage() {
                 <label key={q.key} className="block space-y-2">
                   <span className="flex items-baseline justify-between gap-2">
                     <span className="text-sm font-semibold">{t(`needs.q.${q.key}`)}</span>
-                    <span className="shrink-0 text-sm font-bold text-violet-700">{w[form[q.key] - 1]}</span>
+                    <span className="shrink-0 text-sm font-bold text-plum">{w[form[q.key] - 1]}</span>
                   </span>
                   <input
                     type="range"
@@ -74,7 +74,7 @@ export default function NeedsPage() {
                     value={form[q.key]}
                     onChange={(e) => setForm((prev) => ({ ...prev, [q.key]: Number(e.target.value) }))}
                     aria-valuetext={w[form[q.key] - 1]}
-                    className="w-full accent-violet-700"
+                    className="w-full accent-plum"
                   />
                   <span className="flex justify-between text-[11px] text-muted">
                     <span>{w[0]}</span>
@@ -138,13 +138,13 @@ function Result({ result, resultRef }: { result: NeedsResult; resultRef: React.R
   return (
     <section ref={resultRef} aria-label="result" className="scroll-mt-20 space-y-6">
       {result.care && (
-        <div role="note" className="space-y-2 rounded-card border border-violet-200 bg-violet-50 p-5">
-          <p className="flex items-center gap-2 font-bold text-violet-900">
+        <div role="note" className="space-y-2 rounded-card border border-plum/25 bg-plum/10 p-5">
+          <p className="flex items-center gap-2 font-bold text-plum">
             <HeartHandshake size={20} aria-hidden="true" />
             {t("needs.care_title")}
           </p>
-          <p className="text-sm text-violet-900">{t("needs.care_message")}</p>
-          <ul className="space-y-1 text-sm font-semibold text-violet-900">
+          <p className="text-sm text-plum">{t("needs.care_message")}</p>
+          <ul className="space-y-1 text-sm font-semibold text-plum">
             {[t("needs.care_crisis"), t("needs.care_suicide")].map((c) => (
               <li key={c} className="flex items-center gap-1.5">
                 <Phone size={14} aria-hidden="true" />
@@ -153,7 +153,7 @@ function Result({ result, resultRef }: { result: NeedsResult; resultRef: React.R
             ))}
           </ul>
           {/* 가까운 공공 상담센터까지 한 번에 */}
-          <Link href="/care" className="inline-flex items-center gap-1 pt-1 text-sm font-bold text-violet-900 underline underline-offset-2">
+          <Link href="/care" className="inline-flex items-center gap-1 pt-1 text-sm font-bold text-plum underline underline-offset-2">
             {t("needs.care_more")} →
           </Link>
         </div>
@@ -176,7 +176,7 @@ function Result({ result, resultRef }: { result: NeedsResult; resultRef: React.R
                   <span className="text-muted">{g.value}</span>
                 </p>
                 <div className="h-2.5 overflow-hidden rounded-pill bg-line" role="img" aria-label={`${name} ${g.value}`}>
-                  <div className="gauge-fill h-full rounded-pill bg-violet-600" style={{ width: `${g.value}%`, animationDelay: `${i * 0.15}s` }} />
+                  <div className="gauge-fill h-full rounded-pill bg-plum" style={{ width: `${g.value}%`, animationDelay: `${i * 0.15}s` }} />
                 </div>
                 <p className="text-[11px] text-muted">{GAUGE_KEYS[i] ? t(`needs.gauge.${GAUGE_KEYS[i]}_hint`) : g.hint}</p>
               </div>
@@ -198,7 +198,7 @@ function Result({ result, resultRef }: { result: NeedsResult; resultRef: React.R
 
       {/* 집에서 이어 가는 웰니스: 컨디션에 맞춘 제품 */}
       {result.products && result.products.length > 0 && (
-        <section aria-label={t("needs.products_title")} className="space-y-3 rounded-card bg-fuchsia-50/50 p-4 ring-1 ring-fuchsia-100 md:p-5">
+        <section aria-label={t("needs.products_title")} className="space-y-3 rounded-card bg-plum/5 p-4 ring-1 ring-plum/15 md:p-5">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <h3 className="flex items-center gap-2 text-lg font-bold">
@@ -274,7 +274,7 @@ function PickColumn({ title, hint, Icon, picks }: { title: string; hint: string;
         <ol className="space-y-4">
           {picks.map((pick) => (
             <li key={pick.program.id} className="space-y-1.5">
-              <p className="text-sm text-violet-800">💜 {reasonOf(pick)}</p>
+              <p className="text-sm text-plum">💜 {reasonOf(pick)}</p>
               <WellnessCard program={pick.program} />
             </li>
           ))}

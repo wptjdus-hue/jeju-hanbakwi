@@ -13,9 +13,9 @@ import { SpotImage } from "./SpotImage";
 export const FALLBACK_TAGS: Record<string, string[]> = { sea: ["바다"], forest: ["숲"], oreum: ["오름"], tea: [] };
 
 const INTENSITY_TONE: Record<string, string> = {
-  static: "bg-sky-50 text-sky-800",
-  light: "bg-emerald-50 text-emerald-800",
-  active: "bg-orange-50 text-orange-800",
+  static: "bg-secondary/10 text-secondary",
+  light: "bg-primary/10 text-primary",
+  active: "bg-accent/10 text-accent-dark",
 };
 
 /** 프로그램 이름 · 부제 · 소개를 지금 언어로 (번역이 없으면 한국어) */
@@ -45,7 +45,7 @@ export function WellnessCard({ program, className = "" }: { program: WellnessPro
         <SpotImage imageUrl={program.image_url} title={text.title} tags={FALLBACK_TAGS[program.category] ?? []} className="aspect-4/3 w-full" />
         <div className="space-y-1.5 p-4">
           <div className="flex items-center gap-2 text-xs text-muted">
-            <span className="shrink-0 rounded-pill bg-teal-50 px-2.5 py-0.5 font-semibold text-secondary">{t(`category.${program.category}`)}</span>
+            <span className="shrink-0 rounded-pill bg-secondary/10 px-2.5 py-0.5 font-semibold text-secondary">{t(`category.${program.category}`)}</span>
             <span className="truncate">{shortAddress(program.address)}</span>
             {program.rating !== null && (
               <span className="ml-auto inline-flex shrink-0 items-center gap-0.5">

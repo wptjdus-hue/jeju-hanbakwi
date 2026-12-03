@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Noto_Serif_KR } from "next/font/google";
 import "./globals.css";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -11,11 +12,15 @@ export const metadata: Metadata = {
   description: BRAND.description,
 };
 
-export const viewport: Viewport = { themeColor: "#2F6B4F" };
+// 제목 · 슬로건 · 로고 이름용 명조체(Noto Serif KR). Next 가 빌드할 때 받아 우리 사이트에서 함께 내줍니다.
+// 한글 글꼴은 커서 미리 받지 않고(preload: false) 글자가 필요할 때 나눠 받습니다. globals.css 의 --font-serif 가 씁니다.
+const serif = Noto_Serif_KR({ weight: ["500", "600", "700"], preload: false, display: "swap", variable: "--font-noto-serif" });
+
+export const viewport: Viewport = { themeColor: "#34584A" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko">
+    <html lang="ko" className={serif.variable}>
       <head>
         {/* Pretendard 글꼴. 불러오지 못하면 globals.css 의 시스템 글꼴로 대체됩니다. */}
         <link

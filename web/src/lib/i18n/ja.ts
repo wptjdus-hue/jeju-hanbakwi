@@ -379,7 +379,6 @@ export const ja: Dict = {
   "hero.inhale": "吸って",
   "hero.exhale": "吐いて",
   "hero.breath_label": "ひと息：円が大きくなったら吸って、小さくなったらゆっくり吐きましょう",
-  "hero.photo": "写真：Unsplash",
 
   // ---------- 마음 돌봄 · 귤멍 모드 ----------
   "nav.rest": "ぼーっと",

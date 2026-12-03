@@ -24,7 +24,7 @@ export function PlaceCard({ place, className = "" }: { place: WellnessPlace; cla
         <div className="flex items-center gap-2 text-xs text-muted">
           <span
             className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-pill px-2.5 py-0.5 font-semibold ${
-              place.kind === "cafe" ? "bg-rose-50 text-rose-700" : "bg-lime-50 text-lime-800"
+              place.kind === "cafe" ? "bg-accent/10 text-accent-dark" : "bg-primary/10 text-primary"
             }`}
           >
             <KindIcon size={12} aria-hidden="true" />

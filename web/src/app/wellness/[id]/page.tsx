@@ -59,7 +59,7 @@ function ProgramDetail({ p }: { p: WellnessProgram }) {
       {p.image_credit && <p className="-mt-3 text-right text-[11px] text-muted">{t("common.photo", { credit: p.image_credit })}</p>}
 
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <Link href={`/wellness?category=${p.category}`} className="rounded-pill bg-teal-50 px-3 py-1 font-semibold text-secondary hover:underline">
+        <Link href={`/wellness?category=${p.category}`} className="rounded-pill bg-secondary/10 px-3 py-1 font-semibold text-secondary hover:underline">
           #{t(`category.${p.category}`)}
         </Link>
         <ProgramTypeBadge program={p} />

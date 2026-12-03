@@ -379,7 +379,6 @@ export const zh: Dict = {
   "hero.inhale": "吸气",
   "hero.exhale": "呼气",
   "hero.breath_label": "调整呼吸：圆圈变大时吸气，变小时慢慢呼气",
-  "hero.photo": "图片：Unsplash",
 
   // ---------- 마음 돌봄 · 귤멍 모드 ----------
   "nav.rest": "放空",

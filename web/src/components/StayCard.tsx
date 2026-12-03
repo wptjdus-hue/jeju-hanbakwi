@@ -30,7 +30,7 @@ export function StayCard({ stay, className = "" }: { stay: WellnessStay; classNa
         <SpotImage imageUrl={stay.image_url} title={text.title} tags={FALLBACK_TAGS[stay.category] ?? []} className="aspect-4/3 w-full" />
         <div className="space-y-1.5 p-4">
           <div className="flex items-center gap-2 text-xs text-muted">
-            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-pill bg-amber-50 px-2.5 py-0.5 font-semibold text-amber-800">
+            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-pill bg-accent/10 px-2.5 py-0.5 font-semibold text-accent-dark">
               <BedDouble size={12} aria-hidden="true" />
               {text.type}
             </span>

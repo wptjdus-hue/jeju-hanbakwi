@@ -9,7 +9,7 @@ import { SpotImage } from "./SpotImage";
 export function IndoorBadge({ indoor }: { indoor: boolean }) {
   const { t } = useI18n();
   return (
-    <span className="rounded-pill bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-secondary">
+    <span className="rounded-pill bg-secondary/10 px-2.5 py-0.5 text-xs font-semibold text-secondary">
       {indoor ? t("spot.indoor") : t("spot.outdoor")}
     </span>
   );

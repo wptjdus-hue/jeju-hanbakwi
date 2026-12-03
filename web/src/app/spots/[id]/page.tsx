@@ -64,7 +64,7 @@ function SpotDetail({ spot }: { spot: Spot }) {
             <li key={tag}>
               <Link
                 href={`/explore${buildQuery({ theme: tag })}`}
-                className="rounded-pill bg-teal-50 px-3 py-1 text-sm font-medium text-secondary hover:underline"
+                className="rounded-pill bg-secondary/10 px-3 py-1 text-sm font-medium text-secondary hover:underline"
               >
                 #{label("theme", tag)}
               </Link>

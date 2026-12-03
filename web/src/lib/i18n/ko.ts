@@ -379,7 +379,6 @@ export const ko = {
   "hero.inhale": "들이쉬고",
   "hero.exhale": "내쉬고",
   "hero.breath_label": "숨 고르기: 원이 커지면 들이쉬고, 작아지면 천천히 내쉬어요",
-  "hero.photo": "사진: Unsplash",
 
   // ---------- 마음 돌봄 · 귤멍 모드 ----------
   "nav.rest": "귤멍",

@@ -379,7 +379,6 @@ export const en: Dict = {
   "hero.inhale": "Breathe in",
   "hero.exhale": "Breathe out",
   "hero.breath_label": "Catch your breath: breathe in as the circle grows, breathe out slowly as it shrinks",
-  "hero.photo": "Photos: Unsplash",
 
   // ---------- 마음 돌봄 · 귤멍 모드 ----------
   "nav.rest": "Gyulmeong",

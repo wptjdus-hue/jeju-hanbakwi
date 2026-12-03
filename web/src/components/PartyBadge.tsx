@@ -9,7 +9,7 @@ export function PartyBadge({ party }: { party: Party[] }) {
   const { t } = useI18n();
   const Icon = party.includes("group") ? Users : User;
   return (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-indigo-700">
+    <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-secondary">
       <Icon size={13} aria-hidden="true" />
       {PARTIES.filter((p) => party.includes(p.id))
         .map((p) => t(`party.${p.id}`))

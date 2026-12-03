@@ -5,28 +5,34 @@
   @theme 안에 --color-이름 으로 적으면 bg-이름, text-이름, border-이름 처럼 바로 쓸 수 있습니다.
 */
 @theme {
-  /* '숨 고르러, 제주' — 숲 · 바다 · 현무암 · 모래 톤. 감귤색은 강조할 때만 씁니다. */
-  --color-primary: #2f6b4f; /* 숲 초록: 주요 버튼, 선택된 칩, 로고 */
-  --color-primary-dark: #24543d; /* 버튼 눌림·호버 */
-  --color-secondary: #1d6f7a; /* 바다 청록: 태그, 링크 */
-  --color-accent: #e07a2e; /* 감귤: 꼭 눈에 띄어야 하는 곳만 (예: 지도 카페·식당 핀) */
-  --color-ink: #1f2a27; /* 본문 글자 (현무암) */
-  --color-muted: #66706b; /* 보조 글자 */
-  --color-line: #e2e5dd; /* 테두리 */
-  --color-sand: #f5f4ee; /* 페이지 바탕 (모래) */
-  --color-surface: #ffffff; /* 카드 바탕 */
+  /* '숨 고르러, 제주' — 은은하고 차분하게: 깊은 숲 · 잔잔한 바다 · 현무암 · 아이보리. 감귤색은 강조할 때만 씁니다. */
+  --color-primary: #34584a; /* 깊은 숲(소나무) 초록: 주요 버튼, 선택된 칩, 로고 */
+  --color-primary-dark: #284539; /* 버튼 눌림·호버 */
+  --color-secondary: #3e6e73; /* 잔잔한 바다: 태그, 링크 */
+  --color-accent: #c98545; /* 부드러운 감귤: 꼭 눈에 띄어야 하는 곳만 */
+  --color-accent-dark: #8a5a2b; /* 감귤 글씨 (밝은 바탕 위에서도 잘 읽히게) */
+  --color-plum: #6f5d8a; /* 마음 · 쉼 찾기 화면의 은은한 보라 */
+  --color-ink: #23302b; /* 본문 글자 (현무암) */
+  --color-muted: #6e7671; /* 보조 글자 */
+  --color-line: #e7e3da; /* 테두리 */
+  --color-sand: #f7f5f0; /* 페이지 바탕 (아이보리) */
+  --color-surface: #fffefb; /* 카드 바탕 (따뜻한 흰색) */
 
-  --radius-card: 16px;
+  --radius-card: 20px;
   --radius-pill: 999px;
 
   --font-sans: "Pretendard Variable", Pretendard, system-ui, -apple-system, "Segoe UI",
     "Noto Sans KR", "Malgun Gothic", sans-serif;
+  /* 제목 · 슬로건 · 로고 이름용 명조체 (layout.tsx 에서 불러옴). 없으면 기기의 명조체 */
+  --font-serif: var(--font-noto-serif), "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
 }
 
 body {
   background: var(--color-sand);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
 }
 
 /* 키보드로 이동할 때 포커스가 항상 보이게 합니다(접근성). */
@@ -86,7 +92,7 @@ body {
 .card-lift:hover,
 .card-lift:focus-within {
   transform: translateY(-4px);
-  box-shadow: 0 14px 28px -14px rgb(31 42 39 / 0.3);
+  box-shadow: 0 18px 36px -20px rgb(35 48 43 / 0.28);
 }
 .card-lift img {
   transition: transform 0.8s ease;
@@ -152,9 +158,10 @@ body {
   title-section 화면 안 묶음 제목(h2 · 홈의 줄 제목): 20px
 */
 .title-page {
+  font-family: var(--font-serif);
   font-size: 1.5rem;
-  line-height: 2rem;
-  font-weight: 800;
+  line-height: 2.1rem;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 @media (min-width: 48rem) {
@@ -164,9 +171,10 @@ body {
   }
 }
 .title-section {
+  font-family: var(--font-serif);
   font-size: 1.25rem;
-  line-height: 1.75rem;
-  font-weight: 700;
+  line-height: 1.8rem;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 

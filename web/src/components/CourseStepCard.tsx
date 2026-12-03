@@ -9,9 +9,9 @@ import { SpotImage } from "./SpotImage";
 import { FALLBACK_TAGS, useProgramText } from "./WellnessCard";
 
 const SLOT: Record<TimeSlot, { Icon: LucideIcon; tone: string }> = {
-  아침: { Icon: Sunrise, tone: "bg-amber-100 text-amber-800" },
-  낮: { Icon: Sun, tone: "bg-teal-50 text-secondary" },
-  저녁: { Icon: Moon, tone: "bg-indigo-50 text-indigo-700" },
+  아침: { Icon: Sunrise, tone: "bg-accent/10 text-accent-dark" },
+  낮: { Icon: Sun, tone: "bg-secondary/10 text-secondary" },
+  저녁: { Icon: Moon, tone: "bg-plum/10 text-plum" },
 };
 
 export function CourseStepCard({ step, isLast }: { step: CourseStep; isLast: boolean }) {
@@ -67,7 +67,7 @@ export function CourseStepCard({ step, isLast }: { step: CourseStep; isLast: boo
           </h3>
           <p className="text-sm text-muted">{text.sub}</p>
 
-          <p className="rounded-xl bg-teal-50 px-3 py-2 text-sm text-secondary">💚 {reason}</p>
+          <p className="rounded-xl bg-secondary/10 px-3 py-2 text-sm text-secondary">💚 {reason}</p>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
             <span className="inline-flex items-center gap-1">
