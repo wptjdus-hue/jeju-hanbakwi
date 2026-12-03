@@ -22,7 +22,7 @@ describe("브라우저 탭 제목", () => {
     expect(tabTitle("ja", "/nowhere")).toBeNull();
   });
   it("앱의 모든 화면 주소에 제목이 있다", () => {
-    for (const path of ["/", "/explore", "/spots/1", "/needs", "/wellness", "/wellness/1", "/stays", "/stays/1", "/places", "/products", "/course", "/map", "/care", "/rest", "/beauty"]) {
+    for (const path of ["/", "/explore", "/spots/1", "/needs", "/wellness", "/wellness/1", "/stays", "/stays/1", "/places", "/products", "/course", "/map", "/care", "/rest", "/beauty", "/chat"]) {
       expect(tabTitleKey(path), path).not.toBeNull();
     }
   });

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Serif_KR } from "next/font/google";
 import "./globals.css";
+import { ChatButton } from "@/components/ChatButton";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { I18nProvider } from "@/components/I18nProvider";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="mx-auto w-full max-w-6xl px-4 pb-10 pt-6 md:pb-12">{children}</main>
           {/* 하단 탭에 가리지 않게 하는 여백(pb-24)은 이제 맨 아래 Footer 가 가집니다 */}
           <Footer />
+          <ChatButton />
         </I18nProvider>
       </body>
     </html>

@@ -3,6 +3,7 @@
 import { buildQuery } from "./format";
 import type { BeautyKind, WellnessBeautyList } from "./beauty";
 import type { CareInfo, CareKind } from "./care";
+import type { ChatReply, ChatRequest, ChatUsage } from "./chat";
 import type { Spot } from "./types";
 import type {
   Benefit,
@@ -33,10 +34,12 @@ export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:800
 /** 서버가 오류를 돌려줬을 때(또는 서버에 닿지 못했을 때) 던지는 오류. */
 export class ApiError extends Error {
   status: number; // 서버에 닿지 못했으면 0
-  constructor(status: number, message: string) {
+  code?: string; // 서버가 detail.code 로 알려 준 까닭 (예: 챗봇의 free_limit)
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -62,7 +65,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(0, "서버에 연결하지 못했어요. 백엔드(localhost:8000)가 켜져 있는지 확인해 주세요.");
   }
   if (!response.ok) {
-    throw new ApiError(response.status, `요청을 처리하지 못했어요. (오류 ${response.status})`);
+    const detail = await response.json().then((b) => b?.detail).catch(() => null);
+    const code = typeof detail?.code === "string" ? detail.code : undefined;
+    throw new ApiError(response.status, `요청을 처리하지 못했어요. (오류 ${response.status})`, code);
   }
   return (await response.json()) as T;
 }
@@ -127,4 +132,19 @@ export function getCare(params: { kind?: CareKind | null } = {}): Promise<CareIn
 /** 뷰티 · 스파 (마사지 · 에스테틱 · 피부 관리, 종류 · 혼자/단체로 거르기) */
 export function listBeauty(params: { kind?: BeautyKind | null; party?: Party | null } = {}): Promise<WellnessBeautyList> {
   return request<WellnessBeautyList>(`/wellness/beauty${buildQuery({ ...params, size: 50 })}`);
+}
+
+// 챗봇 머리글: 기기 id(무료 횟수 세기) + 있으면 본인 Gemini 키
+function chatHeaders(clientId: string, ownKey?: string | null): Record<string, string> {
+  return ownKey ? { "X-Client-Id": clientId, "X-Gemini-Key": ownKey } : { "X-Client-Id": clientId };
+}
+
+/** 귤멍 쉼 도우미에게 묻기 (POST /chat) */
+export function sendChat(body: ChatRequest, clientId: string, ownKey?: string | null): Promise<ChatReply> {
+  return request<ChatReply>("/chat", { method: "POST", body: JSON.stringify(body), headers: chatHeaders(clientId, ownKey) });
+}
+
+/** 남은 무료 질문 수 (GET /chat/usage) */
+export function getChatUsage(clientId: string): Promise<ChatUsage> {
+  return request<ChatUsage>("/chat/usage", { headers: chatHeaders(clientId) });
 }

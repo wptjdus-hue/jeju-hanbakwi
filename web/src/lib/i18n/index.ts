@@ -77,6 +77,7 @@ const TAB_ROUTES: [RegExp, MessageKey][] = [
   [/^\/map\/?$/, "tab.map"],
   [/^\/care\/?$/, "tab.care"],
   [/^\/beauty\/?$/, "tab.beauty"],
+  [/^\/chat\/?$/, "tab.chat"],
   [/^\/rest\/?$/, "tab.rest"],
 ];
 
