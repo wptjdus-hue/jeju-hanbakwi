@@ -108,6 +108,36 @@ void main() {
       expect((loop.first - loop.last).abs(), lessThanOrEqualTo(maxStep));
     });
 
+    double rmsOf(Float64List x, int from, int to) {
+      var s = 0.0;
+      for (var i = from; i < to; i++) {
+        s += x[i] * x[i];
+      }
+      return math.sqrt(s / (to - from));
+    }
+
+    test('물결은 찰랑이 있어 조용한 때와 큰 때가 나뉘고, 비는 고르다 (웹과 같음)', () {
+      double spread(Float64List x) {
+        final parts = [for (var k = 0; k < 24; k++) rmsOf(x, k * x.length ~/ 24, (k + 1) * x.length ~/ 24)];
+        return parts.reduce(math.max) / parts.reduce(math.min);
+      }
+
+      expect(spread(makeLoop(SoundKind.wave, sampleRate: 8000, random: math.Random(4))), greaterThan(2));
+      expect(spread(makeLoop(SoundKind.rain, sampleRate: 8000, random: math.Random(4))), lessThan(1.6));
+    });
+
+    test('새소리 · 물방울(addTone)은 정한 자리에만, 천천히 오가는 값은 범위 안 · 끝이 처음과 이어짐', () {
+      final out = Float64List(8000);
+      addTone(out, 8000, 0.5, 0.1, 3000, 3500, 1);
+      expect(out.sublist(0, 4000).every((v) => v == 0), isTrue);
+      expect(rmsOf(out, 4000, 4800), greaterThan(0.2));
+      expect(out.sublist(4800).every((v) => v == 0), isTrue);
+
+      final s = smoothNoise(1000, 100, 0.2, 1, math.Random(5));
+      expect(s.every((v) => v >= 0.2 - 1e-9 && v <= 1 + 1e-9), isTrue);
+      expect((s.first - s.last).abs(), lessThan(0.05));
+    });
+
     test('WAV 머리글: RIFF · 16비트 모노 · 길이', () {
       final wav = toWav(Float64List.fromList([0, 1, -1]), sampleRate: 8000);
       final b = ByteData.sublistView(wav);

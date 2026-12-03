@@ -1,19 +1,19 @@
 // 제주 소리: 녹음 파일 없이 앱이 소리를 직접 만듭니다 → 저작권 걱정 없고 파일도 필요 없습니다. (웹 lib/sound.ts 와 같은 방법)
-//   파도   하얀 잡음 → 120~1100Hz 만 남김 → 8초마다 커졌다 작아짐(밀려왔다 빠지는 느낌)
-//   숲 바람 하얀 잡음 → 300~1600Hz 만 남김 → 14초마다 천천히 세졌다 약해짐
-//   빗소리 하얀 잡음 → 1200~9000Hz 만 남겨 고르게 '쏴아'
-// 휴대폰 · 노트북 스피커는 아주 낮은 소리를 거의 못 냅니다. 처음엔 파도를 아주 낮은 소리로 만들어 거의 들리지 않았고,
-// 웹(d6eff2f)과 같이 들리는 높이로 옮겼습니다.
-// 웹은 브라우저가 실시간으로 섞지만, 앱은 한 바퀴(파도 8초 · 바람 14초 · 비 4초)를 미리 만들어 WAV 로 되풀이해 틉니다.
+//   물결(wave) 잔잔한 물 바닥 소리 + 2~3초마다 '찰랑' 밀려와 스러지는 물결 + 작은 물방울 '똑'
+//   숲(wind)   나뭇잎 스치는 '사락사락'(바람이 불었다 잦아듦) + 이따금 새소리('짹짹' · '삐-요')
+//   빗소리     하얀 잡음 → 1200~9000Hz 만 남겨 고르게 '쏴아'
+// 처음엔 잡음을 거르기만 해 '쏴아' 소리뿐이라 쉬는 느낌이 적어, 물결 · 새소리를 더했습니다.
+// 휴대폰 스피커는 아주 낮은 소리를 거의 못 내서, 모두 들리는 높이(140Hz 이상)로 만듭니다.
+// 한 바퀴(물결 12초 · 숲 14초 · 비 4초)를 미리 만들어 WAV 로 되풀이해 틉니다.
 // 모두 순수 함수라 test/care_rest_test.dart 에서 시험합니다. 트는 일은 controllers/sound_controller.dart.
 import 'dart:math' as math;
 import 'dart:typed_data';
 
 enum SoundKind { wave, wind, rain }
 
-/// 한 바퀴 길이(초): 떨림(LFO) 한 번이 딱 들어가야 이음매 없이 되풀이됩니다.
+/// 한 바퀴 길이(초). 새소리 · 물결은 이 안에서만 나서 이음매에 걸리지 않습니다.
 int loopSeconds(SoundKind kind) => switch (kind) {
-      SoundKind.wave => 8,
+      SoundKind.wave => 12,
       SoundKind.wind => 14,
       SoundKind.rain => 4,
     };
@@ -56,38 +56,137 @@ Float64List biquad(Float64List x, {required FilterType type, required double fre
   return out;
 }
 
-/// 한 바퀴 소리 만들기. 끝부분을 처음과 겹쳐 섞어(0.5초) 되풀이할 때 '딱' 소리가 나지 않게 합니다.
-Float64List makeLoop(SoundKind kind, {int sampleRate = 22050, math.Random? random}) {
-  final rnd = random ?? math.Random();
-  final n = loopSeconds(kind) * sampleRate;
+/// 걸러 낸 잡음 한 바퀴 (평균 크기 1). 끝 0.5초를 처음과 겹쳐 섞어 되풀이할 때 '딱' 소리가 나지 않게 합니다.
+Float64List _noiseBed(int n, int sampleRate, double low, double high, math.Random rnd) {
   final fade = sampleRate ~/ 2;
-  // 남길 높이와 커졌다 작아지는 정도 (웹 sound.ts 의 shape 와 같은 값)
-  final (low, high, base, depth) = switch (kind) {
-    SoundKind.wave => (1100.0, 120.0, 1.1, 0.8), // 밀려왔다 빠지는 '쏴아'
-    SoundKind.wind => (1600.0, 300.0, 0.9, 0.55), // 나뭇잎 사이 바람
-    SoundKind.rain => (9000.0, 1200.0, 0.45, 0.0), // 고르게 내리는 비
-  };
-  final white = whiteNoise(n + fade, rnd);
-  final filtered = biquad(
-    biquad(white, type: FilterType.lowpass, freq: low, sampleRate: sampleRate),
+  final f = biquad(
+    biquad(whiteNoise(n + fade, rnd), type: FilterType.lowpass, freq: low, sampleRate: sampleRate),
     type: FilterType.highpass,
     freq: high,
     sampleRate: sampleRate,
   );
-  // 이음매: 마지막 fade 만큼을 처음 fade 만큼과 겹쳐 섞습니다.
-  final out = Float64List(n);
-  for (var i = 0; i < n; i++) {
-    out[i] = filtered[i];
-  }
+  final out = f.sublist(0, n);
   for (var i = 0; i < fade; i++) {
     final t = i / fade;
-    out[i] = filtered[i] * t + filtered[n + i] * (1 - t);
+    out[i] = f[i] * t + f[n + i] * (1 - t);
   }
-  // 크기: 비는 고르게, 파도 · 바람은 한 바퀴에 한 번 커졌다 작아짐 (base ± depth)
+  return _scaleRms(out, 1);
+}
+
+/// min~max 사이를 천천히 오가는 값 (약 [every] 표본마다 새 값, 부드럽게 이음). 끝이 처음과 이어집니다.
+Float64List smoothNoise(int n, double every, double min, double max, math.Random rnd) {
+  final m = math.max(1, (n / every).round());
+  final points = [for (var k = 0; k < m; k++) min + (max - min) * rnd.nextDouble()];
+  final out = Float64List(n);
   for (var i = 0; i < n; i++) {
-    out[i] *= base + depth * math.sin(2 * math.pi * i / n);
+    final pos = i / n * m;
+    final k = pos.floor();
+    final t = (1 - math.cos(math.pi * (pos - k))) / 2;
+    out[i] = points[k % m] * (1 - t) + points[(k + 1) % m] * t;
   }
-  return loudness(out);
+  return out;
+}
+
+/// 휘는 높이의 짧은 소리를 [out] 의 [at] 초에 더합니다 (새소리 · 물방울). [decay] 면 '똑' 하고 빨리 사라짐
+void addTone(Float64List out, int sampleRate, double at, double seconds, double from, double to, double gain, {bool decay = false}) {
+  final start = (at * sampleRate).floor();
+  final len = (seconds * sampleRate).floor();
+  var phase = 0.0;
+  for (var i = 0; i < len && start + i < out.length; i++) {
+    final t = i / len;
+    phase += 2 * math.pi * (from + (to - from) * t) / sampleRate;
+    final env = decay ? math.exp(-t * 6) * math.min(1, i / (sampleRate * 0.002)) : math.pow(math.sin(math.pi * t), 2);
+    out[start + i] += math.sin(phase) * env * gain;
+  }
+}
+
+/// 새소리 한 마디: '짹짹'(짧게 여러 번) 또는 '삐-요'(두 음 휘파람). 끝나는 시각(초)을 돌려줍니다
+double _birdPhrase(Float64List out, int sampleRate, double at, math.Random rnd) {
+  if (rnd.nextDouble() < 0.6) {
+    final count = 2 + rnd.nextInt(4);
+    final base = 3000 + rnd.nextDouble() * 1200;
+    var t = at;
+    for (var k = 0; k < count; k++) {
+      final len = 0.07 + rnd.nextDouble() * 0.05;
+      addTone(out, sampleRate, t, len, base, base + 600 + rnd.nextDouble() * 500, 1.1);
+      t += len + 0.06 + rnd.nextDouble() * 0.08;
+    }
+    return t;
+  }
+  final low = 2400 + rnd.nextDouble() * 500;
+  addTone(out, sampleRate, at, 0.28, low + 150, low, 1);
+  addTone(out, sampleRate, at + 0.33, 0.32, low * 1.3, low * 1.26, 1);
+  return at + 0.65;
+}
+
+/// 물결 하나: 낮은 잡음이 빠르게 밀려와 천천히 스러지고, 작은 물방울 '똑'이 1~3번
+void _lap(Float64List out, int sampleRate, double at, math.Random rnd) {
+  final len = (1.6 * sampleRate).floor();
+  final burst = _scaleRms(
+    biquad(
+      biquad(whiteNoise(len, rnd), type: FilterType.lowpass, freq: 900, sampleRate: sampleRate),
+      type: FilterType.highpass,
+      freq: 140,
+      sampleRate: sampleRate,
+    ),
+    1,
+  );
+  final start = (at * sampleRate).floor();
+  final attack = 0.3 * sampleRate;
+  final gain = 0.8 + rnd.nextDouble() * 0.5;
+  for (var i = 0; i < len && start + i < out.length; i++) {
+    final env = i < attack ? i / attack : math.exp(-(i - attack) / (0.45 * sampleRate));
+    out[start + i] += burst[i] * env * gain;
+  }
+  final drops = 1 + rnd.nextInt(3);
+  for (var k = 0; k < drops; k++) {
+    final pitch = 700 + rnd.nextDouble() * 600;
+    addTone(out, sampleRate, at + 0.2 + rnd.nextDouble() * 0.7, 0.05, pitch, pitch * 1.6, 0.9, decay: true);
+  }
+}
+
+Float64List _scaleRms(Float64List x, double target) {
+  var sum = 0.0;
+  for (final v in x) {
+    sum += v * v;
+  }
+  final rms = math.sqrt(sum / math.max(1, x.length));
+  if (rms == 0) return x;
+  return Float64List.fromList([for (final v in x) v * target / rms]);
+}
+
+/// 한 바퀴 소리 (-1 ~ 1). 웹 makeLoop 와 같은 만들기, 크기만 휴대폰에 맞게 더 크게(loudness).
+Float64List makeLoop(SoundKind kind, {int sampleRate = 22050, math.Random? random}) {
+  final rnd = random ?? math.Random();
+  final seconds = loopSeconds(kind);
+  final n = seconds * sampleRate;
+  switch (kind) {
+    case SoundKind.rain:
+      return loudness(_noiseBed(n, sampleRate, 9000, 1200, rnd));
+    case SoundKind.wind:
+      // 나뭇잎: 높은 '사락' 소리를 바람(2초쯤마다 세기가 바뀜) · 잎 떨림(1/15초쯤)으로 흔듦
+      final leaves = _noiseBed(n, sampleRate, 6000, 1500, rnd);
+      final gust = smoothNoise(n, sampleRate * 2.0, 0.2, 1, rnd);
+      final flutter = smoothNoise(n, sampleRate / 15, 0.5, 1, rnd);
+      final out = Float64List.fromList([for (var i = 0; i < n; i++) leaves[i] * gust[i] * flutter[i] * 0.6]);
+      // 새소리: 한 바퀴 안에서만 (끝을 넘지 않아 이음매에 걸리지 않음)
+      var t = 0.8 + rnd.nextDouble() * 1.5;
+      while (t < seconds - 1.5) {
+        t = _birdPhrase(out, sampleRate, t, rnd) + 1.8 + rnd.nextDouble() * 2.5;
+      }
+      return loudness(out);
+    case SoundKind.wave:
+      // 물결: 잔잔한 바닥 소리 위로 2~3초마다 '찰랑'
+      final bed = _noiseBed(n, sampleRate, 700, 150, rnd);
+      final calm = smoothNoise(n, sampleRate * 3.0, 0.6, 1, rnd);
+      final out = Float64List.fromList([for (var i = 0; i < n; i++) bed[i] * calm[i] * 0.3]);
+      var t = 0.3 + rnd.nextDouble() * 0.5;
+      while (t < seconds - 1.7) {
+        _lap(out, sampleRate, t, rnd);
+        t += 1.8 + rnd.nextDouble() * 1.6;
+      }
+      return loudness(out);
+  }
 }
 
 /// 소리를 듣기 좋은 크기로: 평균 크기(RMS)를 [target] 에 맞추고, 튀는 부분은 부드럽게 눌러(tanh) -1 ~ 1 안에 둡니다.
