@@ -48,6 +48,13 @@ const Map<String, Map<Lang, String>> _appOnly = {
     Lang.zh: '无法在此设备上播放声音。',
     Lang.ja: 'この端末では音を再生できませんでした。',
   },
+  // 웹은 '이 브라우저에만 저장' 이라고 안내하지만, 앱은 이 기기에 저장합니다.
+  'app.chat.key_desc': {
+    Lang.ko: 'Google AI Studio 에서 무료로 키를 받을 수 있어요. 키는 이 기기에만 저장되고, 서버는 질문할 때 전달만 하고 저장하지 않아요.',
+    Lang.en: 'You can get a free key from Google AI Studio. It is saved only on this device; the server just passes it along and never stores it.',
+    Lang.zh: '可以在 Google AI Studio 免费获取密钥。密钥只保存在本设备，服务器只在提问时转发，不会保存。',
+    Lang.ja: 'Google AI Studioで無料のキーをもらえます。キーはこの端末にだけ保存され、サーバーは質問のときに渡すだけで保存しません。',
+  },
 };
 
 /// 한 언어의 문장 사전 + 데이터 번역. 언어를 바꾸면 [withLang] 으로 새로 만듭니다.

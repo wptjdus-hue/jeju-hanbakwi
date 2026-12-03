@@ -8,6 +8,7 @@ import '../widgets/language_menu.dart';
 import '../widgets/motion.dart';
 import 'course_screen.dart';
 import 'care_screen.dart';
+import 'chat_screen.dart';
 import 'home_screen.dart';
 import 'needs_screen.dart';
 import 'rest_screen.dart';
@@ -62,10 +63,20 @@ class HomeShell extends StatelessWidget {
           ],
         );
         void select(int i) => shell.go(_tabs[i].tab);
+        // 어느 탭에서나 오른쪽 아래에 떠 있는 '쉼 도우미' 버튼 (웹 ChatButton 과 같음)
+        final chatButton = FloatingActionButton.extended(
+          heroTag: 'chat',
+          onPressed: () => ChatScreen.open(context),
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          icon: const Icon(Icons.chat_bubble_outline),
+          label: Text(s.t('tab.chat')),
+        );
 
         if (MediaQuery.sizeOf(context).width >= 768) {
           return Scaffold(
             appBar: appBar,
+            floatingActionButton: chatButton,
             body: Row(
               children: [
                 NavigationRail(
@@ -88,6 +99,7 @@ class HomeShell extends StatelessWidget {
         return Scaffold(
           appBar: appBar,
           body: body,
+          floatingActionButton: chatButton,
           bottomNavigationBar: NavigationBar(
             selectedIndex: index,
             onDestinationSelected: select,

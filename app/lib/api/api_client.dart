@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 
 import '../config.dart';
 import '../models/care.dart';
+import '../models/chat.dart';
 import '../models/spot.dart';
 import '../models/wellness.dart';
 
@@ -16,8 +17,9 @@ import '../models/wellness.dart';
 class ApiException implements Exception {
   final String message;
   final int? statusCode; // 서버에 닿지 못했으면 null
+  final String? code; // 서버가 detail.code 로 알려 준 까닭 (예: 챗봇의 free_limit)
 
-  const ApiException(this.message, {this.statusCode});
+  const ApiException(this.message, {this.statusCode, this.code});
 
   /// 없는 번호(404) 또는 숫자가 아닌 번호(422) → "찾을 수 없어요" 화면
   bool get isMissing => statusCode == 404 || statusCode == 422;
@@ -99,6 +101,32 @@ class ApiClient {
   /// 마음 돌봄: 공공 상담 전화 + 제주 공공 상담센터 (몇 곳뿐이라 쪽 나눔 없이 한 번에)
   Future<CareInfo> getCare() async => CareInfo.fromJson(await _get('/care'));
 
+  // ---- 귤멍 쉼 도우미(챗봇) ----
+
+  /// 쉼 도우미에게 묻기 (POST /chat). [clientId] 는 무료 횟수를 세는 기기 id, [ownKey] 는 있으면 본인 Gemini 키.
+  Future<ChatReply> sendChat({
+    required String message,
+    required List<Map<String, String>> history,
+    required String lang,
+    required String clientId,
+    String? ownKey,
+  }) async =>
+      ChatReply.fromJson(await _send(
+        'POST',
+        '/chat',
+        body: {'message': message, 'history': history, 'lang': lang},
+        headers: _chatHeaders(clientId, ownKey),
+      ));
+
+  /// 남은 무료 질문 수 (GET /chat/usage) — 키는 보내지 않습니다
+  Future<ChatUsage> getChatUsage(String clientId) async =>
+      ChatUsage.fromJson(await _send('GET', '/chat/usage', headers: _chatHeaders(clientId, null)));
+
+  Map<String, String> _chatHeaders(String clientId, String? ownKey) => {
+        'X-Client-Id': clientId,
+        if (ownKey != null && ownKey.isNotEmpty) 'X-Gemini-Key': ownKey,
+      };
+
   // ---- 공통 처리 ----
 
   /// 값이 있는 조건만 보내고, 목록은 한 번에 50개까지 받습니다(데이터가 20건 남짓이라 쪽을 나누지 않음 — 웹과 같음).
@@ -110,9 +138,12 @@ class ApiClient {
 
   Future<Map<String, dynamic>> _get(String path, [Map<String, String>? query]) => _send('GET', path, query: query);
 
-  Future<Map<String, dynamic>> _send(String method, String path, {Map<String, String>? query, Object? body}) async {
+  Future<Map<String, dynamic>> _send(String method, String path,
+      {Map<String, String>? query, Object? body, Map<String, String>? headers}) async {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: (query == null || query.isEmpty) ? null : query);
-    final request = http.Request(method, uri)..headers['Accept'] = 'application/json';
+    final request = http.Request(method, uri)
+      ..headers['Accept'] = 'application/json'
+      ..headers.addAll(headers ?? const {});
     if (body != null) {
       request.headers['Content-Type'] = 'application/json; charset=utf-8';
       request.body = jsonEncode(body);
@@ -131,7 +162,18 @@ class ApiClient {
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return jsonDecode(text) as Map<String, dynamic>;
     }
-    throw ApiException('요청을 처리하지 못했어요. (오류 ${response.statusCode})', statusCode: response.statusCode);
+    throw ApiException('요청을 처리하지 못했어요. (오류 ${response.statusCode})',
+        statusCode: response.statusCode, code: _detailCode(text));
+  }
+
+  /// 오류 본문 {"detail": {"code": ...}} 에서 code 만 (없거나 모양이 다르면 null)
+  static String? _detailCode(String text) {
+    try {
+      final detail = (jsonDecode(text) as Map<String, dynamic>)['detail'];
+      return detail is Map && detail['code'] is String ? detail['code'] as String : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   void close() => _client.close();

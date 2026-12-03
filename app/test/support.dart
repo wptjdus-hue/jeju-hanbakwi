@@ -219,6 +219,19 @@ Map<String, dynamic> careJson() => {
 
 /// 진짜 ApiClient 에 가짜 http 를 꽂은 서버. 받은 요청을 [requests] 에 남깁니다.
 /// [down] 을 true 로 하면 서버가 꺼진 것처럼 연결 오류를 냅니다.
+Map<String, dynamic> chatJson({int remaining = 2, bool care = false}) => {
+      'answer': care ? '지금 많이 힘드시군요.' : '편안히 쉴 곳을 골라 보았어요.',
+      'picks': care
+          ? []
+          : [
+              {'kind': 'program', 'id': 1, 'source_id': 'JW001', 'title': '사려니숲길 숲 명상 걷기', 'reason': '조용한 숲', 'image_url': null, 'lat': 33.4, 'lng': 126.6},
+              {'kind': 'beauty', 'id': 2, 'source_id': 'JB002', 'title': '숲결 편백 아로마', 'reason': '뭉친 어깨', 'image_url': null, 'lat': 33.3, 'lng': 126.5},
+            ],
+      'hotlines': care ? careJson()['hotlines'] : [],
+      'source': care ? 'care' : 'ai',
+      'usage': {'free_limit': 3, 'used': 3 - remaining, 'remaining': remaining, 'own_key': false},
+    };
+
 class FakeServer {
   final List<http.Request> requests = [];
   bool down = false;
@@ -250,6 +263,8 @@ class FakeServer {
     if (path == '/wellness/needs') return (200, needsJson());
     if (path == '/wellness/course') return (200, courseJson());
     if (path == '/care') return (200, careJson());
+    if (path == '/chat/usage') return (200, {'free_limit': 3, 'used': 0, 'remaining': 3, 'own_key': false});
+    if (path == '/chat') return (200, chatJson());
     if (path.startsWith('/wellness/')) return (200, programJson(id: int.parse(path.split('/').last)));
     return (404, {'detail': '없음'});
   }
