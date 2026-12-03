@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../controllers/mood_controller.dart';
 import '../controllers/sound_controller.dart';
 import '../i18n/i18n.dart';
 import '../theme.dart';
 import '../widgets/motion.dart';
 import '../widgets/rest/breath_timer.dart';
+import '../widgets/rest/mood_check.dart';
 import '../widgets/rest/sound_scape.dart';
 import '../widgets/rest/tangerine_peel.dart';
 import '../widgets/state_views.dart';
@@ -25,10 +27,18 @@ class RestScreen extends StatefulWidget {
 
 class _RestScreenState extends State<RestScreen> {
   late final _sound = SoundController(player: widget.player);
+  final _mood = MoodController(); // 쉼 전후 기분 (위 · 아래 카드가 함께 씀)
+
+  @override
+  void initState() {
+    super.initState();
+    _mood.load();
+  }
 
   @override
   void dispose() {
     _sound.dispose();
+    _mood.dispose();
     super.dispose();
   }
 
@@ -36,7 +46,8 @@ class _RestScreenState extends State<RestScreen> {
   Widget build(BuildContext context) {
     final s = I18n.of(context);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      // 아래 여백 96: 오른쪽 아래 떠 있는 '쉼 도우미' 버튼에 마지막 카드가 가리지 않게
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
       children: [
         CenteredBody(
           maxWidth: 720,
@@ -54,6 +65,13 @@ class _RestScreenState extends State<RestScreen> {
               const SizedBox(height: 10),
               Text(s.t('rest.sub'), textAlign: TextAlign.center, style: AppText.page(context).copyWith(fontSize: 22)),
               const SizedBox(height: 20),
+              // 쉬기 전 기분 → (귤 까기 · 숨 고르기 · 소리) → 쉬고 난 뒤 기분 (웹과 같음)
+              _Section(
+                icon: Icons.wb_cloudy_outlined,
+                color: AppColors.accent,
+                title: s.t('mood.before_title'),
+                child: MoodBefore(controller: _mood),
+              ),
               _Section(
                 icon: Icons.touch_app_outlined,
                 color: AppColors.accent,
@@ -75,6 +93,22 @@ class _RestScreenState extends State<RestScreen> {
                   color: AppColors.secondary,
                   title: s.t('rest.sound.title'),
                   child: SoundScape(controller: _sound),
+                ),
+              ),
+              Reveal(
+                child: _Section(
+                  icon: Icons.sentiment_satisfied_alt_outlined,
+                  color: AppColors.primary,
+                  title: s.t('mood.after_title'),
+                  child: MoodAfter(controller: _mood),
+                ),
+              ),
+              Reveal(
+                child: _Section(
+                  icon: Icons.insights_outlined,
+                  color: AppColors.secondary,
+                  title: s.t('mood.history_title'),
+                  child: MoodHistory(controller: _mood),
                 ),
               ),
               // 마음이 많이 힘들 때 갈 곳을 조용히 (웹과 같음)
