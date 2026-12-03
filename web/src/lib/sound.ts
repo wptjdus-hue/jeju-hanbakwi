@@ -1,9 +1,7 @@
-// 제주 소리: 녹음 파일 없이 브라우저(Web Audio)가 소리를 직접 만듭니다 → 저작권 걱정 없고 파일도 필요 없습니다.
-//   파도   하얀 잡음 → 120~1100Hz 만 남김 → 8초마다 커졌다 작아짐(밀려왔다 빠지는 느낌)
-//   숲 바람 하얀 잡음 → 300~1600Hz 만 남김 → 14초마다 천천히 세졌다 약해짐
-//   빗소리 하얀 잡음 → 1200~9000Hz 만 남겨 고르게 '쏴아'
-// (처음엔 파도를 아주 낮은 소리로 만들었더니 노트북 스피커에서 거의 들리지 않아, 들리는 높이로 옮겼습니다)
-// 잡음 만들기는 순수 함수라 테스트하고, 소리 연결(AudioContext)은 브라우저에서만 씁니다.
+// 제주 소리: 녹음 파일 없이 브라우저가 소리를 직접 만듭니다 → 저작권 걱정 없고 파일도 필요 없습니다.
+// 처음엔 잡음을 거르기만 했는데 '쏴아' 소리뿐이라 쉬는 느낌이 적어, 물결 · 새소리를 더했습니다 (아래 makeLoop).
+// 휴대폰 · 노트북 스피커는 아주 낮은 소리를 거의 못 내서, 모두 들리는 높이(140Hz 이상)로 만듭니다.
+// 소리 만들기는 순수 함수라 테스트하고, 소리 연결(AudioContext)은 브라우저에서만 씁니다.
 
 export type SoundKind = "wave" | "wind" | "rain";
 export const SOUND_KINDS: SoundKind[] = ["wave", "wind", "rain"];
@@ -58,59 +56,170 @@ export function setPlaybackAudioSession(nav: Navigator & { audioSession?: { type
 
 type Playing = { stop: () => void };
 
+// ── 한 바퀴 소리 만들기 (앱 sound.dart 와 같은 방법) ─────────────────────────────
+// 한 바퀴를 미리 만들어 되풀이합니다. 모두 순수 함수라 화면 없이 시험합니다.
+//   물결(wave) 잔잔한 물 바닥 소리 + 2~3초마다 '찰랑' 밀려와 스러지는 물결 + 작은 물방울 '똑'
+//   숲(wind)   나뭇잎 스치는 '사락사락'(바람이 불었다 잦아듦) + 이따금 새소리('짹짹' · '삐-요')
+//   빗소리     하얀 잡음 → 1200~9000Hz 만 남겨 고르게 '쏴아'
+export const LOOP_SECONDS: Record<SoundKind, number> = { wave: 12, wind: 14, rain: 4 };
+
+type Random = () => number;
+
+/** 소리 거르개 (BiquadFilter 와 같은 계산). lowpass: freq 아래만, highpass: 위만 통과 */
+export function biquad(x: Float32Array, type: "lowpass" | "highpass", freq: number, sampleRate: number, q = 0.707): Float32Array {
+  const f = Math.min(freq, sampleRate * 0.45); // 표본 빠르기 절반을 넘으면 계산이 터집니다
+  const w0 = (2 * Math.PI * f) / sampleRate;
+  const alpha = Math.sin(w0) / (2 * q);
+  const cos = Math.cos(w0);
+  const [b0, b1, b2] = type === "lowpass" ? [(1 - cos) / 2, 1 - cos, (1 - cos) / 2] : [(1 + cos) / 2, -(1 + cos), (1 + cos) / 2];
+  const a0 = 1 + alpha, a1 = -2 * cos, a2 = 1 - alpha;
+  const out = new Float32Array(x.length);
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < x.length; i++) {
+    const y = (b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
+    x2 = x1; x1 = x[i]; y2 = y1; y1 = y;
+    out[i] = y;
+  }
+  return out;
+}
+
+/** 걸러 낸 잡음 한 바퀴. 끝 0.5초를 처음과 겹쳐 섞어 되풀이할 때 '딱' 소리가 나지 않게 합니다. */
+function noiseBed(n: number, sampleRate: number, low: number, high: number, random: Random): Float32Array {
+  const fade = Math.floor(sampleRate / 2);
+  const f = biquad(biquad(whiteNoise(n + fade, random), "lowpass", low, sampleRate), "highpass", high, sampleRate);
+  const out = f.slice(0, n);
+  for (let i = 0; i < fade; i++) {
+    const t = i / fade;
+    out[i] = f[i] * t + f[n + i] * (1 - t);
+  }
+  return scaleRms(out, 1);
+}
+
+/** min~max 사이를 천천히 오가는 값 (약 every 표본마다 새 값, 부드럽게 이음). 끝이 처음과 이어져 되풀이해도 매끈합니다. */
+export function smoothNoise(n: number, every: number, min: number, max: number, random: Random): Float32Array {
+  const m = Math.max(1, Math.round(n / every));
+  const points = Array.from({ length: m }, () => min + (max - min) * random());
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const pos = (i / n) * m;
+    const k = Math.floor(pos);
+    const t = (1 - Math.cos(Math.PI * (pos - k))) / 2;
+    out[i] = points[k % m] * (1 - t) + points[(k + 1) % m] * t;
+  }
+  return out;
+}
+
+/** 휘는 높이의 짧은 소리를 out 의 at 초에 더합니다 (새소리 · 물방울). 부드럽게 커졌다 작아짐 */
+export function addTone(out: Float32Array, sampleRate: number, at: number, seconds: number, from: number, to: number, gain: number, decay = false) {
+  const start = Math.floor(at * sampleRate);
+  const len = Math.floor(seconds * sampleRate);
+  let phase = 0;
+  for (let i = 0; i < len && start + i < out.length; i++) {
+    const t = i / len;
+    phase += (2 * Math.PI * (from + (to - from) * t)) / sampleRate;
+    const env = decay ? Math.exp(-t * 6) * Math.min(1, i / (sampleRate * 0.002)) : Math.sin(Math.PI * t) ** 2;
+    out[start + i] += Math.sin(phase) * env * gain;
+  }
+}
+
+/** 새소리 한 마디: '짹짹'(짧게 여러 번) 또는 '삐-요'(두 음 휘파람). 끝나는 시각(초)을 돌려줍니다 */
+function birdPhrase(out: Float32Array, sampleRate: number, at: number, random: Random): number {
+  if (random() < 0.6) {
+    const count = 2 + Math.floor(random() * 4);
+    const base = 3000 + random() * 1200;
+    let t = at;
+    for (let k = 0; k < count; k++) {
+      const len = 0.07 + random() * 0.05;
+      addTone(out, sampleRate, t, len, base, base + 600 + random() * 500, 1.1);
+      t += len + 0.06 + random() * 0.08;
+    }
+    return t;
+  }
+  const low = 2400 + random() * 500;
+  addTone(out, sampleRate, at, 0.28, low + 150, low, 1);
+  addTone(out, sampleRate, at + 0.33, 0.32, low * 1.3, low * 1.26, 1);
+  return at + 0.65;
+}
+
+/** 물결 하나: 낮은 잡음이 빠르게 밀려와 천천히 스러지고, 작은 물방울 '똑'이 1~3번 */
+function lap(out: Float32Array, sampleRate: number, at: number, random: Random) {
+  const len = Math.floor(1.6 * sampleRate);
+  const burst = scaleRms(biquad(biquad(whiteNoise(len, random), "lowpass", 900, sampleRate), "highpass", 140, sampleRate), 1);
+  const start = Math.floor(at * sampleRate);
+  const attack = 0.3 * sampleRate;
+  const gain = 0.8 + random() * 0.5;
+  for (let i = 0; i < len && start + i < out.length; i++) {
+    const env = i < attack ? i / attack : Math.exp(-(i - attack) / (0.45 * sampleRate));
+    out[start + i] += burst[i] * env * gain;
+  }
+  const drops = 1 + Math.floor(random() * 3);
+  for (let k = 0; k < drops; k++) {
+    const pitch = 700 + random() * 600;
+    addTone(out, sampleRate, at + 0.2 + random() * 0.7, 0.05, pitch, pitch * 1.6, 0.9, true);
+  }
+}
+
+function scaleRms(x: Float32Array, target: number): Float32Array {
+  let sum = 0;
+  for (const v of x) sum += v * v;
+  const rms = Math.sqrt(sum / Math.max(1, x.length));
+  if (rms === 0) return x;
+  return x.map((v) => (v * target) / rms);
+}
+
+/** 듣기 좋은 크기로: 평균 크기(RMS)를 target 에 맞추고, 튀는 부분은 부드럽게 눌러(tanh) -1 ~ 1 안에 둡니다 */
+export function loudness(x: Float32Array, target: number): Float32Array {
+  return scaleRms(x, target).map((v) => Math.tanh(v));
+}
+
+/** 한 바퀴 소리 (-1 ~ 1). 되풀이해 틀면 이어지는 소리가 됩니다 */
+export function makeLoop(kind: SoundKind, sampleRate: number, random: Random = Math.random, target = 0.2): Float32Array {
+  const seconds = LOOP_SECONDS[kind];
+  const n = seconds * sampleRate;
+  if (kind === "rain") return loudness(noiseBed(n, sampleRate, 9000, 1200, random), target);
+
+  if (kind === "wind") {
+    // 나뭇잎: 높은 '사락' 소리를 바람(2초쯤마다 세기가 바뀜) · 잎 떨림(1/15초쯤)으로 흔듦
+    const leaves = noiseBed(n, sampleRate, 6000, 1500, random);
+    const gust = smoothNoise(n, sampleRate * 2, 0.2, 1, random);
+    const flutter = smoothNoise(n, sampleRate / 15, 0.5, 1, random);
+    const out = leaves.map((v, i) => v * gust[i] * flutter[i] * 0.6);
+    // 새소리: 한 바퀴 안에서만 (끝을 넘지 않아 이음매에 걸리지 않음)
+    let t = 0.8 + random() * 1.5;
+    while (t < seconds - 1.5) t = birdPhrase(out, sampleRate, t, random) + 1.8 + random() * 2.5;
+    return loudness(out, target);
+  }
+
+  // 물결: 잔잔한 바닥 소리 위로 2~3초마다 '찰랑'
+  const bed = noiseBed(n, sampleRate, 700, 150, random);
+  const calm = smoothNoise(n, sampleRate * 3, 0.6, 1, random);
+  const out = bed.map((v, i) => v * calm[i] * 0.3);
+  let t = 0.3 + random() * 0.5;
+  while (t < seconds - 1.7) {
+    lap(out, sampleRate, t, random);
+    t += 1.8 + random() * 1.6;
+  }
+  return loudness(out, target);
+}
+
 /** 고른 소리를 틉니다. 돌려받은 stop() 으로 끕니다. master 는 소리 크기 조절용 GainNode */
 export function playSound(ctx: AudioContext, master: GainNode, kind: SoundKind): Playing {
-  const seconds = 4;
-  // 노트북 · 휴대폰 스피커는 아주 낮은 소리를 거의 못 냅니다. 그래서 '쏴아' 하는 가운데 · 높은 소리 쪽을 남기고,
-  // 거르면서 줄어든 크기를 다시 키웁니다. (너무 커지면 SoundScape 의 리미터가 눌러 줍니다)
-  const data = whiteNoise(ctx.sampleRate * seconds);
+  const data = makeLoop(kind, ctx.sampleRate);
   const buffer = ctx.createBuffer(1, data.length, ctx.sampleRate);
   buffer.copyToChannel(data as Float32Array<ArrayBuffer>, 0);
-
   const source = ctx.createBufferSource();
   source.buffer = buffer;
   source.loop = true;
-
-  const low = ctx.createBiquadFilter(); // 너무 높은 소리 거르기
-  const high = ctx.createBiquadFilter(); // 너무 낮은 소리 거르기
-  const swell = ctx.createGain(); // 천천히 커졌다 작아지는 부분
-  const nodes: AudioNode[] = [source, low, high, swell];
-  let lfo: OscillatorNode | null = null;
-
-  const shape = {
-    wave: { lowpass: 1100, highpass: 120, base: 1.1, depth: 0.8, period: 8 }, // 밀려왔다 빠지는 '쏴아'
-    wind: { lowpass: 1600, highpass: 300, base: 0.9, depth: 0.55, period: 14 }, // 나뭇잎 사이 바람
-    rain: { lowpass: 9000, highpass: 1200, base: 0.45, depth: 0, period: 0 }, // 고르게 내리는 비
-  }[kind];
-  low.type = "lowpass";
-  low.frequency.value = shape.lowpass;
-  high.type = "highpass";
-  high.frequency.value = shape.highpass;
-  swell.gain.value = shape.base;
-
-  if (shape.depth > 0) {
-    // 느린 떨림(LFO)으로 소리 크기를 흔듭니다: 파도 8초, 바람 14초에 한 번
-    lfo = ctx.createOscillator();
-    lfo.frequency.value = 1 / shape.period;
-    const depth = ctx.createGain();
-    depth.gain.value = shape.depth;
-    lfo.connect(depth).connect(swell.gain);
-    lfo.start();
-    nodes.push(lfo, depth);
-  }
-
-  source.connect(low).connect(high).connect(swell).connect(master);
+  source.connect(master);
   source.start();
-
   return {
     stop() {
       try {
         source.stop();
-        lfo?.stop();
       } catch {
         // 이미 멈춘 경우
       }
-      for (const n of nodes) n.disconnect();
+      source.disconnect();
     },
   };
 }
