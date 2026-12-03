@@ -54,6 +54,9 @@ def test_answer_keeps_only_real_items_max_three(client, asker):
     assert body["source"] == "ai"
     assert [(p["kind"], p["id"]) for p in body["picks"]] == [("program", 1), ("beauty", 1), ("place", 1)]
     assert body["picks"][0]["title"] == "사려니숲길 숲 명상 걷기"
+    # 웰니스 분류도 함께 (화면의 '이대로 하루 코스 만들기'에 씀)
+    assert body["picks"][0]["category"] == "forest"
+    assert all(p["category"] for p in body["picks"])
     # AI 에게 우리 DB 목록을 함께 줬다
     assert "program:1 | 사려니숲길 숲 명상 걷기" in asker.calls[0]["system"]
     assert asker.calls[0]["key"] == "server-key"

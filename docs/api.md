@@ -462,7 +462,7 @@
 ```json
 {
   "answer": "몸과 마음을 푹 쉴 수 있도록 편안한 프로그램과 스파를 골라 보았어요.",
-  "picks": [ { "kind": "program", "id": 3, "source_id": "JW003", "title": "교래 숲속 싱잉볼 휴식", "reason": "...", "image_url": "...", "lat": 33.4, "lng": 126.6 } ],
+  "picks": [ { "kind": "program", "id": 3, "source_id": "JW003", "title": "교래 숲속 싱잉볼 휴식", "category": "forest", "reason": "...", "image_url": "...", "lat": 33.4, "lng": 126.6 } ],
   "hotlines": [],
   "source": "ai",
   "usage": { "free_limit": 3, "used": 1, "remaining": 2, "own_key": false }
@@ -470,6 +470,7 @@
 ```
 
 - `kind`: `program`(→ `/wellness/{id}`) · `stay`(→ `/stays/{id}`) · `place` · `beauty`(→ 지도). 화면은 `source_id` 로 번역 이름을 찾습니다.
+- `category`: 그곳의 웰니스 분류(`forest` · `sea` · `oreum` · `tea` …, 없으면 `null`). 화면은 추천들의 분류를 모아 "이대로 하루 코스 만들기"(`POST /wellness/course` 의 `prefer`)로 넘깁니다.
 
 무분별한 호출 막기 (오류는 `{ "detail": { "code": "...", "message": "..." } }`):
 

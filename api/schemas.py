@@ -401,6 +401,7 @@ class ChatPick(BaseModel):
     id: int
     source_id: str = ""
     title: str
+    category: str | None = None    # 웰니스 분류(forest · sea ...). 화면이 '이대로 하루 코스 만들기'에 씀
     reason: str = ""
     image_url: str | None = None
     lat: float | None = None

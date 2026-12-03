@@ -94,7 +94,7 @@ def build_reply(data: dict, index: dict) -> dict:
         seen.add(key)
         picks.append({
             "kind": key[0], "id": key[1], "source_id": item.get("source_id", ""), "title": item["title"],
-            "reason": str(raw.get("reason") or "")[:200], "image_url": item.get("image_url"),
+            "category": item.get("category"), "reason": str(raw.get("reason") or "")[:200], "image_url": item.get("image_url"),
             "lat": item.get("lat"), "lng": item.get("lng"),
         })
         if len(picks) == MAX_PICKS:
