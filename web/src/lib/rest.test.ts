@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { breathPhase, formatTime, nextPiece, pickMessage, REST_MESSAGES } from "./rest";
-import { brownNoise, whiteNoise } from "./sound";
+import { brownNoise, setPlaybackAudioSession, silentWav, whiteNoise } from "./sound";
 
 describe("귤 까기", () => {
   it("다 깔 때마다 문장이 돌아가며 바뀐다", () => {
@@ -42,5 +42,23 @@ describe("제주 소리 (잡음 만들기)", () => {
       expect(v).toBeGreaterThanOrEqual(-1);
       expect(v).toBeLessThanOrEqual(1);
     }
+  });
+
+  it("아이폰 무음 스위치용 무음 WAV: 올바른 머리글 · 소리 값은 모두 0", () => {
+    const wav = silentWav(100);
+    const text = (from: number, to: number) => new TextDecoder().decode(wav.slice(from, to));
+    expect(text(0, 4)).toBe("RIFF");
+    expect(text(8, 16)).toBe("WAVEfmt ");
+    expect(new DataView(wav.buffer).getUint32(4, true)).toBe(36 + 200);
+    expect(wav.length).toBe(44 + 200);
+    expect(new TextDecoder().decode(wav.slice(36, 40))).toBe("data");
+    expect(wav.slice(44).every((b) => b === 0)).toBe(true);
+  });
+
+  it("audioSession 이 있으면 '재생'으로, 없는 브라우저는 그냥 넘어감", () => {
+    const nav = { audioSession: { type: "auto" } } as unknown as Navigator & { audioSession: { type: string } };
+    setPlaybackAudioSession(nav);
+    expect(nav.audioSession.type).toBe("playback");
+    expect(() => setPlaybackAudioSession({} as Navigator)).not.toThrow();
   });
 });

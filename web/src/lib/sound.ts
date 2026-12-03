@@ -26,6 +26,36 @@ export function brownNoise(white: Float32Array): Float32Array {
   return out;
 }
 
+/**
+ * 소리 없는 짧은 WAV (8kHz · 16비트 · 모노). 아이폰은 Web Audio 소리를 '무음 스위치'에 따라 꺼 버리는데,
+ * 같은 탭에서 <audio> 로 이 무음을 되풀이해 틀면 음악처럼 취급되어 무음 모드에서도 제주 소리가 들립니다.
+ */
+export function silentWav(samples = 800): Uint8Array {
+  const bytes = new Uint8Array(44 + samples * 2); // 소리 값은 모두 0 (무음)
+  const view = new DataView(bytes.buffer);
+  const text = (at: number, s: string) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  text(0, "RIFF");
+  view.setUint32(4, 36 + samples * 2, true);
+  text(8, "WAVEfmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); // PCM
+  view.setUint16(22, 1, true); // 모노
+  view.setUint32(24, 8000, true);
+  view.setUint32(28, 16000, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  text(36, "data");
+  view.setUint32(40, samples * 2, true);
+  return bytes;
+}
+
+/** 새 Safari(16.4+): 이 페이지의 소리를 음악 같은 '재생' 소리로 → 무음 스위치를 켜도 들림. 없는 브라우저는 그냥 넘어감 */
+export function setPlaybackAudioSession(nav: Navigator & { audioSession?: { type: string } } = navigator) {
+  try {
+    if (nav.audioSession) nav.audioSession.type = "playback";
+  } catch {}
+}
+
 type Playing = { stop: () => void };
 
 /** 고른 소리를 틉니다. 돌려받은 stop() 으로 끕니다. master 는 소리 크기 조절용 GainNode */

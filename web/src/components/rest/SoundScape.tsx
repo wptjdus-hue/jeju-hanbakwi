@@ -4,7 +4,7 @@
 // 브라우저는 사람이 직접 누르기 전에는 소리를 못 내게 하므로, 버튼을 눌렀을 때 처음으로 오디오를 만듭니다.
 import { useEffect, useRef, useState } from "react";
 import { CloudRain, VolumeX, Waves, Wind } from "lucide-react";
-import { playSound, SOUND_KINDS, type SoundKind } from "@/lib/sound";
+import { playSound, setPlaybackAudioSession, silentWav, SOUND_KINDS, type SoundKind } from "@/lib/sound";
 import { useI18n } from "../I18nProvider";
 
 const ICON = { wave: Waves, wind: Wind, rain: CloudRain } as const;
@@ -17,14 +17,28 @@ export function SoundScape() {
   const ctxRef = useRef<AudioContext | null>(null);
   const masterRef = useRef<GainNode | null>(null);
   const stopRef = useRef<(() => void) | null>(null);
+  const keepRef = useRef<HTMLAudioElement | null>(null); // 아이폰 무음 스위치를 넘기 위한 무음 <audio>
 
   // 화면을 떠나면 소리를 끄고 오디오를 닫습니다
   useEffect(() => {
     return () => {
       stopRef.current?.();
       ctxRef.current?.close();
+      keepRef.current?.pause();
     };
   }, []);
+
+  // 아이폰: Web Audio 는 무음 스위치를 켜면 소리가 나지 않습니다. 음악처럼 '재생' 소리로 다루게 합니다.
+  // 반드시 버튼을 누른 그 순간(같은 탭 안)에 불러야 합니다.
+  function keepPlayingOnIphone() {
+    setPlaybackAudioSession();
+    if (!keepRef.current) {
+      const url = URL.createObjectURL(new Blob([silentWav() as BlobPart], { type: "audio/wav" }));
+      keepRef.current = Object.assign(new Audio(url), { loop: true });
+      keepRef.current.setAttribute("playsinline", "");
+    }
+    keepRef.current.play().catch(() => {}); // 옛 Safari: 무음 <audio> 가 함께 돌면 무음 모드에서도 들림
+  }
 
   useEffect(() => {
     if (masterRef.current) masterRef.current.gain.value = volume;
@@ -34,9 +48,11 @@ export function SoundScape() {
     stopRef.current?.();
     stopRef.current = null;
     if (!kind) {
+      keepRef.current?.pause();
       setPlaying(null);
       return;
     }
+    keepPlayingOnIphone();
     if (!ctxRef.current) {
       const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Ctx) {
