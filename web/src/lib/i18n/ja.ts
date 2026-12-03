@@ -431,7 +431,7 @@ export const ja: Dict = {
   "rest.breath.remaining": "残り {time}",
   "rest.breath.done": "{n}分間休みました。よくできました。",
   "rest.sound.title": "済州の音",
-  "rest.sound.hint": "録音ではなくブラウザーが作る音です。先に音量を確認してください。",
+  "rest.sound.hint": "録音ではなくブラウザーが作る音です。聞こえないときは、端末の音量とブラウザーのタブがミュートになっていないか確認してください。",
   "rest.sound.wave": "波",
   "rest.sound.wind": "森の風",
   "rest.sound.rain": "雨音",

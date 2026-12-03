@@ -12,7 +12,7 @@ const ICON = { wave: Waves, wind: Wind, rain: CloudRain } as const;
 export function SoundScape() {
   const { t } = useI18n();
   const [playing, setPlaying] = useState<SoundKind | null>(null);
-  const [volume, setVolume] = useState(0.4);
+  const [volume, setVolume] = useState(0.7);
   const [unsupported, setUnsupported] = useState(false);
   const ctxRef = useRef<AudioContext | null>(null);
   const masterRef = useRef<GainNode | null>(null);
@@ -46,7 +46,13 @@ export function SoundScape() {
       ctxRef.current = new Ctx();
       masterRef.current = ctxRef.current.createGain();
       masterRef.current.gain.value = volume;
-      masterRef.current.connect(ctxRef.current.destination);
+      // 리미터: 소리를 충분히 키우되, 갑자기 커지는 순간은 눌러서 귀가 놀라지 않게(찢어지는 소리 없이)
+      const limiter = ctxRef.current.createDynamicsCompressor();
+      limiter.threshold.value = -3;
+      limiter.knee.value = 0;
+      limiter.ratio.value = 20;
+      limiter.attack.value = 0.003;
+      masterRef.current.connect(limiter).connect(ctxRef.current.destination);
     }
     void ctxRef.current.resume();
     stopRef.current = playSound(ctxRef.current, masterRef.current as GainNode, kind).stop;

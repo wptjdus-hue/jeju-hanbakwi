@@ -431,7 +431,7 @@ export const ko = {
   "rest.breath.remaining": "남은 시간 {time}",
   "rest.breath.done": "{n}분 동안 쉬었어요. 잘했어요.",
   "rest.sound.title": "제주 소리",
-  "rest.sound.hint": "녹음이 아니라 브라우저가 직접 만드는 소리예요. 소리 크기를 먼저 확인하세요.",
+  "rest.sound.hint": "녹음이 아니라 브라우저가 직접 만드는 소리예요. 들리지 않으면 기기 소리 크기와 브라우저 탭의 음소거를 확인해 주세요.",
   "rest.sound.wave": "파도",
   "rest.sound.wind": "숲 바람",
   "rest.sound.rain": "빗소리",

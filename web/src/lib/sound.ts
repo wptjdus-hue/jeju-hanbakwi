@@ -1,7 +1,8 @@
 // 제주 소리: 녹음 파일 없이 브라우저(Web Audio)가 소리를 직접 만듭니다 → 저작권 걱정 없고 파일도 필요 없습니다.
-//   파도   갈색 잡음(낮은 소리) → 낮은 소리만 통과 → 8초마다 커졌다 작아짐(밀려왔다 빠지는 느낌)
-//   숲 바람 하얀 잡음 → 가운데 소리만 통과 → 14초마다 천천히 세졌다 약해짐
-//   빗소리 하얀 잡음 → 너무 낮고 높은 소리를 걸러 '쏴아' 하게
+//   파도   하얀 잡음 → 120~1100Hz 만 남김 → 8초마다 커졌다 작아짐(밀려왔다 빠지는 느낌)
+//   숲 바람 하얀 잡음 → 300~1600Hz 만 남김 → 14초마다 천천히 세졌다 약해짐
+//   빗소리 하얀 잡음 → 1200~9000Hz 만 남겨 고르게 '쏴아'
+// (처음엔 파도를 아주 낮은 소리로 만들었더니 노트북 스피커에서 거의 들리지 않아, 들리는 높이로 옮겼습니다)
 // 잡음 만들기는 순수 함수라 테스트하고, 소리 연결(AudioContext)은 브라우저에서만 씁니다.
 
 export type SoundKind = "wave" | "wind" | "rain";
@@ -30,8 +31,9 @@ type Playing = { stop: () => void };
 /** 고른 소리를 틉니다. 돌려받은 stop() 으로 끕니다. master 는 소리 크기 조절용 GainNode */
 export function playSound(ctx: AudioContext, master: GainNode, kind: SoundKind): Playing {
   const seconds = 4;
-  const white = whiteNoise(ctx.sampleRate * seconds);
-  const data = kind === "wave" ? brownNoise(white) : white;
+  // 노트북 · 휴대폰 스피커는 아주 낮은 소리를 거의 못 냅니다. 그래서 '쏴아' 하는 가운데 · 높은 소리 쪽을 남기고,
+  // 거르면서 줄어든 크기를 다시 키웁니다. (너무 커지면 SoundScape 의 리미터가 눌러 줍니다)
+  const data = whiteNoise(ctx.sampleRate * seconds);
   const buffer = ctx.createBuffer(1, data.length, ctx.sampleRate);
   buffer.copyToChannel(data as Float32Array<ArrayBuffer>, 0);
 
@@ -39,39 +41,35 @@ export function playSound(ctx: AudioContext, master: GainNode, kind: SoundKind):
   source.buffer = buffer;
   source.loop = true;
 
-  const filter = ctx.createBiquadFilter();
+  const low = ctx.createBiquadFilter(); // 너무 높은 소리 거르기
+  const high = ctx.createBiquadFilter(); // 너무 낮은 소리 거르기
   const swell = ctx.createGain(); // 천천히 커졌다 작아지는 부분
-  const nodes: AudioNode[] = [source, filter, swell];
+  const nodes: AudioNode[] = [source, low, high, swell];
   let lfo: OscillatorNode | null = null;
 
-  if (kind === "wave") {
-    filter.type = "lowpass";
-    filter.frequency.value = 600;
-  } else if (kind === "wind") {
-    filter.type = "bandpass";
-    filter.frequency.value = 500;
-    filter.Q.value = 0.7;
-  } else {
-    filter.type = "bandpass";
-    filter.frequency.value = 2500;
-    filter.Q.value = 0.4;
-  }
+  const shape = {
+    wave: { lowpass: 1100, highpass: 120, base: 1.1, depth: 0.8, period: 8 }, // 밀려왔다 빠지는 '쏴아'
+    wind: { lowpass: 1600, highpass: 300, base: 0.9, depth: 0.55, period: 14 }, // 나뭇잎 사이 바람
+    rain: { lowpass: 9000, highpass: 1200, base: 0.45, depth: 0, period: 0 }, // 고르게 내리는 비
+  }[kind];
+  low.type = "lowpass";
+  low.frequency.value = shape.lowpass;
+  high.type = "highpass";
+  high.frequency.value = shape.highpass;
+  swell.gain.value = shape.base;
 
-  if (kind === "rain") {
-    swell.gain.value = 0.35;
-  } else {
+  if (shape.depth > 0) {
     // 느린 떨림(LFO)으로 소리 크기를 흔듭니다: 파도 8초, 바람 14초에 한 번
-    swell.gain.value = 0.55;
     lfo = ctx.createOscillator();
-    lfo.frequency.value = kind === "wave" ? 1 / 8 : 1 / 14;
+    lfo.frequency.value = 1 / shape.period;
     const depth = ctx.createGain();
-    depth.gain.value = 0.4;
+    depth.gain.value = shape.depth;
     lfo.connect(depth).connect(swell.gain);
     lfo.start();
     nodes.push(lfo, depth);
   }
 
-  source.connect(filter).connect(swell).connect(master);
+  source.connect(low).connect(high).connect(swell).connect(master);
   source.start();
 
   return {

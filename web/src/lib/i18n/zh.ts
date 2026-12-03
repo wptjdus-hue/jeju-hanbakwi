@@ -431,7 +431,7 @@ export const zh: Dict = {
   "rest.breath.remaining": "剩余 {time}",
   "rest.breath.done": "你休息了{n}分钟，做得很好。",
   "rest.sound.title": "济州之声",
-  "rest.sound.hint": "声音由浏览器实时生成，不是录音。请先确认音量。",
+  "rest.sound.hint": "声音由浏览器实时生成，不是录音。如果听不到，请检查设备音量以及浏览器标签页是否静音。",
   "rest.sound.wave": "海浪",
   "rest.sound.wind": "林间风",
   "rest.sound.rain": "雨声",
