@@ -1,21 +1,22 @@
 // 제주 소리: 녹음 파일 없이 앱이 소리를 직접 만듭니다 → 저작권 걱정 없고 파일도 필요 없습니다. (웹 lib/sound.ts 와 같은 방법)
-//   물결(wave) 잔잔한 물 바닥 소리 + 2~3초마다 '찰랑' 밀려와 스러지는 물결 + 작은 물방울 '똑'
-//   숲(wind)   나뭇잎 스치는 '사락사락'(바람이 불었다 잦아듦) + 이따금 새소리('짹짹' · '삐-요')
-//   빗소리     하얀 잡음 → 1200~9000Hz 만 남겨 고르게 '쏴아'
-// 처음엔 잡음을 거르기만 해 '쏴아' 소리뿐이라 쉬는 느낌이 적어, 물결 · 새소리를 더했습니다.
+//   시냇물(wave) 작은 물거품 '보글' 수십 개가 끊임없이(많아졌다 적어졌다) + 아주 옅은 '졸졸' 소리
+//   숲(wind)     나뭇잎 스치는 '사락사락'(바람이 불었다 잦아듦) + 이따금 새소리('짹짹' · '삐-요')
+//   물방울(rain) 맑은 '똑' 이 0.3~1초마다 하나씩 + 작은 울림(메아리)
+// 잡음을 거른 '쏴아' 소리는 바람처럼 들려서, 물 소리는 물거품 · 물방울 소리를 하나하나 만들어 쌓습니다.
+// 종류 이름(wave · wind · rain)은 그대로 두고, 화면 이름만 사전에서 바꿉니다.
 // 휴대폰 스피커는 아주 낮은 소리를 거의 못 내서, 모두 들리는 높이(140Hz 이상)로 만듭니다.
-// 한 바퀴(물결 12초 · 숲 14초 · 비 4초)를 미리 만들어 WAV 로 되풀이해 틉니다.
+// 한 바퀴(시냇물 12초 · 숲 14초 · 물방울 8초)를 미리 만들어 WAV 로 되풀이해 틉니다.
 // 모두 순수 함수라 test/care_rest_test.dart 에서 시험합니다. 트는 일은 controllers/sound_controller.dart.
 import 'dart:math' as math;
 import 'dart:typed_data';
 
 enum SoundKind { wave, wind, rain }
 
-/// 한 바퀴 길이(초). 새소리 · 물결은 이 안에서만 나서 이음매에 걸리지 않습니다.
+/// 한 바퀴 길이(초). 새소리 · 물거품 · 물방울은 이 안에서만 나서 이음매에 걸리지 않습니다.
 int loopSeconds(SoundKind kind) => switch (kind) {
       SoundKind.wave => 12,
       SoundKind.wind => 14,
-      SoundKind.rain => 4,
+      SoundKind.rain => 8,
     };
 
 /// -1 ~ 1 사이의 하얀 잡음
@@ -119,30 +120,33 @@ double _birdPhrase(Float64List out, int sampleRate, double at, math.Random rnd) 
   return at + 0.65;
 }
 
-/// 물결 하나: 낮은 잡음이 빠르게 밀려와 천천히 스러지고, 작은 물방울 '똑'이 1~3번
-void _lap(Float64List out, int sampleRate, double at, math.Random rnd) {
-  final len = (1.6 * sampleRate).floor();
-  final burst = _scaleRms(
-    biquad(
-      biquad(whiteNoise(len, rnd), type: FilterType.lowpass, freq: 900, sampleRate: sampleRate),
-      type: FilterType.highpass,
-      freq: 140,
-      sampleRate: sampleRate,
-    ),
-    1,
-  );
-  final start = (at * sampleRate).floor();
-  final attack = 0.3 * sampleRate;
-  final gain = 0.8 + rnd.nextDouble() * 0.5;
-  for (var i = 0; i < len && start + i < out.length; i++) {
-    final env = i < attack ? i / attack : math.exp(-(i - attack) / (0.45 * sampleRate));
-    out[start + i] += burst[i] * env * gain;
+/// 물거품 하나 '보글': 높이가 빠르게 올라가며 사라지는 짧은 소리. 작은 거품일수록 높고 짧고 작게
+void _bubble(Float64List out, int sampleRate, double at, math.Random rnd) {
+  final size = rnd.nextDouble(); // 0 작은 거품 ~ 1 큰 거품
+  final pitch = 2200 - size * 1500; // 700~2200Hz
+  addTone(out, sampleRate, at, 0.025 + size * 0.05, pitch, pitch * 1.9, 0.25 + size * 0.45, decay: true);
+}
+
+/// 물방울 '똑': 맑은 높은 소리가 위로 휘며 사라지고, 작은 울림 두 번 (멀리서 떨어지는 작은 방울은 작게)
+void _drop(Float64List out, int sampleRate, double at, math.Random rnd) {
+  final pitch = 900 + rnd.nextDouble() * 1300;
+  final gain = rnd.nextDouble() < 0.25 ? 0.3 : 0.8 + rnd.nextDouble() * 0.2;
+  for (final (delay, echo) in const [(0.0, 1.0), (0.09, 0.28), (0.2, 0.1)]) {
+    addTone(out, sampleRate, at + delay, 0.12, pitch, pitch * 1.7, gain * echo, decay: true);
   }
-  final drops = 1 + rnd.nextInt(3);
-  for (var k = 0; k < drops; k++) {
-    final pitch = 700 + rnd.nextDouble() * 600;
-    addTone(out, sampleRate, at + 0.2 + rnd.nextDouble() * 0.7, 0.05, pitch, pitch * 1.6, 0.9, decay: true);
+}
+
+/// 크기 맞추기: 평균 크기를 [target] 에 맞추되, 가장 큰 값이 [peak] 를 넘지 않게 (드문드문 나는 소리가 찢어지지 않게)
+Float64List fitLevel(Float64List x, double target, {double peak = 0.9}) {
+  var sum = 0.0, max = 0.0;
+  for (final v in x) {
+    sum += v * v;
+    max = math.max(max, v.abs());
   }
+  final rms = math.sqrt(sum / math.max(1, x.length));
+  if (rms == 0) return x;
+  final k = math.min(target / rms, peak / max);
+  return Float64List.fromList([for (final v in x) v * k]);
 }
 
 Float64List _scaleRms(Float64List x, double target) {
@@ -162,7 +166,12 @@ Float64List makeLoop(SoundKind kind, {int sampleRate = 22050, math.Random? rando
   final n = seconds * sampleRate;
   switch (kind) {
     case SoundKind.rain:
-      return loudness(_noiseBed(n, sampleRate, 9000, 1200, rnd));
+      // 물방울: 0.3~1초마다 '똑' (마지막 방울의 울림이 끝을 넘지 않게)
+      final out = Float64List(n);
+      for (var t = 0.2 + rnd.nextDouble() * 0.4; t < seconds - 0.4; t += 0.3 + rnd.nextDouble() * 0.7) {
+        _drop(out, sampleRate, t, rnd);
+      }
+      return fitLevel(out, 0.42);
     case SoundKind.wind:
       // 나뭇잎: 높은 '사락' 소리를 바람(2초쯤마다 세기가 바뀜) · 잎 떨림(1/15초쯤)으로 흔듦
       final leaves = _noiseBed(n, sampleRate, 6000, 1500, rnd);
@@ -176,16 +185,17 @@ Float64List makeLoop(SoundKind kind, {int sampleRate = 22050, math.Random? rando
       }
       return loudness(out);
     case SoundKind.wave:
-      // 물결: 잔잔한 바닥 소리 위로 2~3초마다 '찰랑'
-      final bed = _noiseBed(n, sampleRate, 700, 150, rnd);
-      final calm = smoothNoise(n, sampleRate * 3.0, 0.6, 1, rnd);
-      final out = Float64List.fromList([for (var i = 0; i < n; i++) bed[i] * calm[i] * 0.3]);
-      var t = 0.3 + rnd.nextDouble() * 0.5;
-      while (t < seconds - 1.7) {
-        _lap(out, sampleRate, t, rnd);
-        t += 1.8 + rnd.nextDouble() * 1.6;
+      // 시냇물: 옅은 '졸졸' 위로 물거품이 1초에 15~45개 (물살이 0.7초쯤마다 세졌다 약해짐)
+      final trickle = _noiseBed(n, sampleRate, 7000, 1800, rnd);
+      final flow = smoothNoise(n, sampleRate * 0.7, 0.35, 1, rnd);
+      final out = Float64List.fromList([for (var i = 0; i < n; i++) trickle[i] * flow[i] * 0.05]);
+      var t = rnd.nextDouble() * 0.05;
+      while (t < seconds - 0.1) {
+        _bubble(out, sampleRate, t, rnd);
+        final rate = 15 + 30 * flow[(t * sampleRate).floor()];
+        t += -math.log(1 - rnd.nextDouble() * 0.999) / rate; // 고르지 않게(자연스럽게) 다음 거품
       }
-      return loudness(out);
+      return fitLevel(out, 0.42);
   }
 }
 

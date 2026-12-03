@@ -89,14 +89,16 @@ void main() {
   });
 
   group('제주 소리', () {
-    test('한 바퀴 길이와 크기: 평균 크기가 충분하고(작게 들리지 않게) -1 ~ 1 을 넘지 않는다', () {
+    test('한 바퀴 길이와 크기: 가장 큰 소리는 충분히 크고 -1 ~ 1 을 넘지 않는다, 숲은 평균도 크게', () {
       for (final kind in SoundKind.values) {
         final loop = makeLoop(kind, sampleRate: 8000, random: math.Random(2));
         expect(loop.length, loopSeconds(kind) * 8000);
-        final rms = math.sqrt(loop.map((v) => v * v).reduce((a, b) => a + b) / loop.length);
-        expect(rms, greaterThan(0.33), reason: '$kind'); // 휴대폰 스피커에서도 들리게 웹보다 크게 (부드럽게 눌러 약 0.35)
         expect(loop.every((v) => v.abs() < 1), isTrue);
+        expect(loop.map((v) => v.abs()).reduce(math.max), greaterThan(0.8), reason: '$kind');
       }
+      final wind = makeLoop(SoundKind.wind, sampleRate: 8000, random: math.Random(2));
+      final rms = math.sqrt(wind.map((v) => v * v).reduce((a, b) => a + b) / wind.length);
+      expect(rms, greaterThan(0.33)); // 휴대폰 스피커에서도 들리게 웹보다 크게 (부드럽게 눌러 약 0.35)
     });
 
     test('되풀이할 때 이음매가 튀지 않는다 (끝 → 처음 차이가 평소 이웃 차이 수준)', () {
@@ -116,14 +118,14 @@ void main() {
       return math.sqrt(s / (to - from));
     }
 
-    test('물결은 찰랑이 있어 조용한 때와 큰 때가 나뉘고, 비는 고르다 (웹과 같음)', () {
-      double spread(Float64List x) {
-        final parts = [for (var k = 0; k < 24; k++) rmsOf(x, k * x.length ~/ 24, (k + 1) * x.length ~/ 24)];
-        return parts.reduce(math.max) / parts.reduce(math.min);
+    test('시냇물은 끊이지 않고(0.25초마다 소리가 있음), 물방울은 똑 사이가 조용하다 (웹과 같음)', () {
+      List<double> parts(Float64List x, double seconds) {
+        final len = (seconds * 8000).floor();
+        return [for (var k = 0; k < x.length ~/ len; k++) rmsOf(x, k * len, (k + 1) * len)];
       }
 
-      expect(spread(makeLoop(SoundKind.wave, sampleRate: 8000, random: math.Random(4))), greaterThan(2));
-      expect(spread(makeLoop(SoundKind.rain, sampleRate: 8000, random: math.Random(4))), lessThan(1.6));
+      expect(parts(makeLoop(SoundKind.wave, sampleRate: 8000, random: math.Random(4)), 0.25).reduce(math.min), greaterThan(0.02));
+      expect(parts(makeLoop(SoundKind.rain, sampleRate: 8000, random: math.Random(4)), 0.1).reduce(math.min), lessThan(0.01));
     });
 
     test('새소리 · 물방울(addTone)은 정한 자리에만, 천천히 오가는 값은 범위 안 · 끝이 처음과 이어짐', () {
