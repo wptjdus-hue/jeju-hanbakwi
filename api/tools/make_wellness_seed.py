@@ -30,6 +30,10 @@ STAY_COLUMNS = ["source_id", "category", "category_label", "stay_type", "title",
 PRODUCT_COLUMNS = ["source_id", "kind", "title", "overview", "how_to", "benefits", "intensity", "social",
                    "price", "rating", "image_url", "image_credit"]
 
+BEAUTY_COLUMNS = ["source_id", "kind", "kind_label", "category", "category_label", "title", "menu", "duration",
+                  "address", "lat", "lng", "image_url", "image_credit", "overview", "price", "rating", "party",
+                  "group_note", "tags", "tel"]
+
 CARE_COLUMNS = ["source_id", "kind", "title", "address", "lat", "lng", "tel", "homepage", "note"]
 
 PLACE_COLUMNS = ["source_id", "kind", "kind_label", "category", "category_label", "title", "menu", "address", "lat", "lng",
@@ -41,6 +45,7 @@ TARGETS = [
     ("wellness_stays.json", "seed_wellness_stays.sql", "wellness_stays", STAY_COLUMNS, "웰니스 프로그램을 운영하는 샘플 숙소", "102_wellness_places_party.sql"),
     ("wellness_places.json", "seed_wellness_places.sql", "wellness_places", PLACE_COLUMNS, "웰니스 카페 · 식당 샘플", "102_wellness_places_party.sql"),
     ("wellness_products.json", "seed_wellness_products.sql", "wellness_products", PRODUCT_COLUMNS, "집에서 쓰는 웰니스 제품 샘플", "104_wellness_products.sql"),
+    ("wellness_beauty.json", "seed_wellness_beauty.sql", "wellness_beauty", BEAUTY_COLUMNS, "뷰티 · 스파 샘플(마사지 · 에스테틱 · 피부 관리)", "107_wellness_beauty.sql"),
     ("care_centers.json", "seed_care_centers.sql", "care_centers", CARE_COLUMNS, "마음 돌봄: 제주 공공 상담센터", "106_care_centers.sql"),
 ]
 

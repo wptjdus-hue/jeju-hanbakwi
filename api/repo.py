@@ -14,6 +14,7 @@
   list_places(kind, party, page, size) → (카페 · 식당 목록, 전체 개수)
   list_products(kind, benefit, page, size) → (집에서 쓰는 웰니스 제품, 전체 개수)
   list_care_centers(kind) → 제주 공공 상담센터 목록 (몇 곳뿐이라 쪽 나눔 없음)
+  list_beauty(kind, party, page, size) → (뷰티 · 스파 가게, 전체 개수)
 """
 
 from functools import lru_cache
@@ -100,6 +101,17 @@ class SupabaseRepo:
             query = query.eq("kind", kind)
         if benefit:
             query = query.contains("benefits", [benefit])
+        start = (page - 1) * size
+        result = query.order("id").range(start, start + size - 1).execute()
+        return result.data, result.count or 0
+
+    # ---------- 뷰티 · 스파 ----------
+    def list_beauty(self, kind=None, party=None, page=1, size=20):
+        query = self.db.table("wellness_beauty").select("*", count="exact")
+        if kind:
+            query = query.eq("kind", kind)
+        if party:
+            query = query.contains("party", [party])
         start = (page - 1) * size
         result = query.order("id").range(start, start + size - 1).execute()
         return result.data, result.count or 0

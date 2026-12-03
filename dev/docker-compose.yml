@@ -31,11 +31,13 @@ services:
       - ../supabase/migrations/103_wellness_needs.sql:/docker-entrypoint-initdb.d/13_wellness_needs.sql:ro
       - ../supabase/migrations/104_wellness_products.sql:/docker-entrypoint-initdb.d/14_wellness_products.sql:ro
       - ../supabase/migrations/106_care_centers.sql:/docker-entrypoint-initdb.d/16_care_centers.sql:ro
+      - ../supabase/migrations/107_wellness_beauty.sql:/docker-entrypoint-initdb.d/17_wellness_beauty.sql:ro
       - ../supabase/seed_wellness.sql:/docker-entrypoint-initdb.d/20_seed_wellness.sql:ro
       - ../supabase/seed_wellness_stays.sql:/docker-entrypoint-initdb.d/21_seed_wellness_stays.sql:ro
       - ../supabase/seed_wellness_places.sql:/docker-entrypoint-initdb.d/22_seed_wellness_places.sql:ro
       - ../supabase/seed_wellness_products.sql:/docker-entrypoint-initdb.d/23_seed_wellness_products.sql:ro
       - ../supabase/seed_care_centers.sql:/docker-entrypoint-initdb.d/24_seed_care_centers.sql:ro
+      - ../supabase/seed_wellness_beauty.sql:/docker-entrypoint-initdb.d/25_seed_wellness_beauty.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 2s

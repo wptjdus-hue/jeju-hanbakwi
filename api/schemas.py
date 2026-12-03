@@ -346,3 +346,39 @@ class CareInfo(BaseModel):
     notice: str
     verified_on: str               # 공식 자료에서 확인한 날 (예: 2026-12-02)
     sources: list[str]
+
+
+# ---------- 뷰티 · 스파 (GET /wellness/beauty) ----------
+BeautyKind = Literal["massage", "esthetic", "skincare"]
+
+
+class WellnessBeauty(BaseModel):
+    """뷰티 · 스파 가게 (마사지 · 에스테틱 · 피부 관리)"""
+    id: int
+    source_id: str
+    kind: str                      # massage · esthetic · skincare
+    kind_label: str
+    category: str                  # forest · sea · oreum · tea
+    category_label: str
+    title: str
+    menu: str = ""                 # 대표 관리
+    duration: str = ""             # 예: 60분
+    address: str = ""
+    lat: float | None = None
+    lng: float | None = None
+    image_url: str | None = None
+    image_credit: str | None = None
+    overview: str = ""
+    price: int = 0                 # 대표 관리 1인(원)
+    rating: float | None = None
+    party: list[str] = []
+    group_note: str = ""
+    tags: list[str] = []
+    tel: str = ""
+
+
+class WellnessBeautyList(BaseModel):
+    items: list[WellnessBeauty]
+    total: int
+    page: int
+    size: int

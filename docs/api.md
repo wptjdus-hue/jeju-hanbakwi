@@ -78,6 +78,7 @@
 | GET | `/wellness/stays/{id}` | - | 숙소 하나 + 운영하는 프로그램 (없으면 404) |
 | GET | `/wellness/places` | - | 웰니스 카페 · 식당 목록 |
 | GET | `/wellness/products` | - | 집에서 이어 가는 웰니스 제품 |
+| GET | `/wellness/beauty` | - | 뷰티 · 스파 (마사지 · 에스테틱 · 피부 관리) |
 | POST | `/wellness/needs` | - | 나에게 필요한 쉼 찾기 (저장 안 함) |
 | POST | `/wellness/course` | - | 컨디션 · 선호도로 하루 웰니스 코스 |
 | GET | `/care` | - | 마음 돌봄: 긴급 상담 전화 · 제주 공공 상담센터 |
@@ -254,6 +255,27 @@
 - 카페 · 식당: `kind`, `kind_label`, `menu`, `avg_price`, `party`, `group_note`(단체 안내, 없으면 `null`), `tags`
 - 제품: 주소 · 좌표 · 분류 · 전화 없이 `id`, `source_id`, `kind`, `title`, `overview`, `how_to`(쓰는 법), `benefits`, `intensity`, `social`, `price`, `rating`, `image_url`, `image_credit`
 
+### WellnessBeauty (뷰티 · 스파)
+
+뷰티도 웰니스입니다: 마사지 · 에스테틱 · 피부 관리 가게. 학습용 예시(더미) 데이터 10곳(`api/data/wellness_beauty.json` → `107_wellness_beauty.sql`). 의료 시술이 아닙니다.
+
+```json
+{
+  "id": 1, "source_id": "JB001",
+  "kind": "massage", "kind_label": "마사지",
+  "category": "sea", "category_label": "바다",
+  "title": "바당 현무암 스톤 테라피",
+  "menu": "현무암 핫스톤 전신 마사지", "duration": "90분",
+  "address": "제주특별자치도 서귀포시 중문동", "lat": 33.2505, "lng": 126.4122,
+  "image_url": "https://images.unsplash.com/...", "image_credit": "Unsplash License",
+  "overview": "...", "price": 120000, "rating": 4.8,
+  "party": ["solo", "group"], "group_note": "커플룸 2실",
+  "tags": ["핫스톤", "전신"], "tel": "064-000-3001"
+}
+```
+
+- `kind`: `massage` 마사지 · `esthetic` 에스테틱 · `skincare` 피부 관리. `price` 는 대표 관리 1인 가격(원), `duration` 은 `"60분"` 같은 글자.
+
 ### GET /wellness/meta
 
 ```json
@@ -277,6 +299,7 @@
 | `GET /wellness/stays` | `category`, `party`, `page`, `size` |
 | `GET /wellness/places` | `kind`, `party`, `page`, `size` |
 | `GET /wellness/products` | `kind`, `benefit`, `page`, `size` |
+| `GET /wellness/beauty` | `kind`(`massage` 마사지 · `esthetic` 에스테틱 · `skincare` 피부 관리), `party`, `page`, `size` |
 
 - `page` 는 1부터, `size` 는 1~50(기본 20). 응답은 관광지 목록과 같은 모양입니다: `{ "items": [ ... ], "total": 20, "page": 1, "size": 20 }`
 - 정해진 값이 아닌 쿼리(예: `category=mountain`)는 `422`.

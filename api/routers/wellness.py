@@ -10,6 +10,7 @@
   POST /wellness/needs                      나에게 필요한 쉼 찾기 (몸 · 마음 · 관계 → 유형 + 혼자/함께 추천 + 집에서 쓰는 제품, 저장 안 함)
   GET /wellness/products?benefit=수면         집에서 이어 가는 웰니스 제품
   POST /wellness/course                     컨디션 · 선호도로 나만의 웰니스 코스 (일은 services/wellness_course.py)
+  GET /wellness/beauty?kind=massage&party=solo  뷰티 · 스파 (마사지 · 에스테틱 · 피부 관리)
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -26,6 +27,8 @@ from constants import (
 )
 from repo import get_repo
 from schemas import (
+    BeautyKind,
+    WellnessBeautyList,
     Benefit,
     Intensity,
     ProductKind,
@@ -143,6 +146,19 @@ def list_products(
 ):
     """집에서 이어 가는 웰니스 제품 (학습용 샘플 · 의약품 아님)"""
     items, total = repo.list_products(kind=kind, benefit=benefit, page=page, size=size)
+    return {"items": items, "total": total, "page": page, "size": size}
+
+
+@router.get("/beauty", response_model=WellnessBeautyList)
+def list_beauty(
+    kind: BeautyKind | None = Query(default=None, description="massage 마사지 · esthetic 에스테틱 · skincare 피부 관리"),
+    party: Party | None = PARTY_QUERY,
+    page: int = Query(default=1, ge=1),
+    size: int = Query(default=20, ge=1, le=50),
+    repo=Depends(get_repo),
+):
+    """뷰티 · 스파 가게 (학습용 샘플 · 의료 시술 아님)"""
+    items, total = repo.list_beauty(kind=kind, party=party, page=page, size=size)
     return {"items": items, "total": total, "page": page, "size": size}
 
 

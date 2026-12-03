@@ -61,3 +61,6 @@ CARE_HOTLINES = [
 ]
 CARE_KINDS = ["mental", "addiction", "youth"]  # 정신건강복지센터 · 중독관리통합지원센터 · 청소년상담복지센터
 CARE_NOTICE = "이 서비스는 진단을 하지 않아요. 아래는 공공 상담 안내이며, 주소 · 운영 시간은 바뀔 수 있으니 방문 전에 전화로 확인하세요."
+
+# ---------- 뷰티 · 스파 (GET /wellness/beauty) ----------
+BEAUTY_KINDS = [{"id": "massage", "label": "마사지"}, {"id": "esthetic", "label": "에스테틱"}, {"id": "skincare", "label": "피부 관리"}]
