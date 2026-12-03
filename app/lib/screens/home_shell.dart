@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_scope.dart';
 import '../i18n/i18n.dart';
 import '../theme.dart';
+import '../widgets/gyul_logo.dart';
 import '../widgets/language_menu.dart';
 import '../widgets/motion.dart';
 import 'course_screen.dart';
@@ -27,6 +28,9 @@ class HomeShell extends StatelessWidget {
     (tab: AppTab.course, icon: Icons.auto_awesome_outlined, selected: Icons.auto_awesome),
   ];
 
+  /// 탭 그림. 귤멍 탭은 로고 그림(멍하니 쉬는 귤)을 그대로 씁니다 (웹 하단 탭과 같음).
+  static Widget _icon(AppTab tab, IconData icon) => tab == AppTab.rest ? const GyulLogo(size: 26) : Icon(icon);
+
   @override
   Widget build(BuildContext context) {
     final shell = AppScope.of(context).shell;
@@ -45,7 +49,8 @@ class HomeShell extends StatelessWidget {
           ),
         );
         final appBar = AppBar(
-          title: Text(s.t('brand.name'), style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
+          // 로고(멍하니 쉬는 귤) + 이름 — 웹 머리글과 같은 모양
+          title: const GyulWordmark(),
           actions: [
             IconButton(
               tooltip: s.t('footer.care'),
@@ -71,7 +76,7 @@ class HomeShell extends StatelessWidget {
                   destinations: [
                     for (final t in _tabs)
                       NavigationRailDestination(
-                          icon: Icon(t.icon), selectedIcon: Icon(t.selected), label: Text(s.t('nav.${t.tab.name}'))),
+                          icon: _icon(t.tab, t.icon), selectedIcon: _icon(t.tab, t.selected), label: Text(s.t('nav.${t.tab.name}'))),
                   ],
                 ),
                 const VerticalDivider(width: 1, color: AppColors.line),
@@ -88,7 +93,7 @@ class HomeShell extends StatelessWidget {
             onDestinationSelected: select,
             destinations: [
               for (final t in _tabs)
-                NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selected), label: s.t('nav.${t.tab.name}')),
+                NavigationDestination(icon: _icon(t.tab, t.icon), selectedIcon: _icon(t.tab, t.selected), label: s.t('nav.${t.tab.name}')),
             ],
           ),
         );
