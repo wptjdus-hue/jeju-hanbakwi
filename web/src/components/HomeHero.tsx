@@ -4,12 +4,14 @@
 //   배경  한눈에 제주인 자연 풍경 — 아래 칩으로 분위기를 바꾸면 사진이 부드럽게 바뀝니다
 //   가운데 숨 쉬는 원 — 4초 들이쉬고 6초 내쉬는 박자로 커졌다 작아집니다 (globals.css 의 .breathe)
 //   버튼  쉼 찾기 · 맞춤 코스 · 지도
-// 처음 분위기는 지금 계절로 고릅니다(봄 숲 · 여름 바다 · 가을 오름 · 겨울 차·온천).
+// 처음 분위기는 지금 계절로 고르고, 그다음에는 바다 → 숲 → 새벽 세 장면이 8초마다 천천히 겹쳐 바뀝니다(lib/heroScenes.ts).
+// 분위기 칩을 누르면 그 장면에 머뭅니다. 움직임 줄이기 설정이면 저절로 바뀌지 않습니다.
 // 사진은 위키미디어 공용의 공개 라이선스(CC BY-SA) 사진이라, 지금 보이는 사진의 저작자 · 라이선스를 원본 링크와 함께 보여 줍니다.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Map, Search, Sparkles } from "lucide-react";
 import { BRAND } from "@/lib/brand";
+import { FADE_MS, nextScene, SCENE_MS } from "@/lib/heroScenes";
 import type { WellnessCategoryId } from "@/lib/wellness";
 import { useI18n } from "./I18nProvider";
 
@@ -57,6 +59,14 @@ export function HomeHero() {
   // 서버(Vercel)와 브라우저가 같은 달을 보도록 한국 시간(UTC+9)으로 셉니다 → 첫 화면이 서로 어긋나지 않습니다.
   const [mood, setMood] = useState<WellnessCategoryId>(() => moodForMonth(new Date(Date.now() + 9 * 3600_000).getUTCMonth() + 1));
   const current = MOODS.find((m) => m.id === mood) ?? MOODS[0];
+  // 저절로 장면 바꾸기: 칩을 누르면 멈춥니다(auto = false)
+  const [auto, setAuto] = useState(true);
+
+  useEffect(() => {
+    if (!auto || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => setMood((m) => nextScene(m)), SCENE_MS);
+    return () => window.clearInterval(id);
+  }, [auto]);
 
   return (
     <section aria-label={t("brand.greeting")} className="relative -mx-4 overflow-hidden text-white sm:mx-0 sm:rounded-card">
@@ -68,7 +78,8 @@ export function HomeHero() {
             src={m.photo}
             alt=""
             loading={m.id === mood ? "eager" : "lazy"}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1600ms] ease-out ${m.id === mood ? "opacity-100" : "opacity-0"}`}
+            style={{ transitionDuration: `${FADE_MS}ms` }}
+            className={`hero-drift absolute inset-0 h-full w-full object-cover transition-opacity ease-in-out ${m.id === mood ? "opacity-100" : "opacity-0"}`}
           />
         ))}
         {/* 은은하게: 아래쪽만 깊게 어둡게 하고, 가장자리는 살짝 눌러 사진에 시선이 머물게 */}
@@ -119,7 +130,10 @@ export function HomeHero() {
                   key={m.id}
                   type="button"
                   aria-pressed={mood === m.id}
-                  onClick={() => setMood(m.id)}
+                  onClick={() => {
+                    setMood(m.id);
+                    setAuto(false); // 고른 장면에 머물기
+                  }}
                   className={`rounded-pill px-3.5 py-1 text-xs transition-colors ${
                     mood === m.id ? "bg-white/90 font-semibold text-ink" : "border border-white/30 text-white/85 hover:bg-white/10"
                   }`}

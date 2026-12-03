@@ -203,3 +203,15 @@ body {
   .peel-piece { transition: opacity 0.3s linear; transform: none !important; }
   .rest-message { animation: none; }
 }
+
+/* 홈 표지 사진이 아주 천천히 다가왔다 물러납니다(20초에 6%). 모든 사진이 같이 움직여, 장면이 바뀔 때 튀지 않습니다 */
+@keyframes hero-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+.hero-drift {
+  animation: hero-drift 20s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-drift { animation: none; }
+}
