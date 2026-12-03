@@ -3,14 +3,16 @@
 // 넓은 화면: 위쪽 메뉴 + 언어 고르기 / 768px 미만: 위쪽은 이름 + 언어 고르기, 아래쪽 탭 5개
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Citrus, Home, Leaf, Search, Sparkles, type LucideIcon } from "lucide-react";
+import { Home, Leaf, Search, Sparkles } from "lucide-react";
 import { NAV_ITEMS } from "@/lib/brand";
 import { useI18n } from "./I18nProvider";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { Logo, LogoMark } from "./Logo";
 
-const ICONS: Record<(typeof NAV_ITEMS)[number]["icon"], LucideIcon> = {
+// 하단 탭 그림. 귤멍 탭은 로고 그림(멍하니 쉬는 귤)을 그대로 씁니다.
+const ICONS: Record<(typeof NAV_ITEMS)[number]["icon"], (props: { size?: number }) => React.ReactNode> = {
   home: Home,
-  citrus: Citrus,
+  citrus: ({ size }) => <LogoMark size={size} />,
   leaf: Leaf,
   sparkles: Sparkles,
   search: Search,
@@ -29,8 +31,8 @@ export function Header() {
     <>
       <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
-          <Link href="/" className="shrink-0 text-lg font-extrabold text-primary">
-            {t("brand.name")}
+          <Link href="/" className="shrink-0" aria-label={t("brand.name")}>
+            <Logo />
           </Link>
           <div className="flex items-center gap-2">
             {/* 넓은 화면에서만 보이는 상단 메뉴 */}
@@ -70,7 +72,9 @@ export function Header() {
                 active ? "text-primary" : "text-muted"
               }`}
             >
-              <Icon size={22} aria-hidden="true" />
+              <span aria-hidden="true">
+                <Icon size={22} />
+              </span>
               {t(`nav.${item.key}`)}
             </Link>
           );

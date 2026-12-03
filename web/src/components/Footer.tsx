@@ -2,7 +2,8 @@
 
 // 모든 화면 맨 아래: 마음이 힘들 때(공공 상담 안내) · 귤멍 모드. 눈에 너무 띄지 않게, 그러나 어디서든 찾을 수 있게.
 import Link from "next/link";
-import { Citrus, HeartHandshake } from "lucide-react";
+import { HeartHandshake } from "lucide-react";
+import { LogoMark } from "./Logo";
 import { useI18n } from "./I18nProvider";
 
 export function Footer() {
@@ -16,7 +17,7 @@ export function Footer() {
           {t("footer.care")}
         </Link>
         <Link href="/rest" className="inline-flex items-center gap-1.5 hover:text-secondary hover:underline">
-          <Citrus size={16} aria-hidden="true" />
+          <LogoMark size={18} />
           {t("footer.rest")}
         </Link>
       </div>
