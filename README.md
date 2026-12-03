@@ -1,14 +1,51 @@
-# 제주 한 바퀴
+# 🍊 귤멍 — 숨 고르러, 제주
 
-> **이 브랜치는 2일차 수업이 끝난 상태입니다.** 오늘까지 만든 것: 웹(홈·탐색·상세 — 임시 데이터 `web/src/lib/sample-spots.json` 12건으로 동작), DB 테이블(`supabase/migrations`)과 임시 데이터 `supabase/seed_step2.sql`, 서버의 첫 API(`/health`·`/meta`·`/spots`·`/spots/{id}`) / 다음 날 만드는 것: 외부 데이터 가공·적재(`transform.py`, `tools/sync_spots.py`), 날씨와 지도, 웹과 서버 연결 — [API 명세](docs/api.md)에는 있어도 이 브랜치의 서버에는 아직 없는 주소(`/weather`, `/photos`, `/status`, 검색·필터 인자 등)가 있습니다 / 완성본은 main 브랜치.
+> 불멍 · 물멍처럼 **귤 한 알 까 놓고 멍하니 쉬기.**
+> 지금 컨디션에 맞는 숲 · 바다 · 오름의 쉼을 찾아 주는 제주 웰니스 · 치유 관광 길잡이입니다.
 
-취향에 맞는 제주 관광지를 찾아보는 여행 서비스.
-화면이 **서버를 거쳐 DB** 를 쓰는 구조를 처음부터 끝까지 따라 만들어 보는 수업용 샘플입니다.
+| 써 보기 | 주소 |
+|---|---|
+| 웹 | https://jeju-hanbakwi-wellness.vercel.app |
+| 앱 (Flutter 웹 버전) | https://jeju-hanbakwi-wellness-app.vercel.app |
+| 서버 API 문서 | https://jeju-hanbakwi-wellness-api.vercel.app/docs |
+
+발표 · 시연 순서는 [docs/demo.md](docs/demo.md) 에 있습니다.
+
+### 주요 기능
+
+| 기능 | 하는 일 |
+|---|---|
+| 쉼 찾기 | 지금 몸과 마음 상태를 고르면 맞는 쉼(숲 · 바다 · 오름 · 차·온천·스파)을 골라 줌 |
+| 웰니스 | 제주 웰니스 체험 프로그램 · 숙소 · 카페 · 뷰티를 지도와 목록으로 |
+| 맞춤 코스 | 컨디션 · 좋아하는 쉼 · 예산 · 길이로 하루 코스를 짜 줌 (가까운 순서, 근처 식당 · 카페까지) |
+| 귤멍 모드 | 화면의 귤 까기, 앱이 직접 만드는 제주 소리(파도 · 숲 바람 · 빗소리), **쉼 전후 기분 기록**(얼마나 가벼워졌는지 막대로) |
+| 쉼 도우미 (AI 챗봇) | 고민을 말하면 귤멍 DB 에 있는 곳만 골라 추천 → **"이대로 하루 코스 만들기"** 로 맞춤 코스에 바로 연결. 무료 3번, 그다음은 내 Gemini 키 |
+| 마음 돌봄 | 힘든 마음이 보이면 AI 대신 상담 전화(109 등)와 상담센터를 먼저 안내 |
+| 4개 언어 | 한국어 · English · 简体中文 · 日本語 |
+| 웹 + 앱 | 같은 서버를 웹(Next.js)과 앱(Flutter)이 함께 씀 |
+
+### 화면
+
+| | 웹 | 앱 |
+|---|---|---|
+| 홈 / 귤멍 모드 | <img src="docs/images/web-home.jpg" width="360"> | <img src="docs/images/app-rest.png" width="180"> |
+| 쉼 도우미 | <img src="docs/images/web-chat.jpg" width="360"> | <img src="docs/images/app-chat.png" width="180"> |
+| 맞춤 코스 | <img src="docs/images/web-course.jpg" width="360"> | <img src="docs/images/app-course.png" width="180"> |
+| 쉼 전후 기분 기록 | <img src="docs/images/web-rest.jpg" width="360"> | (위 귤멍 모드 화면) |
+
+### 구조
 
 ```
-[web  Next.js] ─(3일차에 연결)→ [api  FastAPI] ───→ Supabase (PostgreSQL)
-     └ 지금은 임시 데이터(sample-spots.json)로 동작
+[web  Next.js] ─┐
+                ├─→ [api  FastAPI] ───→ Supabase (PostgreSQL)
+[app  Flutter] ─┘         └─→ Gemini (쉼 도우미)
 ```
+
+화면은 DB 나 AI 를 직접 부르지 않고 **반드시 서버를 거칩니다.** 비밀 키는 서버(`api/.env`, Vercel 환경 변수)에만 있습니다.
+
+---
+
+> 아래는 이 프로젝트가 출발한 수업용 샘플 '제주 한 바퀴'의 안내입니다. (화면이 서버를 거쳐 DB 를 쓰는 구조를 처음부터 끝까지 따라 만들어 보는 교재)
 
 | 폴더 | 내용 |
 |---|---|
@@ -22,6 +59,7 @@
 
 | 문서 | 내용 |
 |---|---|
+| [발표 · 시연 순서](docs/demo.md) | 시연 순서, 시연 전 준비, 예상 질문 |
 | [구조와 설계](docs/architecture.md) | 층 나누기, 쓰인 설계 패턴, 자료가 흐르는 길, 테스트 전략 |
 | [API 명세](docs/api.md) | 서버 주소와 응답 모양 (웹·앱이 함께 쓰는 약속) |
 | [화면·디자인 기준](docs/design.md) | 디자인 토큰, 화면 구성 |
