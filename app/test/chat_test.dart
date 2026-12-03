@@ -175,6 +175,11 @@ void main() {
       await settle(tester);
       expect(find.textContaining('쉼 도우미가 고른 곳의 분류로 채웠어요'), findsOneWidget);
       expect(find.byType(ChatScreen), findsNothing);
+
+      // 미리 골라진 '좋아요' 칩(숲)은 진한 바탕 위라 글자가 흰색이어야 읽힌다
+      final chip = find.ancestor(of: find.text('숲').first, matching: find.byType(FilterChip));
+      expect(tester.widget<FilterChip>(chip).selected, isTrue);
+      expect(tester.widget<Text>(find.text('숲').first).style?.color, Colors.white);
     });
 
     testWidgets('위기 표현의 답은 상담 전화와 마음 돌봄 안내', (tester) async {

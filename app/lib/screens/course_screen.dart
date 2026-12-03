@@ -132,7 +132,15 @@ class _CourseScreenState extends State<CourseScreen> {
                           children: [
                             for (final c in wellnessCategories)
                               FilterChip(
-                                label: Text(s.t('category.$c')),
+                                // 고른 칩은 바탕이 진한 초록이라 글자를 흰색으로 (테마 기본 글자색은 진한 색)
+                                label: Text(
+                                  s.t('category.$c'),
+                                  style: TextStyle(
+                                    fontFamily: 'Pretendard',
+                                    fontSize: 14,
+                                    color: form.prefer.contains(c) ? Colors.white : AppColors.ink,
+                                  ),
+                                ),
                                 selected: form.prefer.contains(c),
                                 onSelected: (_) => _course.toggle(c, prefer: true),
                               ),
