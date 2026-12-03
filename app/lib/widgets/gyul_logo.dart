@@ -30,7 +30,7 @@ class GyulWordmark extends StatelessWidget {
       fontFamily: AppText.serif,
       fontFamilyFallback: AppText.serifFallback,
       fontWeight: FontWeight.w600,
-      fontSize: 21,
+      fontSize: 18,
       letterSpacing: -0.3,
       color: AppColors.primary,
     );

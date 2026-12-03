@@ -46,7 +46,7 @@ export function Logo() {
   return (
     <span className="inline-flex items-center gap-1.5">
       <LogoMark size={30} />
-      <span className="font-serif text-[1.3rem] font-semibold tracking-tight text-primary">{LOGO_WORDMARK}</span>
+      <span className="font-serif text-[1.1rem] font-semibold tracking-tight text-primary">{LOGO_WORDMARK}</span>
     </span>
   );
 }
