@@ -146,6 +146,47 @@ class WellnessPlace implements WellnessItem {
         tel = _str(j, 'tel');
 }
 
+/// 뷰티 · 스파 가게 (마사지 · 에스테틱 · 피부 관리). 서버 schemas.WellnessBeauty 와 같은 모양.
+class WellnessBeauty implements WellnessItem {
+  @override
+  final int id;
+  @override
+  final String sourceId, category, title, address, overview, tel;
+  final String kind, menu, duration, groupNote; // kind: massage · esthetic · skincare
+  @override
+  final double? lat, lng, rating;
+  @override
+  final String? imageUrl, imageCredit;
+  final int price; // 대표 관리 1인(원)
+  final List<String> tags;
+  @override
+  final List<String> party;
+
+  WellnessBeauty.fromJson(Map<String, dynamic> j)
+      : id = _int(j, 'id'),
+        sourceId = _str(j, 'source_id'),
+        kind = _str(j, 'kind'),
+        category = _str(j, 'category'),
+        title = _str(j, 'title'),
+        menu = _str(j, 'menu'),
+        duration = _str(j, 'duration'),
+        address = _str(j, 'address'),
+        lat = _num(j, 'lat'),
+        lng = _num(j, 'lng'),
+        imageUrl = j['image_url'] as String?,
+        imageCredit = j['image_credit'] as String?,
+        overview = _str(j, 'overview'),
+        price = _int(j, 'price'),
+        rating = _num(j, 'rating'),
+        party = _strs(j, 'party'),
+        groupNote = _str(j, 'group_note'),
+        tags = _strs(j, 'tags'),
+        tel = _str(j, 'tel');
+}
+
+/// 뷰티 · 스파 종류 (웹 lib/beauty.ts 의 BEAUTY_KINDS 와 같음)
+const beautyKinds = ['massage', 'esthetic', 'skincare'];
+
 /// 집에서 이어 가는 웰니스 제품 (주소 · 좌표 · 분류 없음)
 class WellnessProduct {
   final int id;

@@ -16,6 +16,7 @@ class WellnessMapController extends ChangeNotifier with SafeNotifier {
   List<WellnessProgram> programs = const [];
   List<WellnessStay> stays = const [];
   List<WellnessPlace> places = const [];
+  List<WellnessBeauty> beauty = const [];
   List<Spot> spots = const [];
   List<CareCenter> care = const [];
 
@@ -43,6 +44,7 @@ class WellnessMapController extends ChangeNotifier with SafeNotifier {
       safe(() async => (await api.listPlaces()).items),
       safe(() async => (await api.listSpots()).items),
       safe(() async => (await api.getCare()).centers),
+      safe(() async => (await api.listBeauty()).items),
     ]);
     if (isDisposed) return;
     programs = results[0].cast();
@@ -50,6 +52,7 @@ class WellnessMapController extends ChangeNotifier with SafeNotifier {
     places = results[2].cast();
     spots = results[3].cast();
     care = results[4].cast();
+    beauty = results[5].cast();
     loading = false;
     notifyListeners();
   }
@@ -61,5 +64,5 @@ class WellnessMapController extends ChangeNotifier with SafeNotifier {
 
   /// 모든 핀(이름은 [name] 으로 지금 언어에 맞춤)
   List<MapPoint> allPoints(Namer name) =>
-      toMapPoints(programs: programs, stays: stays, places: places, spots: spots, care: care, name: name);
+      toMapPoints(programs: programs, stays: stays, places: places, beauty: beauty, spots: spots, care: care, name: name);
 }

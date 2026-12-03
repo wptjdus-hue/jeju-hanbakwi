@@ -18,6 +18,7 @@ import '../theme.dart';
       MapKind.program => (color: AppColors.pinProgram, emoji: '🌿'),
       MapKind.stay => (color: AppColors.pinStay, emoji: '🛏️'),
       MapKind.place => (color: AppColors.pinPlace, emoji: '☕'),
+      MapKind.beauty => (color: AppColors.pinBeauty, emoji: '💆'),
       MapKind.spot => (color: AppColors.pinSpot, emoji: '📍'),
       MapKind.care => (color: AppColors.pinCare, emoji: '💜'),
     };
@@ -37,7 +38,7 @@ class MapExplorer extends StatelessWidget {
       listenable: controller,
       builder: (context, _) {
         // 핀 이름은 지금 언어로 (데이터 번역이 없으면 한국어)
-        const kindKey = {MapKind.program: 'programs', MapKind.stay: 'stays', MapKind.place: 'places', MapKind.spot: 'spots', MapKind.care: 'care'};
+        const kindKey = {MapKind.program: 'programs', MapKind.stay: 'stays', MapKind.place: 'places', MapKind.beauty: 'beauty', MapKind.spot: 'spots', MapKind.care: 'care'};
         final all = controller.allPoints((kind, id, title) => s.contentOf(kindKey[kind]!, id)?.title ?? title);
         final counts = countByKind(all);
         final points = filterPoints(all, controller.shown);
@@ -196,7 +197,7 @@ class WellnessMap extends StatelessWidget {
                   Navigator.pop(sheetContext);
                   _open(context, p);
                 },
-                child: Text(p.kind == MapKind.place ? s.t('common.google_map') : s.t('map.detail')),
+                child: Text(p.kind == MapKind.place || p.kind == MapKind.beauty ? s.t('common.google_map') : s.t('map.detail')),
               ),
             ],
           ),
@@ -214,7 +215,7 @@ class WellnessMap extends StatelessWidget {
         StayDetailScreen.open(context, p.id);
       case MapKind.spot:
         SpotDetailScreen.open(context, p.id);
-      case MapKind.place:
+      case MapKind.place || MapKind.beauty:
         final link = mapsLink(p.lat, p.lng);
         if (link != null) openLink(link);
       case MapKind.care:

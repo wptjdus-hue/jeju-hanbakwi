@@ -76,6 +76,12 @@ class ApiClient {
         WellnessPlace.fromJson,
       );
 
+  /// 뷰티 · 스파 (마사지 · 에스테틱 · 피부 관리, 종류 · 혼자/단체로 거르기)
+  Future<PageList<WellnessBeauty>> listBeauty({String? kind, String? party}) async => PageList.fromJson(
+        await _get('/wellness/beauty', _query({'kind': kind, 'party': party, 'size': '50'})),
+        WellnessBeauty.fromJson,
+      );
+
   /// 집에서 이어 가는 웰니스 제품 (효과로 거르기)
   Future<PageList<WellnessProduct>> listProducts({String? benefit}) async => PageList.fromJson(
         await _get('/wellness/products', _query({'benefit': benefit})),

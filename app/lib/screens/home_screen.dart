@@ -15,6 +15,7 @@ import '../widgets/state_views.dart';
 import '../widgets/wellness_cards.dart';
 import '../widgets/wellness_map.dart';
 import 'map_screen.dart';
+import 'beauty_screen.dart';
 import 'places_screen.dart';
 import 'products_screen.dart';
 import 'stays_screen.dart';
@@ -144,6 +145,14 @@ class _WellnessRows extends StatelessWidget {
               loader: home.places,
               onSeeAll: () => PlacesScreen.open(context, party: home.party),
               itemBuilder: (p) => PlaceCard(place: p),
+            ),
+            gap,
+            CardRow(
+              title: s.t('home.row_beauty'),
+              subtitle: s.t('home.row_beauty_sub'),
+              loader: home.beauty,
+              onSeeAll: () => BeautyScreen.open(context, party: home.party),
+              itemBuilder: (b) => BeautyCard(shop: b),
             ),
             gap,
             CardRow(

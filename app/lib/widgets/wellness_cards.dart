@@ -227,6 +227,45 @@ class PlaceCard extends StatelessWidget {
   }
 }
 
+/// 뷰티 · 스파 카드 (마사지 · 에스테틱 · 피부 관리). 카페 · 식당처럼 누르면 구글 지도로 (웹 BeautyCard 와 같음).
+class BeautyCard extends StatelessWidget {
+  const BeautyCard({super.key, required this.shop});
+  final WellnessBeauty shop;
+
+  static const _icons = {'massage': Icons.back_hand_outlined, 'esthetic': Icons.auto_awesome_outlined, 'skincare': Icons.spa_outlined};
+
+  @override
+  Widget build(BuildContext context) {
+    final s = I18n.of(context);
+    final b = shop;
+    final c = s.contentOf('beauty', b.sourceId);
+    final map = mapsLink(b.lat, b.lng);
+    return _CardShell(
+      onTap: map == null ? null : () => openLink(map),
+      image: NetImage(url: b.imageUrl, tone: toneForCategory(b.category)),
+      children: [
+        _TopLine(
+          badge: Pill(s.t('bkind.${b.kind}'),
+              icon: _icons[b.kind] ?? Icons.spa_outlined, color: AppColors.plum, background: AppColors.violetSoft),
+          address: b.address,
+          rating: b.rating,
+        ),
+        Text(c?.title ?? b.title, style: _title),
+        Text(c?.sub ?? b.menu, maxLines: 1, overflow: TextOverflow.ellipsis, style: _muted),
+        Row(
+          children: [
+            const Icon(Icons.schedule, size: 14, color: AppColors.muted),
+            const SizedBox(width: 3),
+            Text(s.duration(b.duration), style: _muted),
+            const Spacer(),
+            _PriceText(price: s.price(b.price), unit: s.t('common.per_person')),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 /// 집에서 이어 가는 웰니스 제품 카드 (학습용 샘플 · 구매 링크 없음). [reason] 은 쉼 찾기에서 고른 이유.
 class ProductCard extends StatelessWidget {
   const ProductCard({super.key, required this.product, this.reason});

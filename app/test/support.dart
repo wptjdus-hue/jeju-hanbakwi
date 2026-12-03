@@ -100,6 +100,30 @@ Map<String, dynamic> placeJson({int id = 1, String kind = 'cafe'}) => {
       'tel': '',
     };
 
+Map<String, dynamic> beautyJson({int id = 1, String kind = 'massage'}) => {
+      'id': id,
+      'source_id': 'JB00$id',
+      'kind': kind,
+      'kind_label': '마사지',
+      'category': 'sea',
+      'category_label': '바다',
+      'title': '바당 현무암 스톤 테라피',
+      'menu': '현무암 핫스톤 전신 마사지',
+      'duration': '90분',
+      'address': '제주특별자치도 서귀포시 중문동',
+      'lat': 33.25,
+      'lng': 126.41,
+      'image_url': null,
+      'image_credit': null,
+      'overview': '따뜻한 돌',
+      'price': 120000,
+      'rating': 4.8,
+      'party': ['solo', 'group'],
+      'group_note': '',
+      'tags': [],
+      'tel': '',
+    };
+
 Map<String, dynamic> productJson({int id = 1}) => {
       'id': id,
       'source_id': 'JH001',
@@ -222,6 +246,7 @@ class FakeServer {
     if (path.startsWith('/wellness/stays/')) return (200, stayJson(programs: [programJson()]));
     if (path == '/wellness/places') return (200, pageJson([placeJson()]));
     if (path == '/wellness/products') return (200, pageJson([productJson()]));
+    if (path == '/wellness/beauty') return (200, pageJson([beautyJson(), beautyJson(id: 2, kind: 'esthetic')]));
     if (path == '/wellness/needs') return (200, needsJson());
     if (path == '/wellness/course') return (200, courseJson());
     if (path == '/care') return (200, careJson());

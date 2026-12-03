@@ -15,6 +15,7 @@ class HomeController extends ChangeNotifier with SafeNotifier {
     programs = Loader(() async => (await api.listWellness(party: party)).items.take(_rowSize).toList());
     stays = Loader(() async => (await api.listStays(party: party)).items.take(_rowSize).toList());
     places = Loader(() async => (await api.listPlaces(party: party)).items.take(_rowSize).toList());
+    beauty = Loader(() async => (await api.listBeauty(party: party)).items.take(_rowSize).toList());
   }
 
   static const _rowSize = 8;
@@ -25,6 +26,7 @@ class HomeController extends ChangeNotifier with SafeNotifier {
   late final Loader<List<WellnessProgram>> programs;
   late final Loader<List<WellnessStay>> stays;
   late final Loader<List<WellnessPlace>> places;
+  late final Loader<List<WellnessBeauty>> beauty;
 
   /// null = 누구와든, solo = 혼자, group = 단체
   String? party;
@@ -37,11 +39,11 @@ class HomeController extends ChangeNotifier with SafeNotifier {
     return _loadPartyRows();
   }
 
-  Future<void> _loadPartyRows() => Future.wait([programs.load(), stays.load(), places.load()]);
+  Future<void> _loadPartyRows() => Future.wait([programs.load(), stays.load(), places.load(), beauty.load()]);
 
   @override
   void dispose() {
-    for (final l in [spots, products, programs, stays, places]) {
+    for (final l in [spots, products, programs, stays, places, beauty]) {
       l.dispose();
     }
     super.dispose();

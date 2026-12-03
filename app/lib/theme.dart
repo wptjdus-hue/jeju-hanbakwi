@@ -44,6 +44,7 @@ class AppColors {
   static const pinProgram = primary;
   static const pinStay = secondary;
   static const pinPlace = accent;
+  static const pinBeauty = Color(0xFFA86F7A); // 뷰티 · 스파: 은은한 장밋빛
   static const pinSpot = Color(0xFF5B6560);
   static const pinCare = Color(0xFF7D6A9A); // 마음 돌봄
 }

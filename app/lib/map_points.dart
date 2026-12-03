@@ -5,10 +5,10 @@ import 'models/care.dart';
 import 'models/spot.dart';
 import 'models/wellness.dart';
 
-enum MapKind { program, stay, place, spot, care }
+enum MapKind { program, stay, place, beauty, spot, care }
 
 /// 처음에 켜 두는 종류. 상담센터는 웰니스 지도에 늘 보이기보다, 필요한 사람이 켜서 보도록 꺼 둡니다(웹과 같음).
-const defaultShown = {MapKind.program, MapKind.stay, MapKind.place, MapKind.spot};
+const defaultShown = {MapKind.program, MapKind.stay, MapKind.place, MapKind.beauty, MapKind.spot};
 
 class MapPoint {
   final String key; // 지도 안에서 겹치지 않는 이름 (예: program-3)
@@ -31,6 +31,7 @@ List<MapPoint> toMapPoints({
   List<WellnessProgram> programs = const [],
   List<WellnessStay> stays = const [],
   List<WellnessPlace> places = const [],
+  List<WellnessBeauty> beauty = const [],
   List<Spot> spots = const [],
   List<CareCenter> care = const [],
   Namer name = _sameName,
@@ -49,6 +50,9 @@ List<MapPoint> toMapPoints({
   }
   for (final p in places) {
     add(MapKind.place, p.id, p.sourceId, p.title, p.lat, p.lng);
+  }
+  for (final b in beauty) {
+    add(MapKind.beauty, b.id, b.sourceId, b.title, b.lat, b.lng);
   }
   for (final s in spots) {
     add(MapKind.spot, s.id, '${s.id}', s.title, s.lat, s.lng);
