@@ -43,6 +43,6 @@ describe("filterPoints · countByKind", () => {
   it("켜 둔 종류만, 종류별 개수", () => {
     const points = toMapPoints(source);
     expect(filterPoints(points, ["stay", "spot"]).map((p) => p.kind)).toEqual(["stay", "spot"]);
-    expect(countByKind(points)).toEqual({ program: 1, stay: 1, place: 1, spot: 1, care: 1 });
+    expect(countByKind(points)).toEqual({ program: 1, stay: 1, place: 1, beauty: 0, spot: 1, care: 1 });
   });
 });

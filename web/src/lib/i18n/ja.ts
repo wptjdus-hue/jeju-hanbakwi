@@ -440,4 +440,20 @@ export const ja: Dict = {
   "rest.sound.off": "オフ",
   "rest.sound.volume": "音量",
   "rest.sound.unsupported": "このブラウザーでは音を出せません。",
+
+  // ---------- 뷰티 · 스파 ----------
+  "tab.beauty": "ビューティー・スパ",
+  "beauty.title": "済州ビューティー・スパ",
+  "beauty.lead": "ビューティーもウェルネスのひとつ。歩いて休んだ体と肌を、マッサージ・エステ・スキンケアで整えましょう。",
+  "beauty.notice": "学習用のサンプルデータです（実在の店舗ではありません）。医療施術ではなく、料金・時間は例です。",
+  "beauty.loading": "ビューティー・スパを読み込み中…",
+  "beauty.empty": "条件に合う場所がありません",
+  "beauty.empty_hint": "別の種類を選んでみてください",
+  "beauty.total": "全{n}件",
+  "bkind.massage": "マッサージ",
+  "bkind.esthetic": "エステ",
+  "bkind.skincare": "スキンケア",
+  "home.row_beauty": "ビューティー・スパ",
+  "home.row_beauty_sub": "体と肌を整えるマッサージ・エステ・スキンケア",
+  "map.layer.beauty": "ビューティー・スパ",
 };

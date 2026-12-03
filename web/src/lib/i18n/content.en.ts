@@ -347,4 +347,17 @@ export const contentEn: LangContent = {
     C005: { title: "Seogwipo Addiction Management Support Center", note: "Counseling for alcohol, gambling, internet and other addictions" },
     C006: { title: "Jeju Youth Counseling & Welfare Center", note: "Counseling for young people and parents" },
   },
+  // 뷰티 · 스파 (JB001~, api/data/wellness_beauty.json) — title · sub(대표 관리) · overview · note(인원 안내)
+  beauty: {
+    JB001: { title: "Badang Basalt Stone Therapy", sub: "Hot basalt stone full-body massage", overview: "Warmed basalt stones are placed on your back and shoulders to slowly loosen stiff muscles. Lovely in the evening after a day walking by the sea.", note: "2 couples' rooms" },
+    JB002: { title: "Sumgyeol Cypress Aroma", sub: "Hinoki cypress and cedar aroma massage", overview: "An aroma massage with cypress and cedar oils carrying the scent of Jeju's forests. Your breathing deepens after a walk along a forest trail.", note: "Mostly single rooms · quiet space" },
+    JB003: { title: "Olle Footsteps Rest Stop", sub: "Foot and calf recovery massage", overview: "A short treatment for tired feet and calves after the Olle trail or an oreum climb. You can sit side by side with others.", note: "6 seats in a row · group bookings available" },
+    JB004: { title: "Hado Haenyeo Sea Spa", sub: "Seawater foot bath + back and shoulder massage", overview: "Warm your body with a foot bath of warm seawater, then ease your back and shoulders. As slow as an afternoon in a haenyeo (women divers) village.", note: "Groups up to 10" },
+    JB005: { title: "Tangerine Vita Esthetic", sub: "Tangerine vitamin soothing treatment", overview: "A treatment that soothes and moisturizes skin tired by sun and wind with a tangerine-peel mask.", note: "Private treatment room" },
+    JB006: { title: "Green Tea Cleansing Salon", sub: "Green tea cleansing and gentle exfoliation", overview: "A small salon beside the tea fields. Gently wash away the day with green tea foam, and finish with a warm cup of tea.", note: "2-3 friends together" },
+    JB007: { title: "Scoria Detox Studio", sub: "Volcanic scoria mask pore care", overview: "A mask of finely ground red volcanic scoria from the oreum tidies your pores, and warm stones relax the muscles of your face.", note: "Private treatment room" },
+    JB008: { title: "Lava Seawater Skin Lab", sub: "Lava seawater moisturizing treatment", overview: "A treatment that restores skin dried out by the sea breeze with a mineral seawater mist and a hydrating massage.", note: "Private treatment room" },
+    JB009: { title: "Camellia Oil Facial", sub: "Camellia oil facial massage", overview: "A slow massage of the face and neck with Jeju camellia seed oil to release tension and add a healthy glow.", note: "Private treatment room" },
+    JB010: { title: "Haru Couples Wellness Spa", sub: "Couples massage + facial", overview: "A full-body massage and facial, side by side. Finish with tea in a relaxation space overlooking the sea.", note: "Couples' room for 2 · family room for 4" },
+  },
 };

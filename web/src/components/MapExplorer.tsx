@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Maximize2 } from "lucide-react";
-import { getCare, listPlaces, listStays, listWellness } from "@/lib/api";
+import { getCare, listBeauty, listPlaces, listStays, listWellness } from "@/lib/api";
 import { countByKind, DEFAULT_SHOWN, filterPoints, MAP_KINDS, PIN_STYLE, toMapPoints, type MapKind, type MapSource } from "@/lib/mapPoints";
 import { SPOTS } from "@/lib/spots";
 import { useI18n } from "./I18nProvider";
@@ -23,7 +23,7 @@ export function MapExplorer({ heightClass = "h-96", showFullLink = false }: Prop
   useEffect(() => {
     let alive = true;
     // 따로 받아, 하나가 실패해도 나머지는 지도에 올립니다.
-    Promise.allSettled([listWellness(), listStays(), listPlaces(), getCare()]).then(([programs, stays, places, care]) => {
+    Promise.allSettled([listWellness(), listStays(), listPlaces(), getCare(), listBeauty()]).then(([programs, stays, places, care, beauty]) => {
       if (!alive) return;
       setSource({
         spots: SPOTS,
@@ -31,8 +31,9 @@ export function MapExplorer({ heightClass = "h-96", showFullLink = false }: Prop
         stays: stays.status === "fulfilled" ? stays.value.items : [],
         places: places.status === "fulfilled" ? places.value.items : [],
         care: care.status === "fulfilled" ? care.value.centers : [],
+        beauty: beauty.status === "fulfilled" ? beauty.value.items : [],
       });
-      setFailed([programs, stays, places, care].some((r) => r.status === "rejected"));
+      setFailed([programs, stays, places, care, beauty].some((r) => r.status === "rejected"));
     });
     return () => {
       alive = false;
@@ -43,7 +44,7 @@ export function MapExplorer({ heightClass = "h-96", showFullLink = false }: Prop
   const all = useMemo(
     () =>
       toMapPoints(source, (kind, item) => {
-        const kindKey = { program: "programs", stay: "stays", place: "places", spot: "spots", care: "care" } as const;
+        const kindKey = { program: "programs", stay: "stays", place: "places", beauty: "beauty", spot: "spots", care: "care" } as const;
         return content(kindKey[kind], item.source_id ?? item.id)?.title ?? item.title;
       }),
     [source, content],

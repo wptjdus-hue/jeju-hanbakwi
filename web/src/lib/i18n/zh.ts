@@ -440,4 +440,20 @@ export const zh: Dict = {
   "rest.sound.off": "关闭",
   "rest.sound.volume": "音量",
   "rest.sound.unsupported": "此浏览器无法播放声音。",
+
+  // ---------- 뷰티 · 스파 ----------
+  "tab.beauty": "美容·水疗",
+  "beauty.title": "济州美容·水疗",
+  "beauty.lead": "美容也是一种养生。走走歇歇之后，用按摩、美容护理和皮肤管理来照顾身体与肌肤。",
+  "beauty.notice": "学习用示例数据（并非真实店铺）。不是医疗项目，价格和时间仅为示例。",
+  "beauty.loading": "正在加载美容·水疗…",
+  "beauty.empty": "没有符合条件的地方",
+  "beauty.empty_hint": "试试其他类型",
+  "beauty.total": "共{n}处",
+  "bkind.massage": "按摩",
+  "bkind.esthetic": "美容护理",
+  "bkind.skincare": "皮肤管理",
+  "home.row_beauty": "美容·水疗",
+  "home.row_beauty_sub": "照顾身体与肌肤的按摩·美容护理·皮肤管理",
+  "map.layer.beauty": "美容·水疗",
 };

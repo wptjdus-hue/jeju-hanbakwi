@@ -22,7 +22,7 @@ describe("브라우저 탭 제목", () => {
     expect(tabTitle("ja", "/nowhere")).toBeNull();
   });
   it("앱의 모든 화면 주소에 제목이 있다", () => {
-    for (const path of ["/", "/explore", "/spots/1", "/needs", "/wellness", "/wellness/1", "/stays", "/stays/1", "/places", "/products", "/course", "/map", "/care", "/rest"]) {
+    for (const path of ["/", "/explore", "/spots/1", "/needs", "/wellness", "/wellness/1", "/stays", "/stays/1", "/places", "/products", "/course", "/map", "/care", "/rest", "/beauty"]) {
       expect(tabTitleKey(path), path).not.toBeNull();
     }
   });
@@ -44,6 +44,7 @@ const stays = apiData<{ source_id: string; amenities: string[] }>("wellness_stay
 const places = apiData<{ source_id: string }>("wellness_places.json");
 const products = apiData<{ source_id: string }>("wellness_products.json");
 const care = apiData<{ source_id: string }>("care_centers.json");
+const beauty = apiData<{ source_id: string }>("wellness_beauty.json");
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
 describe("사전: 영어 · 중국어 · 일본어가 한국어와 같은 모양", () => {
@@ -115,6 +116,7 @@ describe("데이터 번역", () => {
     spots: spots.map((s) => String(s.id)),
     products: products.items.map((i) => i.source_id),
     care: care.items.map((i) => i.source_id),
+    beauty: beauty.items.map((i) => i.source_id),
   };
 
   for (const kind of Object.keys(ids) as (keyof typeof ids)[]) {

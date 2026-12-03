@@ -6,10 +6,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { errorMessage, listPlaces, listProducts, listStays, listWellness } from "@/lib/api";
+import { errorMessage, listBeauty, listPlaces, listProducts, listStays, listWellness } from "@/lib/api";
+import type { WellnessBeauty } from "@/lib/beauty";
 import { buildQuery } from "@/lib/format";
 import type { Party, WellnessPlace, WellnessProduct, WellnessProgram, WellnessStay } from "@/lib/wellness";
 import { useI18n } from "./I18nProvider";
+import { BeautyCard } from "./BeautyCard";
 import { PartyChips } from "./PartyChips";
 import { PlaceCard } from "./PlaceCard";
 import { ProductCard } from "./ProductCard";
@@ -39,6 +41,7 @@ function useRow<T>(party: Party | null, load: (party: Party | null) => Promise<{
 const loadPrograms = (party: Party | null) => listWellness({ party });
 const loadStays = (party: Party | null) => listStays({ party });
 const loadPlaces = (party: Party | null) => listPlaces({ party });
+const loadBeauty = (party: Party | null) => listBeauty({ party });
 const loadProducts = () => listProducts(); // 집에서 쓰는 제품은 누구와 가는지와 상관없이
 
 export function HomeWellnessRows() {
@@ -46,6 +49,7 @@ export function HomeWellnessRows() {
   const programs = useRow<WellnessProgram>(party, loadPrograms);
   const stays = useRow<WellnessStay>(party, loadStays);
   const places = useRow<WellnessPlace>(party, loadPlaces);
+  const beauty = useRow<WellnessBeauty>(party, loadBeauty);
   const products = useRow<WellnessProduct>(null, loadProducts);
   const q = buildQuery({ party });
   const { t } = useI18n();
@@ -66,6 +70,9 @@ export function HomeWellnessRows() {
       </Row>
       <Row title={t("home.row_places")} subtitle={t("home.row_places_sub")} href={`/places${q}`} state={places}>
         {(p: WellnessPlace) => <PlaceCard key={p.id} place={p} className="w-64 shrink-0 snap-start" />}
+      </Row>
+      <Row title={t("home.row_beauty")} subtitle={t("home.row_beauty_sub")} href={`/beauty${q}`} state={beauty}>
+        {(b: WellnessBeauty) => <BeautyCard key={b.id} shop={b} className="w-64 shrink-0 snap-start" />}
       </Row>
       <Row title={t("home.row_products")} subtitle={t("home.row_products_sub")} href="/products" state={products}>
         {(p: WellnessProduct) => <ProductCard key={p.id} product={p} className="w-64 shrink-0 snap-start" />}

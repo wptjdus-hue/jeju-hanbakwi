@@ -440,4 +440,20 @@ export const en: Dict = {
   "rest.sound.off": "Off",
   "rest.sound.volume": "Volume",
   "rest.sound.unsupported": "Sound isn't available in this browser.",
+
+  // ---------- 뷰티 · 스파 ----------
+  "tab.beauty": "Beauty & Spa",
+  "beauty.title": "Jeju Beauty & Spa",
+  "beauty.lead": "Beauty is wellness too. Care for your body and skin after a day of walking with massage, esthetics and skin care.",
+  "beauty.notice": "Sample data for learning (not real shops). These are not medical treatments; prices and times are examples.",
+  "beauty.loading": "Loading beauty & spa...",
+  "beauty.empty": "No places match",
+  "beauty.empty_hint": "Try another type",
+  "beauty.total": "{n} places",
+  "bkind.massage": "Massage",
+  "bkind.esthetic": "Esthetics",
+  "bkind.skincare": "Skin care",
+  "home.row_beauty": "Beauty & Spa",
+  "home.row_beauty_sub": "Massage, esthetics and skin care for body and skin",
+  "map.layer.beauty": "Beauty & Spa",
 };

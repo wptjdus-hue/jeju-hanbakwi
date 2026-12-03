@@ -1,6 +1,7 @@
 // 서버(FastAPI)와 통하는 유일한 문입니다. 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다.
 // (main 브랜치의 web/src/lib/api.ts 와 같은 방식. 새 서버 주소를 쓰려면 여기에 함수를 하나 더하세요)
 import { buildQuery } from "./format";
+import type { BeautyKind, WellnessBeautyList } from "./beauty";
 import type { CareInfo, CareKind } from "./care";
 import type { Spot } from "./types";
 import type {
@@ -121,4 +122,9 @@ export function makeWellnessCourse(body: CourseRequest): Promise<Course> {
 /** 마음 돌봄: 공공 상담 전화 + 제주 공공 상담센터 (kind 로 거르기) */
 export function getCare(params: { kind?: CareKind | null } = {}): Promise<CareInfo> {
   return request<CareInfo>(`/care${buildQuery(params)}`);
+}
+
+/** 뷰티 · 스파 (마사지 · 에스테틱 · 피부 관리, 종류 · 혼자/단체로 거르기) */
+export function listBeauty(params: { kind?: BeautyKind | null; party?: Party | null } = {}): Promise<WellnessBeautyList> {
+  return request<WellnessBeautyList>(`/wellness/beauty${buildQuery({ ...params, size: 50 })}`);
 }
