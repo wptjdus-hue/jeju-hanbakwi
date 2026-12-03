@@ -112,7 +112,7 @@ void main() {
   });
 
   group('귤멍 모드', () {
-    testWidgets('하단 탭 귤멍: 한 조각씩 8번 까면 한 줄 문장과 하나 더 까기', (tester) async {
+    testWidgets('하단 탭 귤멍: 껍질 8조각 → 알맹이 8조각을 떼면 한 줄 문장과 하나 더 까기', (tester) async {
       await pumpApp(tester, server);
       await tapTab(tester, '귤멍');
       expect(find.text('0 / 8 조각'), findsOneWidget);
@@ -120,6 +120,15 @@ void main() {
       await tester.ensureVisible(one);
       for (var i = 0; i < 8; i++) {
         await tester.tap(one);
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await settle(tester);
+      // 껍질을 다 까면 알맹이 떼기
+      expect(find.text('껍질을 다 깠어요. 이제 알맹이를 하나씩 떼어 보세요.'), findsOneWidget);
+      expect(find.text('알맹이 0 / 8'), findsOneWidget);
+      final seg = find.text('알맹이 하나 떼기');
+      for (var i = 0; i < 8; i++) {
+        await tester.tap(seg);
         await tester.pump(const Duration(milliseconds: 100));
       }
       await settle(tester);
@@ -144,6 +153,34 @@ void main() {
       await settle(tester);
       expect(find.text('0 / 8 조각'), findsNothing);
       expect(find.text('4 / 8 조각'), findsOneWidget);
+    });
+
+    testWidgets('껍질을 다 깐 손길은 알맹이를 떼지 않고, 다시 눌러야 알맹이가 떨어진다', (tester) async {
+      await pumpApp(tester, server);
+      await tapTab(tester, '귤멍');
+      final one = find.text('한 조각 까기');
+      await tester.ensureVisible(one);
+      for (var i = 0; i < 7; i++) {
+        await tester.tap(one);
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      final fruit = find.bySemanticsLabel(RegExp('귤 까기'));
+      await tester.ensureVisible(fruit);
+      await settle(tester);
+      final center = tester.getCenter(fruit);
+      // 남은 마지막 껍질(11시 쪽)에서 시작해 귤 위를 문지름
+      final gesture = await tester.startGesture(center + const Offset(-30, -70));
+      for (final o in [const Offset(-70, -30), const Offset(-70, 30), const Offset(0, 70)]) {
+        await gesture.moveTo(center + o);
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await gesture.up();
+      await settle(tester);
+      expect(find.text('알맹이 0 / 8'), findsOneWidget);
+      // 새로 누르면 그 알맹이를 뗌
+      await tester.tapAt(center + const Offset(0, 70));
+      await settle(tester);
+      expect(find.text('알맹이 1 / 8'), findsOneWidget);
     });
 
     testWidgets('숨 고르기 1분: 시작하면 들이쉬고 → 1분 뒤 끝났다는 말', (tester) async {
@@ -176,11 +213,11 @@ void main() {
       await sound.choose(SoundKind.rain);
       expect(sound.playing, SoundKind.rain);
       expect(String.fromCharCodes(player.lastWav!.sublist(0, 4)), 'RIFF');
-      expect(player.calls, ['play 0.4']);
+      expect(player.calls, ['play 0.8']);
       sound.setVolume(0.7);
       await sound.choose(SoundKind.rain);
       expect(sound.playing, isNull);
-      expect(player.calls, ['play 0.4', 'volume 0.7', 'stop']);
+      expect(player.calls, ['play 0.8', 'volume 0.7', 'stop']);
       sound.dispose();
       expect(player.calls.last, 'dispose');
     });

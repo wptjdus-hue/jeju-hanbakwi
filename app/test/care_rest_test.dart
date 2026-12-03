@@ -55,6 +55,15 @@ void main() {
       expect(nextPiece(List.filled(peelPieces, true)), -1);
     });
 
+    test('귤 까기 단계: 껍질 → 알맹이 → 다 뗌', () {
+      final none = List.filled(peelPieces, false);
+      final all = List.filled(peelPieces, true);
+      expect(peelStage([true, ...none.skip(1)], none), PeelStage.peel);
+      expect(peelStage(all, none), PeelStage.segments);
+      expect(peelStage(all, [true, ...none.skip(1)]), PeelStage.segments);
+      expect(peelStage(all, all), PeelStage.done);
+    });
+
     test('손가락 위치 → 조각 번호 (12시부터 시계 방향, 귤 밖은 없음)', () {
       expect(pieceAt(const Offset(5, -80), 96), 0); // 12시 바로 오른쪽
       expect(pieceAt(const Offset(80, 5), 96), 2); // 3시 바로 아래
@@ -80,16 +89,13 @@ void main() {
   });
 
   group('제주 소리', () {
-    test('갈색 잡음은 -1 ~ 1 안에 있다', () {
-      final brown = brownNoise(whiteNoise(5000, math.Random(1)));
-      expect(brown.every((v) => v >= -1 && v <= 1), isTrue);
-    });
-
-    test('한 바퀴 길이와 크기 (가장 큰 소리 0.8)', () {
+    test('한 바퀴 길이와 크기: 평균 크기가 충분하고(작게 들리지 않게) -1 ~ 1 을 넘지 않는다', () {
       for (final kind in SoundKind.values) {
         final loop = makeLoop(kind, sampleRate: 8000, random: math.Random(2));
         expect(loop.length, loopSeconds(kind) * 8000);
-        expect(loop.map((v) => v.abs()).reduce(math.max), closeTo(0.8, 1e-9));
+        final rms = math.sqrt(loop.map((v) => v * v).reduce((a, b) => a + b) / loop.length);
+        expect(rms, greaterThan(0.25), reason: '$kind');
+        expect(loop.every((v) => v.abs() < 1), isTrue);
       }
     });
 
