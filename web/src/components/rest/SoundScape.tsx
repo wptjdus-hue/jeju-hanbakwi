@@ -1,6 +1,6 @@
 "use client";
 
-// 제주 소리: 물결 · 숲 새소리 · 빗소리 중 하나를 틀고, 소리 크기를 조절합니다. (소리는 lib/sound.ts 가 만듦)
+// 제주 소리: 시냇물 · 숲 새소리 · 물방울 중 하나를 틀고, 소리 크기를 조절합니다. (소리는 lib/sound.ts 가 만듦)
 // 브라우저는 사람이 직접 누르기 전에는 소리를 못 내게 하므로, 버튼을 눌렀을 때 처음으로 오디오를 만듭니다.
 import { useEffect, useRef, useState } from "react";
 import { CloudRain, VolumeX, Waves, Wind } from "lucide-react";

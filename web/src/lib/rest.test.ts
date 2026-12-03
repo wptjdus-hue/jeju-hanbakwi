@@ -54,13 +54,14 @@ describe("제주 소리 (잡음 만들기)", () => {
     return Math.sqrt(s / (to - from));
   };
 
-  it("한 바퀴 소리: 길이 · -1~1 안 · 들을 만한 크기 (물결 · 숲 · 비)", () => {
+  it("한 바퀴 소리: 길이 · -1~1 안 · 들을 만한 크기 (시냇물 · 숲 · 물방울)", () => {
     for (const kind of ["wave", "wind", "rain"] as const) {
       const loop = makeLoop(kind, 8000, seeded());
       expect(loop.length).toBe(LOOP_SECONDS[kind] * 8000);
       expect(loop.every((v) => Number.isFinite(v) && v >= -1 && v <= 1)).toBe(true);
-      expect(rms(loop)).toBeGreaterThan(0.12);
+      expect(Math.max(...loop.map(Math.abs))).toBeGreaterThan(0.8); // 가장 큰 소리는 충분히 크게
     }
+    expect(rms(makeLoop("wind", 8000, seeded()))).toBeGreaterThan(0.12);
   });
 
   it("되풀이할 때 이음매에서 '딱' 튀지 않음 (끝과 처음의 크기 차이가 작음)", () => {
@@ -70,11 +71,13 @@ describe("제주 소리 (잡음 만들기)", () => {
     }
   });
 
-  it("물결은 '찰랑'이 있어 조용한 때와 큰 때가 나뉨, 비는 고름", () => {
-    const parts = (x: Float32Array) => Array.from({ length: 24 }, (_, k) => rms(x, Math.floor((k * x.length) / 24), Math.floor(((k + 1) * x.length) / 24)));
-    const spread = (x: Float32Array) => Math.max(...parts(x)) / Math.min(...parts(x));
-    expect(spread(makeLoop("wave", 8000, seeded()))).toBeGreaterThan(2);
-    expect(spread(makeLoop("rain", 8000, seeded()))).toBeLessThan(1.6);
+  it("시냇물은 끊이지 않고(0.25초마다 소리가 있음), 물방울은 '똑' 사이가 조용함", () => {
+    const parts = (x: Float32Array, seconds: number) => {
+      const len = Math.floor(seconds * 8000);
+      return Array.from({ length: Math.floor(x.length / len) }, (_, k) => rms(x, k * len, (k + 1) * len));
+    };
+    expect(Math.min(...parts(makeLoop("wave", 8000, seeded()), 0.25))).toBeGreaterThan(0.02);
+    expect(Math.min(...parts(makeLoop("rain", 8000, seeded()), 0.1))).toBeLessThan(0.01);
   });
 
   it("천천히 오가는 값은 범위 안이고, 끝이 처음과 이어짐", () => {

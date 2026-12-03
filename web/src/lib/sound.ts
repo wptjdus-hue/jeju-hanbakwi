@@ -58,10 +58,12 @@ type Playing = { stop: () => void };
 
 // ── 한 바퀴 소리 만들기 (앱 sound.dart 와 같은 방법) ─────────────────────────────
 // 한 바퀴를 미리 만들어 되풀이합니다. 모두 순수 함수라 화면 없이 시험합니다.
-//   물결(wave) 잔잔한 물 바닥 소리 + 2~3초마다 '찰랑' 밀려와 스러지는 물결 + 작은 물방울 '똑'
-//   숲(wind)   나뭇잎 스치는 '사락사락'(바람이 불었다 잦아듦) + 이따금 새소리('짹짹' · '삐-요')
-//   빗소리     하얀 잡음 → 1200~9000Hz 만 남겨 고르게 '쏴아'
-export const LOOP_SECONDS: Record<SoundKind, number> = { wave: 12, wind: 14, rain: 4 };
+//   시냇물(wave) 작은 물거품 '보글' 수십 개가 끊임없이(많아졌다 적어졌다) + 아주 옅은 '졸졸' 소리
+//   숲(wind)     나뭇잎 스치는 '사락사락'(바람이 불었다 잦아듦) + 이따금 새소리('짹짹' · '삐-요')
+//   물방울(rain) 맑은 '똑' 이 0.3~1초마다 하나씩 + 작은 울림(메아리)
+// (잡음을 거른 '쏴아' 소리는 바람처럼 들려서, 물 소리는 물거품 · 물방울 소리를 하나하나 만들어 쌓습니다)
+// 종류 이름(wave · wind · rain)은 저장 · 시험에서 쓰므로 그대로 두고, 화면 이름만 사전에서 바꿉니다.
+export const LOOP_SECONDS: Record<SoundKind, number> = { wave: 12, wind: 14, rain: 8 };
 
 type Random = () => number;
 
@@ -141,22 +143,34 @@ function birdPhrase(out: Float32Array, sampleRate: number, at: number, random: R
   return at + 0.65;
 }
 
-/** 물결 하나: 낮은 잡음이 빠르게 밀려와 천천히 스러지고, 작은 물방울 '똑'이 1~3번 */
-function lap(out: Float32Array, sampleRate: number, at: number, random: Random) {
-  const len = Math.floor(1.6 * sampleRate);
-  const burst = scaleRms(biquad(biquad(whiteNoise(len, random), "lowpass", 900, sampleRate), "highpass", 140, sampleRate), 1);
-  const start = Math.floor(at * sampleRate);
-  const attack = 0.3 * sampleRate;
-  const gain = 0.8 + random() * 0.5;
-  for (let i = 0; i < len && start + i < out.length; i++) {
-    const env = i < attack ? i / attack : Math.exp(-(i - attack) / (0.45 * sampleRate));
-    out[start + i] += burst[i] * env * gain;
+/** 물거품 하나 '보글': 높이가 빠르게 올라가며 사라지는 짧은 소리. 작은 거품일수록 높고 짧고 작게 */
+function bubble(out: Float32Array, sampleRate: number, at: number, random: Random) {
+  const size = random(); // 0 작은 거품 ~ 1 큰 거품
+  const pitch = 2200 - size * 1500; // 700~2200Hz
+  const seconds = 0.025 + size * 0.05;
+  addTone(out, sampleRate, at, seconds, pitch, pitch * 1.9, 0.25 + size * 0.45, true);
+}
+
+/** 물방울 '똑': 맑은 높은 소리가 위로 휘며 사라지고, 작은 울림 두 번 (멀리서 떨어지는 작은 방울은 작게) */
+function drop(out: Float32Array, sampleRate: number, at: number, random: Random) {
+  const pitch = 900 + random() * 1300;
+  const gain = random() < 0.25 ? 0.3 : 0.8 + random() * 0.2;
+  for (const [delay, echo] of [[0, 1], [0.09, 0.28], [0.2, 0.1]]) {
+    addTone(out, sampleRate, at + delay, 0.12, pitch, pitch * 1.7, gain * echo, true);
   }
-  const drops = 1 + Math.floor(random() * 3);
-  for (let k = 0; k < drops; k++) {
-    const pitch = 700 + random() * 600;
-    addTone(out, sampleRate, at + 0.2 + random() * 0.7, 0.05, pitch, pitch * 1.6, 0.9, true);
+}
+
+/** 크기 맞추기: 평균 크기를 target 에 맞추되, 가장 큰 값이 peak 를 넘지 않게 (드문드문 나는 소리가 찢어지지 않게) */
+export function fitLevel(x: Float32Array, target: number, peak = 0.9): Float32Array {
+  let sum = 0, max = 0;
+  for (const v of x) {
+    sum += v * v;
+    max = Math.max(max, Math.abs(v));
   }
+  const rms = Math.sqrt(sum / Math.max(1, x.length));
+  if (rms === 0) return x;
+  const k = Math.min(target / rms, peak / max);
+  return x.map((v) => v * k);
 }
 
 function scaleRms(x: Float32Array, target: number): Float32Array {
@@ -176,7 +190,12 @@ export function loudness(x: Float32Array, target: number): Float32Array {
 export function makeLoop(kind: SoundKind, sampleRate: number, random: Random = Math.random, target = 0.2): Float32Array {
   const seconds = LOOP_SECONDS[kind];
   const n = seconds * sampleRate;
-  if (kind === "rain") return loudness(noiseBed(n, sampleRate, 9000, 1200, random), target);
+  if (kind === "rain") {
+    // 물방울: 0.3~1초마다 '똑' (마지막 방울의 울림이 끝을 넘지 않게)
+    const out = new Float32Array(n);
+    for (let t = 0.2 + random() * 0.4; t < seconds - 0.4; t += 0.3 + random() * 0.7) drop(out, sampleRate, t, random);
+    return fitLevel(out, target);
+  }
 
   if (kind === "wind") {
     // 나뭇잎: 높은 '사락' 소리를 바람(2초쯤마다 세기가 바뀜) · 잎 떨림(1/15초쯤)으로 흔듦
@@ -190,16 +209,16 @@ export function makeLoop(kind: SoundKind, sampleRate: number, random: Random = M
     return loudness(out, target);
   }
 
-  // 물결: 잔잔한 바닥 소리 위로 2~3초마다 '찰랑'
-  const bed = noiseBed(n, sampleRate, 700, 150, random);
-  const calm = smoothNoise(n, sampleRate * 3, 0.6, 1, random);
-  const out = bed.map((v, i) => v * calm[i] * 0.3);
-  let t = 0.3 + random() * 0.5;
-  while (t < seconds - 1.7) {
-    lap(out, sampleRate, t, random);
-    t += 1.8 + random() * 1.6;
+  // 시냇물: 옅은 '졸졸' 위로 물거품이 1초에 15~45개 (물살이 0.7초쯤마다 세졌다 약해짐)
+  const trickle = noiseBed(n, sampleRate, 7000, 1800, random);
+  const flow = smoothNoise(n, sampleRate * 0.7, 0.35, 1, random);
+  const out = trickle.map((v, i) => v * flow[i] * 0.05);
+  for (let t = random() * 0.05; t < seconds - 0.1; ) {
+    bubble(out, sampleRate, t, random);
+    const rate = 15 + 30 * flow[Math.floor(t * sampleRate)];
+    t += -Math.log(1 - random() * 0.999) / rate; // 고르지 않게(자연스럽게) 다음 거품
   }
-  return loudness(out, target);
+  return fitLevel(out, target);
 }
 
 /** 고른 소리를 틉니다. 돌려받은 stop() 으로 끕니다. master 는 소리 크기 조절용 GainNode */
