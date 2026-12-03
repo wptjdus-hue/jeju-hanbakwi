@@ -94,7 +94,7 @@ void main() {
         final loop = makeLoop(kind, sampleRate: 8000, random: math.Random(2));
         expect(loop.length, loopSeconds(kind) * 8000);
         final rms = math.sqrt(loop.map((v) => v * v).reduce((a, b) => a + b) / loop.length);
-        expect(rms, greaterThan(0.25), reason: '$kind');
+        expect(rms, greaterThan(0.33), reason: '$kind'); // 휴대폰 스피커에서도 들리게 웹보다 크게 (부드럽게 눌러 약 0.35)
         expect(loop.every((v) => v.abs() < 1), isTrue);
       }
     });

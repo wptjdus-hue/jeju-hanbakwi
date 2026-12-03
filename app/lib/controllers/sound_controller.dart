@@ -43,7 +43,7 @@ class SoundController extends ChangeNotifier with SafeNotifier {
   final _made = <SoundKind, Uint8List>{};
 
   SoundKind? playing;
-  double volume = 0.8; // 웹은 0.4 지만, 앱 플레이어는 같은 값이 더 작게 들려 크게 시작합니다
+  double volume = 1.0; // 앱 안의 소리 크기는 가장 크게 시작 (실제로 들리는 크기는 휴대폰의 미디어 볼륨이 정합니다)
   bool failed = false; // 이 기기에서 소리를 내지 못함
 
   /// [kind] 를 틉니다. 이미 그 소리면 끕니다. null 이면 끕니다.

@@ -213,11 +213,11 @@ void main() {
       await sound.choose(SoundKind.rain);
       expect(sound.playing, SoundKind.rain);
       expect(String.fromCharCodes(player.lastWav!.sublist(0, 4)), 'RIFF');
-      expect(player.calls, ['play 0.8']);
+      expect(player.calls, ['play 1.0']);
       sound.setVolume(0.7);
       await sound.choose(SoundKind.rain);
       expect(sound.playing, isNull);
-      expect(player.calls, ['play 0.8', 'volume 0.7', 'stop']);
+      expect(player.calls, ['play 1.0', 'volume 0.7', 'stop']);
       sound.dispose();
       expect(player.calls.last, 'dispose');
     });

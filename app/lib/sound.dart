@@ -92,7 +92,8 @@ Float64List makeLoop(SoundKind kind, {int sampleRate = 22050, math.Random? rando
 
 /// 소리를 듣기 좋은 크기로: 평균 크기(RMS)를 [target] 에 맞추고, 튀는 부분은 부드럽게 눌러(tanh) -1 ~ 1 안에 둡니다.
 /// 잡음은 가끔 튀는 값이 커서, 가장 큰 값에 맞추면(normalize) 전체가 너무 작게 들립니다.
-Float64List loudness(Float64List x, {double target = 0.3}) {
+// 휴대폰 스피커는 노트북보다 작게 들려, 웹(평균 0.17~0.24)보다 크게 0.42 로 맞춥니다. 튀는 부분은 tanh 가 눌러 찢어지지 않습니다.
+Float64List loudness(Float64List x, {double target = 0.42}) {
   var sum = 0.0;
   for (final v in x) {
     sum += v * v;
