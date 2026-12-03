@@ -74,7 +74,11 @@ class _CourseScreenState extends State<CourseScreen> {
                   InkWell(
                     onTap: _course.fromNeeds ? null : () => shell.go(AppTab.needs),
                     child: NoteBox(
-                      _course.fromNeeds ? s.t('course.from_needs') : s.t('course.to_needs'),
+                      _course.fromChat
+                          ? s.t('course.from_chat')
+                          : _course.fromNeeds
+                              ? s.t('course.from_needs')
+                              : s.t('course.to_needs'),
                       color: AppColors.violetSoft,
                     ),
                   ),

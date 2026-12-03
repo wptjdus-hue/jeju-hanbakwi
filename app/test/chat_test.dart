@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/controllers/chat_controller.dart';
 import 'package:jeju_hanbakwi/models/chat.dart';
+import 'package:jeju_hanbakwi/screens/chat_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';
@@ -51,6 +52,15 @@ void main() {
       expect(beauty.opensInApp, isFalse);
       expect(beauty.mapUrl, contains('query=33.3,126.5'));
       expect(const ChatPick(kind: 'stay', id: 1, sourceId: 'JS001', title: 's').opensInApp, isTrue);
+    });
+
+    test('하루 코스용 분류: 겹치지 않게, 없으면 빈 목록', () {
+      const a = ChatPick(kind: 'program', id: 1, sourceId: 'JW001', title: 'a', category: 'forest');
+      const b = ChatPick(kind: 'beauty', id: 2, sourceId: 'JB002', title: 'b', category: 'forest');
+      const c = ChatPick(kind: 'stay', id: 3, sourceId: 'JS003', title: 'c', category: 'sea');
+      const d = ChatPick(kind: 'place', id: 4, sourceId: 'JP004', title: 'd');
+      expect(courseCategories([a, b, c, d]), ['forest', 'sea']);
+      expect(courseCategories([d]), isEmpty);
     });
 
     test('기기 id 는 서버 규칙(영문 · 숫자 · - 8~64자)에 맞다', () {
@@ -150,6 +160,21 @@ void main() {
       await tester.tap(find.byKey(const Key('chat-send')));
       await settle(tester);
       expect(server.calls('/chat').last.headers['X-Gemini-Key'], 'test-key-00000000000000000000');
+    });
+
+    testWidgets('추천 → 이대로 하루 코스 만들기 → 맞춤 코스 탭에 분류가 채워짐', (tester) async {
+      final server = FakeServer();
+      await pumpApp(tester, server);
+      await tester.tap(find.text('쉼 도우미'));
+      await settle(tester);
+      await tester.tap(find.text('몸이 지쳐서 혼자 조용히 쉬고 싶어요'));
+      await settle(tester);
+
+      await tester.ensureVisible(find.byKey(const Key('chat-to-course')));
+      await tester.tap(find.byKey(const Key('chat-to-course')));
+      await settle(tester);
+      expect(find.textContaining('쉼 도우미가 고른 곳의 분류로 채웠어요'), findsOneWidget);
+      expect(find.byType(ChatScreen), findsNothing);
     });
 
     testWidgets('위기 표현의 답은 상담 전화와 마음 돌봄 안내', (tester) async {

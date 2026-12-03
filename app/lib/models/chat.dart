@@ -19,6 +19,7 @@ class ChatPick {
   final int id;
   final String sourceId;
   final String title;
+  final String? category; // 웰니스 분류 (forest · sea ...)
   final String reason;
   final String? imageUrl;
   final double? lat;
@@ -29,6 +30,7 @@ class ChatPick {
     required this.id,
     required this.sourceId,
     required this.title,
+    this.category,
     this.reason = '',
     this.imageUrl,
     this.lat,
@@ -40,6 +42,7 @@ class ChatPick {
         id: (json['id'] as num).toInt(),
         sourceId: json['source_id'] as String? ?? '',
         title: json['title'] as String,
+        category: json['category'] as String?,
         reason: json['reason'] as String? ?? '',
         imageUrl: json['image_url'] as String?,
         lat: (json['lat'] as num?)?.toDouble(),
@@ -112,6 +115,11 @@ List<Map<String, String>> toHistory(List<ChatMessage> messages) {
       {'role': m.role, 'text': m.text.length > chatMaxTurnText ? m.text.substring(0, chatMaxTurnText) : m.text},
   ];
 }
+
+/// '이대로 하루 코스 만들기': 추천들의 분류를 겹치지 않게 모읍니다. 비어 있으면 버튼을 숨김 (웹 courseHref 와 같음)
+List<String> courseCategories(List<ChatPick> picks) => [
+      ...{for (final p in picks) if (p.category != null && p.category!.isNotEmpty) p.category!},
+    ];
 
 /// 보낼 수 있는 질문인지 (빈칸 · 너무 긴 글은 안 됨)
 bool canSendChat(String text) {

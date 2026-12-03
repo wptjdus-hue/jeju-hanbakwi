@@ -19,6 +19,9 @@ class CourseController extends ChangeNotifier with SafeNotifier {
   /// '쉼 찾기' 결과로 채워 시작했는지 (화면 위에 안내를 보여 줍니다)
   bool fromNeeds = false;
 
+  /// 쉼 도우미(챗봇) 추천에서 왔는지 (안내 문구만 다름)
+  bool fromChat = false;
+
   /// 공식 출처 주소. 서버가 꺼져 있으면 null 이고, 폼은 그대로 쓸 수 있습니다.
   String? official;
 
@@ -32,9 +35,10 @@ class CourseController extends ChangeNotifier with SafeNotifier {
   }
 
   /// '쉼 찾기' 결과에서 넘어올 때: 컨디션과 좋아하는 분류를 미리 채웁니다.
-  void startFrom(CourseHint hint) {
+  void startFrom(CourseHint hint, {bool fromChat = false}) {
     form = CourseRequest.fromHint(hint);
     fromNeeds = true;
+    this.fromChat = fromChat;
     course = null;
     error = null;
     notifyListeners();

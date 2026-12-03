@@ -7,6 +7,7 @@ import '../i18n/i18n.dart';
 import '../links.dart';
 import '../models/care.dart';
 import '../models/chat.dart';
+import '../models/wellness.dart';
 import '../theme.dart';
 import '../widgets/gyul_logo.dart';
 import '../widgets/language_menu.dart';
@@ -260,6 +261,24 @@ class _MessageView extends StatelessWidget {
         if (m.picks.isNotEmpty) ...[
           const SizedBox(height: 10),
           for (final p in m.picks) Padding(padding: const EdgeInsets.only(left: 36, bottom: 8), child: _PickCard(pick: p)),
+          if (courseCategories(m.picks).isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(left: 36),
+              child: TextButton.icon(
+                key: const Key('chat-to-course'),
+                style: TextButton.styleFrom(foregroundColor: AppColors.plum, backgroundColor: AppColors.violetSoft),
+                // 맞춤 코스 탭으로: 컨디션은 보통(3), 좋아하는 쉼은 추천들의 분류
+                onPressed: () {
+                  AppScope.of(context).shell.goCourse(
+                        hint: CourseHint(energy: 3, stress: 3, sleep: 3, prefer: courseCategories(m.picks)),
+                        fromChat: true,
+                      );
+                  Navigator.of(context).popUntil((route) => route.isFirst);
+                },
+                icon: const Icon(Icons.auto_awesome, size: 18),
+                label: Text('${s.t('chat.to_course')} →'),
+              ),
+            ),
         ],
         if (m.hotlines.isNotEmpty) ...[
           const SizedBox(height: 10),

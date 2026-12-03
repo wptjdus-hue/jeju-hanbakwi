@@ -224,8 +224,8 @@ Map<String, dynamic> chatJson({int remaining = 2, bool care = false}) => {
       'picks': care
           ? []
           : [
-              {'kind': 'program', 'id': 1, 'source_id': 'JW001', 'title': '사려니숲길 숲 명상 걷기', 'reason': '조용한 숲', 'image_url': null, 'lat': 33.4, 'lng': 126.6},
-              {'kind': 'beauty', 'id': 2, 'source_id': 'JB002', 'title': '숲결 편백 아로마', 'reason': '뭉친 어깨', 'image_url': null, 'lat': 33.3, 'lng': 126.5},
+              {'kind': 'program', 'id': 1, 'source_id': 'JW001', 'title': '사려니숲길 숲 명상 걷기', 'category': 'forest', 'reason': '조용한 숲', 'image_url': null, 'lat': 33.4, 'lng': 126.6},
+              {'kind': 'beauty', 'id': 2, 'source_id': 'JB002', 'title': '숲결 편백 아로마', 'category': 'forest', 'reason': '뭉친 어깨', 'image_url': null, 'lat': 33.3, 'lng': 126.5},
             ],
       'hotlines': care ? careJson()['hotlines'] : [],
       'source': care ? 'care' : 'ai',

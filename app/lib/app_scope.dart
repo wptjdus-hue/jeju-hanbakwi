@@ -37,8 +37,8 @@ class ShellController extends ChangeNotifier {
   }
 
   /// 쉼 찾기 결과로 하루 코스 만들기
-  void goCourse({CourseHint? hint}) {
-    if (hint != null) course.startFrom(hint);
+  void goCourse({CourseHint? hint, bool fromChat = false}) {
+    if (hint != null) course.startFrom(hint, fromChat: fromChat);
     go(AppTab.course);
   }
 

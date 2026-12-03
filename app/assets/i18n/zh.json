@@ -470,6 +470,8 @@
  "chat.key.saved": "已保存的密钥：{key}",
  "chat.key.invalid": "密钥格式不正确。",
  "chat.fab": "问问休息助手",
+ "course.from_chat": "已按休息助手推荐的类别填好。调整状态后生成行程吧。",
+ "chat.to_course": "用这些生成一日行程",
  "beauty.title": "济州美容·水疗",
  "beauty.lead": "美容也是一种养生。走走歇歇之后，用按摩、美容护理和皮肤管理来照顾身体与肌肤。",
  "beauty.notice": "学习用示例数据（并非真实店铺）。不是医疗项目，价格和时间仅为示例。",
