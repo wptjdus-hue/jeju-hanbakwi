@@ -40,6 +40,7 @@ function CourseBuilder() {
   // "나에게 필요한 쉼 찾기" 결과에서 넘어오면(?energy=&stress=&sleep=&prefer=) 그 값으로 시작합니다.
   const [form, setForm] = useState<CourseRequest>(() => requestFromQuery((key) => searchParams.get(key)));
   const fromNeeds = searchParams.has("energy");
+  const fromChat = searchParams.get("from") === "chat"; // 쉼 도우미 추천에서 왔으면 그 분류로 채워 둠
   const [meta, setMeta] = useState<WellnessMeta | null>(null);
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(false);
@@ -91,9 +92,9 @@ function CourseBuilder() {
         </p>
       </section>
 
-      {fromNeeds ? (
+      {fromNeeds || fromChat ? (
         <p className="rounded-card border border-plum/25 bg-plum/10 p-4 text-sm text-plum">
-          {t("course.from_needs")}
+          {t(fromChat ? "course.from_chat" : "course.from_needs")}
         </p>
       ) : (
         <Link href="/needs" className="block rounded-card border border-plum/25 bg-plum/10 p-4 text-sm text-plum hover:bg-plum/15">

@@ -4,13 +4,13 @@
 // 무료 질문은 기기(브라우저) · IP 마다 3번, 그다음은 내 Gemini 키를 넣어 계속 씁니다.
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ExternalLink, HeartHandshake, KeyRound, MapPin, MessageCircleHeart, Phone, RotateCcw, Send } from "lucide-react";
+import { ExternalLink, HeartHandshake, KeyRound, MapPin, MessageCircleHeart, Phone, RotateCcw, Send, Sparkles } from "lucide-react";
 import { useI18n } from "@/components/I18nProvider";
 import { LogoMark } from "@/components/Logo";
 import { btnOutline, btnPrimary, chip, inputClass } from "@/components/ui";
 import { useChat } from "@/hooks/useChat";
 import { telHref } from "@/lib/care";
-import { MAX_MESSAGE, PICK_CONTENT, SUGGESTIONS, looksLikeKey, maskKey, pickHref, type ChatMessage, type ChatPick } from "@/lib/chat";
+import { MAX_MESSAGE, PICK_CONTENT, SUGGESTIONS, courseHref, looksLikeKey, maskKey, pickHref, type ChatMessage, type ChatPick } from "@/lib/chat";
 
 // 서버의 상담 전화 code → 번역 문구 (마음 돌봄 화면과 같은 사전)
 const HOTLINE_KEY = {
@@ -167,6 +167,14 @@ function MessageView({ message: m }: { message: ChatMessage }) {
             <PickCard key={`${p.kind}-${p.id}`} pick={p} />
           ))}
         </ul>
+      )}
+      {m.picks && courseHref(m.picks) && (
+        <div className="pl-10">
+          <Link href={courseHref(m.picks)!} className="inline-flex items-center gap-1.5 rounded-pill bg-plum/10 px-4 py-2 text-sm font-semibold text-plum hover:bg-plum/15">
+            <Sparkles size={15} aria-hidden="true" />
+            {t("chat.to_course")} →
+          </Link>
+        </div>
       )}
       {m.hotlines && m.hotlines.length > 0 && (
         <div className="space-y-2 pl-10">

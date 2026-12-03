@@ -507,6 +507,8 @@ export const en: Dict = {
   "chat.key.saved": "Saved key: {key}",
   "chat.key.invalid": "That doesn't look like a valid key.",
   "chat.fab": "Ask the rest helper",
+  "course.from_chat": "Filled in with the categories the rest helper picked. Adjust your condition and make your course.",
+  "chat.to_course": "Make a day course from these",
   "beauty.title": "Jeju Beauty & Spa",
   "beauty.lead": "Beauty is wellness too. Care for your body and skin after a day of walking with massage, esthetics and skin care.",
   "beauty.notice": "Sample data for learning (not real shops). These are not medical treatments; prices and times are examples.",

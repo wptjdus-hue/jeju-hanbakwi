@@ -12,6 +12,7 @@ export type ChatPick = {
   id: number;
   source_id: string;
   title: string;
+  category?: string | null; // 웰니스 분류 (forest · sea ...)
   reason: string;
   image_url: string | null;
   lat: number | null;
@@ -85,6 +86,12 @@ export function pickHref(pick: ChatPick): { href: string; external: boolean } {
   if (pick.kind === "stay") return { href: `/stays/${pick.id}`, external: false };
   const query = pick.lat !== null && pick.lng !== null ? `${pick.lat},${pick.lng}` : encodeURIComponent(pick.title);
   return { href: `https://www.google.com/maps/search/?api=1&query=${query}`, external: true };
+}
+
+/** 추천들의 분류를 모아 '이대로 하루 코스 만들기' 주소로. 분류가 하나도 없으면 null (버튼을 숨김) */
+export function courseHref(picks: ChatPick[]): string | null {
+  const cats = [...new Set(picks.map((p) => p.category).filter((c): c is string => !!c))];
+  return cats.length === 0 ? null : `/course?prefer=${cats.join(",")}&from=chat`;
 }
 
 /** 추천 종류 → 번역 데이터 종류 (lib/i18n 의 content) */

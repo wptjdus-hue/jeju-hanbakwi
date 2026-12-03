@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLIENT_ID_KEY, canSend, chatErrorKey, clientId, looksLikeKey, maskKey, pickHref, toHistory, type ChatMessage, type ChatPick } from "./chat";
+import { CLIENT_ID_KEY, canSend, chatErrorKey, courseHref, clientId, looksLikeKey, maskKey, pickHref, toHistory, type ChatMessage, type ChatPick } from "./chat";
 
 function memStore(init: Record<string, string> = {}) {
   const m = new Map(Object.entries(init));
@@ -67,5 +67,14 @@ describe("chatErrorKey — 서버 오류 code → 화면 문구", () => {
     expect(chatErrorKey(400, "bad_key")).toBe("chat.error.bad_key");
     expect(chatErrorKey(503, "server_key_error")).toBe("chat.error.no_server_key");
     expect(chatErrorKey(502, "ai_error")).toBe("chat.error.ai");
+  });
+});
+
+describe("courseHref — 이대로 하루 코스 만들기", () => {
+  it("추천들의 분류를 겹치지 않게 모아 코스 주소로, 분류가 없으면 null", () => {
+    const picks = [pick("program", { category: "forest" }), pick("beauty", { category: "forest" }), pick("stay", { category: "sea" })];
+    expect(courseHref(picks)).toBe("/course?prefer=forest,sea&from=chat");
+    expect(courseHref([pick("place", { category: null })])).toBeNull();
+    expect(courseHref([])).toBeNull();
   });
 });
