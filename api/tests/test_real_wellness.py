@@ -1,0 +1,141 @@
+"""한국관광공사 데이터 → 귤멍 모양 (transform.py) 과 가져오기 도구(tools/fetch_real_wellness.py).
+
+인터넷을 부르지 않습니다. TourAPI 대신 정해 둔 답을 돌려주는 가짜 함수를 넣습니다.
+"""
+
+import json
+
+from sample_repo import SampleRepo, wellness_file
+from schemas import WellnessPlace, WellnessProgram, WellnessStay
+from tools import fetch_real_wellness as tool
+from transform import classify, clean, food_category, credit, homepage_url, hours_text, short, to_program
+
+
+# ---------- transform: 글자 다듬기 ----------
+def test_clean_removes_tags_and_keeps_lines():
+    assert clean("09:00~18:00<br>쉬는 날 &amp; 공휴일") == "09:00~18:00\n쉬는 날 & 공휴일"
+    assert clean(None) == ""
+
+
+def test_homepage_url_from_html_link():
+    assert homepage_url('<a href="http://www.visitjeju.net/" target="_blank">비짓제주</a>') == "http://www.visitjeju.net/"
+    assert homepage_url("javascript:alert(1)") is None
+    assert homepage_url("") is None
+
+
+def test_short_cuts_at_sentence_end():
+    text = "가나다라마바사입니다. " * 50
+    assert len(short(text)) <= 400
+    assert short(text).endswith("다.")
+    assert short("짧은 글") == "짧은 글"
+
+
+def test_hours_and_credit():
+    assert hours_text(("", "09:00~18:00"), ("쉬는 날", "월요일"), ("문의", "")) == "09:00~18:00\n쉬는 날: 월요일"
+    assert credit("Type3") == "한국관광공사 (Type3)"
+
+
+# ---------- transform: 분류 규칙 ----------
+def test_classify_by_name_code_and_theme():
+    assert classify("산방산탄산온천") == "tea"
+    assert classify("교래자연휴양림") == "forest"
+    assert classify("새별오름", "NA010100") == "oreum"
+    assert classify("한라산", "NA010100") is None          # 큰 산행은 쉼과 거리가 멀어 뺌
+    assert classify("협재해수욕장", "NA020900") == "sea"
+    assert classify("어느 테마파크", "VE020100") is None
+    assert classify("서귀포 치유의 숲", theme="EX050600") == "forest"
+
+
+def test_corrections_table_wins():
+    assert classify("제원하늘농원") == "forest"
+    assert classify("하도리 철새도래지", "NA040500") == "sea"
+
+
+def test_food_category():
+    assert food_category("중문수두리보말칼국수") == "sea"
+    assert food_category("수망다원 유기농 녹차") == "tea"
+    assert food_category("옛날팥죽") is None          # 도구가 가까운 프로그램 분류로 채움
+
+
+def test_program_has_no_made_up_price_or_rating():
+    row = {"contentid": "1", "title": "교래자연휴양림", "addr1": "제주 조천읍", "mapx": "126.6", "mapy": "33.4",
+           "firstimage": "https://tong.visitkorea.or.kr/a.jpg", "cpyrhtDivCd": "Type1"}
+    p = to_program(row, {"overview": "숲<br>길", "homepage": '<a href="https://a.kr">a</a>'},
+                   {"usetime": "07:00~16:00", "restdate": "연중무휴"}, "forest")
+    WellnessProgram(id=1, **p)                                # 서버 응답 모양에 맞음
+    assert p["source_id"] == "KT1"
+    assert p["price"] is None and p["rating"] is None
+    assert p["image_credit"].startswith("한국관광공사")
+    assert p["hours"] == "07:00~16:00\n쉬는 날: 연중무휴"
+    assert p["homepage"] == "https://a.kr"
+    assert p["seasons"] == ["사계절"]
+
+
+# ---------- 가져오기 도구: 가짜 TourAPI ----------
+def kor(cid, title, ctype, lcls, x=126.5, y=33.4, image=True):
+    return {"contentid": cid, "contenttypeid": str(ctype), "title": title, "addr1": "제주특별자치도 제주시",
+            "mapx": str(x), "mapy": str(y), "lclsSystm3": lcls, "modifiedtime": "20260101000000",
+            "firstimage": "https://tong.visitkorea.or.kr/x.jpg" if image else "", "cpyrhtDivCd": "Type3", "tel": ""}
+
+
+LISTS = {
+    12: [kor("10", "새별오름", 12, "NA010100"), kor("11", "한라산", 12, "NA010100"),
+         kor("12", "협재해수욕장", 12, "NA020900"), kor("13", "어느 테마파크", 12, "VE020100"),
+         kor("14", "서귀포 치유의 숲", 12, "NA010200")],        # 웰니스 쪽과 같은 곳 → 한 번만
+    32: [kor("20", "숲속 힐링 스테이", 32, "AC030100"), kor("21", "그냥 모텔", 32, "AC040100")],
+    39: [kor("30", "오설록 티하우스", 39, "FD050100"), kor("31", "보말죽집", 39, "FD010100"),
+         kor("32", "그냥 고깃집", 39, "FD010100")],
+}
+
+
+def fake_call(log: list):
+    def call(service, op, params):
+        log.append((service, op))
+        if op == "areaBasedList":
+            return [{"contentId": "2660763", "contentTypeId": "12", "title": "서귀포 치유의 숲", "baseAddr": "서귀포시",
+                     "mapX": "126.52", "mapY": "33.29", "orgImage": "https://tong.visitkorea.or.kr/w.jpg",
+                     "cpyrhtDivCd": "Type1", "wellnessThemaCd": "EX050600", "tel": ""}]
+        if op == "areaBasedList2":
+            return LISTS[params["contentTypeId"]] if params["pageNo"] == 1 else []
+        if op.startswith("detailCommon"):
+            return [{"overview": "소개 글입니다.", "homepage": '<a href="https://a.kr">a</a>'}]
+        if op.startswith("detailIntro"):
+            return [{"usetime": "09:00~18:00", "restdate": "월요일", "checkintime": "15:00", "sauna": "1",
+                     "firstmenu": "녹차", "opentimefood": "10:00~20:00"}]
+        raise AssertionError(op)
+
+    return call
+
+
+def test_fetch_picks_only_restful_places_and_matches_schemas():
+    log = []
+    result = tool.fetch(fake_call(log))
+    programs = result["wellness_programs.json"]
+    titles = [p["title"] for p in programs]
+    assert titles.count("서귀포 치유의 숲") == 1                 # 겹치는 곳은 웰니스 쪽 하나만
+    assert "새별오름" in titles and "협재해수욕장" in titles
+    assert "한라산" not in titles and "어느 테마파크" not in titles
+    for i, p in enumerate(programs, start=1):
+        WellnessProgram(id=i, **p)
+
+    stays = result["wellness_stays.json"]
+    assert [s["title"] for s in stays] == ["숲속 힐링 스테이"]
+    assert stays[0]["amenities"] == ["사우나"]
+    assert stays[0]["program_ids"]                                 # 가까운 프로그램이 이어짐
+    WellnessStay(id=1, **stays[0])
+
+    places = result["wellness_places.json"]
+    assert [(p["title"], p["kind"]) for p in places] == [("오설록 티하우스", "cafe"), ("보말죽집", "restaurant")]
+    for i, p in enumerate(places, start=1):
+        WellnessPlace(id=i, **p)
+
+
+def test_write_and_sample_repo_reads_real_only_when_asked(tmp_path, monkeypatch):
+    result = tool.fetch(fake_call([]))
+    tool.write(result, tmp_path)
+    saved = json.loads((tmp_path / "wellness_programs.json").read_text(encoding="utf-8"))
+    assert "한국관광공사" in saved["notice"] and saved["items"]
+
+    assert wellness_file("wellness_programs.json", "sample") == "wellness_programs.json"
+    assert wellness_file("wellness_products.json", "real") == "wellness_products.json"   # 제품은 늘 샘플
+    assert SampleRepo(mode="sample").wellness[0]["source_id"] == "JW001"

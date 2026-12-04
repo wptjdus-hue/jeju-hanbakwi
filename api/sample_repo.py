@@ -11,6 +11,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
+from config import settings
 from constants import ALL_SEASONS
 
 DATA_DIR = Path(__file__).parent / "data"
@@ -19,6 +20,18 @@ DATA_DIR = Path(__file__).parent / "data"
 @lru_cache
 def _load(name: str):
     return json.loads((DATA_DIR / name).read_text(encoding="utf-8"))
+
+
+# 한국관광공사 실제 데이터로 바꿀 수 있는 파일 (tools/fetch_real_wellness.py 가 data/real 에 만듦)
+REAL_FILES = ("wellness_programs.json", "wellness_stays.json", "wellness_places.json")
+
+
+def wellness_file(name: str, mode: str) -> str:
+    """WELLNESS_DATA=real 이고 실제 데이터 파일이 있으면 그것을, 아니면 샘플을 읽습니다.
+    시험(pytest)은 늘 샘플을 써서 결과가 바뀌지 않습니다."""
+    if mode == "real" and name in REAL_FILES and (DATA_DIR / "real" / name).exists():
+        return f"real/{name}"
+    return name
 
 
 def _page(rows: list[dict], page: int, size: int):
@@ -30,12 +43,13 @@ class SampleRepo:
     # 샘플 모드의 챗봇 사용량: 요청마다 새 저장소를 만들므로 클래스에 두어 서버가 켜져 있는 동안 기억합니다
     chat_usage: list[dict] = []
 
-    def __init__(self):
+    def __init__(self, mode: str | None = None):
+        mode = settings.wellness_data if mode is None else mode
         self.spots = _load("sample_spots.json")
         # DB 처럼 id 를 1 부터 붙입니다 (시드 SQL 이 넣는 순서와 같음).
-        self.wellness = [{"id": i, **item} for i, item in enumerate(_load("wellness_programs.json")["items"], start=1)]
-        self.stays = [{"id": i, **item} for i, item in enumerate(_load("wellness_stays.json")["items"], start=1)]
-        self.places = [{"id": i, **item} for i, item in enumerate(_load("wellness_places.json")["items"], start=1)]
+        self.wellness = [{"id": i, **item} for i, item in enumerate(_load(wellness_file("wellness_programs.json", mode))["items"], start=1)]
+        self.stays = [{"id": i, **item} for i, item in enumerate(_load(wellness_file("wellness_stays.json", mode))["items"], start=1)]
+        self.places = [{"id": i, **item} for i, item in enumerate(_load(wellness_file("wellness_places.json", mode))["items"], start=1)]
         self.products = [{"id": i, **item} for i, item in enumerate(_load("wellness_products.json")["items"], start=1)]
         self.care_centers = [{"id": i, **item} for i, item in enumerate(_load("care_centers.json")["items"], start=1)]
         self.beauty = [{"id": i, **item} for i, item in enumerate(_load("wellness_beauty.json")["items"], start=1)]

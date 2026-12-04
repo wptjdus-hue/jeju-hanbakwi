@@ -31,5 +31,12 @@ class Settings:
     gemini_model = _env("GEMINI_MODEL", "gemini-3.5-flash-lite")
     chat_free_limit = int(_env("CHAT_FREE_LIMIT", "3"))  # 서버 키로 무료로 물어볼 수 있는 횟수 (기기 · IP 마다)
 
+    # 한국관광공사 TourAPI. 키는 비밀 값 → api/.env 에만 (tools/fetch_real_wellness.py 가 씀)
+    tour_api_key = _env("TOUR_API_KEY")
+    tour_api_base = _env("TOUR_API_BASE", "https://apis.data.go.kr/B551011").rstrip("/")
+
+    # DB 없이 도는 서버(샘플 모드)가 읽을 웰니스 데이터: sample · real (api/data/real)
+    wellness_data = _env("WELLNESS_DATA", "sample")
+
 
 settings = Settings()

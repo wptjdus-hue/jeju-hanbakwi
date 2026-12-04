@@ -18,6 +18,9 @@ def no_real_keys(monkeypatch):
     """테스트는 진짜 Supabase 를 부르지 않습니다. (PC 에 키가 있어도 비웁니다)"""
     monkeypatch.setattr(settings, "supabase_url", "")
     monkeypatch.setattr(settings, "supabase_service_role_key", "")
+    # .env 에 WELLNESS_DATA=real 이 있어도 테스트는 늘 같은 샘플로 (결과가 바뀌지 않게)
+    monkeypatch.setattr(settings, "wellness_data", "sample")
+    monkeypatch.setattr(settings, "tour_api_key", "")
 
 
 @pytest.fixture
