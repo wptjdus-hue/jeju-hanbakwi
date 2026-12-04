@@ -295,7 +295,7 @@ class WellnessProduct(BaseModel):
     benefits: list[str] = []
     intensity: str = "static"
     social: str = "solo"
-    price: int = 0
+    price: int | None = 0         # None = 가격 모름(판매 페이지를 읽지 못한 제품)
     rating: float | None = None
     image_url: str | None = None
     image_credit: str | None = None

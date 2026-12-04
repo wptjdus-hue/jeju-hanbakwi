@@ -230,7 +230,7 @@ class WellnessProduct {
   final int id;
   final String sourceId, kind, title, overview, howTo, intensity, social;
   final List<String> benefits;
-  final int price;
+  final int? price; // null = 가격 모름
   final double? rating;
   final String? imageUrl, imageCredit;
   final String? brand, buyUrl, checkedAt; // 실제 제품: 판매 업체 · 공식몰 주소 · 확인한 날
@@ -245,7 +245,7 @@ class WellnessProduct {
         benefits = _strs(j, 'benefits'),
         intensity = (j['intensity'] ?? 'static') as String,
         social = (j['social'] ?? 'solo') as String,
-        price = _int(j, 'price'),
+        price = _intOrNull(j, 'price'),
         rating = _num(j, 'rating'),
         imageUrl = j['image_url'] as String?,
         imageCredit = j['image_credit'] as String?,

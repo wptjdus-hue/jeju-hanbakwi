@@ -37,6 +37,9 @@ alter table wellness_products add column if not exists brand text;
 alter table wellness_products add column if not exists buy_url text;
 alter table wellness_products add column if not exists checked_at text;
 
+-- 111: 제품 가격을 모를 때(판매 페이지를 읽지 못한 제품) 비워 둘 수 있게 합니다. null = 가격 모름, 0 은 무료.
+alter table wellness_products alter column price drop not null;
+
 -- wellness_programs: 샘플 지우고 실제 29곳
 delete from public.wellness_programs where source = 'sample';
 insert into public.wellness_programs (source, source_id, category, category_label, title, program, address, lat, lng, image_url, image_credit, overview, duration, level, price, rating, seasons, party, intensity, social, benefits, tel, hours, homepage) values
@@ -298,7 +301,7 @@ on conflict (source, source_id) do update set
   homepage = excluded.homepage,
   updated_at = now();
 
--- wellness_products: 샘플 지우고 실제 20곳
+-- wellness_products: 샘플 지우고 실제 32곳
 delete from public.wellness_products where source = 'sample';
 insert into public.wellness_products (source, source_id, kind, title, overview, how_to, benefits, intensity, social, price, rating, image_url, image_credit, brand, buy_url, checked_at) values
   ('ejeju', 'EJ5188', 'tea', '제주 유기농 녹차 골라담기', '제주 수망다원의 유기농 잎차. 향을 맡으며 천천히 우려 마셔요.', '뜨거운 물에 잎을 넣고 우려 마시기 (포장 안내 따름)', array['마음 안정', '기분 전환']::text[], 'static', 'both', 18000, null, 'https://mall.ejeju.net/attach/20211101160043140509', '이제주몰 판매 페이지 (2026-12-04 확인)', '수망다원', 'https://mall.ejeju.net/goods/5188', '2026-12-04'),
@@ -320,7 +323,19 @@ insert into public.wellness_products (source, source_id, kind, title, overview, 
   ('manual', 'MN-LEESCENT-SAN', 'aroma', '리센트 SAN FRAGRANCE 50ml', '비 갠 새벽, 젖은 솔잎 사이를 걷는 듯한 포레스트 우디 향(파인 · 가이악 우드 · 패촐리). 45,000원이며 공식몰에 타임세일 표시가 있어요. 45,000원 이상 구매 시 무료배송.', '손목이나 옷깃에 뿌려 향을 맡기', array['마음 안정']::text[], 'static', 'solo', 45000, null, 'https://cdn-optimized.imweb.me/upload/S20210615d391c5ff7a553/88cd55e7c050c.png?w=750', '리센트 공식몰 판매 페이지 (2026-12-04 확인)', '리센트', 'https://www.leescent.com/shop_view/?idx=47', '2026-12-04'),
   ('manual', 'MN-MEHLS-SAUCE', 'tea', '멜스 제주멜젓소스 x4', '비양도 꽃멸치로 만든 제주 멜젓소스(40g 파우치 4개 + 알루미늄 용기). 18,000원. 확인한 날 공식몰에서 품절(매진)이었어요. 판매 페이지에서 재입고를 확인하세요.', '고기나 캠핑 요리에 곁들이기', array['기분 전환']::text[], 'static', 'both', 18000, null, 'https://ecimg.cafe24img.com/pg1204b05731738042/jejugnfood/web/product/small/20241125/ee46db9e31cd51ea24d31716c3e2a607.jpg', '멜스 공식몰 판매 페이지 (2026-12-04 확인)', '멜스', 'https://mehls.co.kr/product/detail.html?product_no=39&cate_no=1&display_group=3', '2026-12-04'),
   ('manual', 'MN-SEHWA-BORIBEAN', 'tea', '세화제분소 보리빈 (250g)', '보리와 콩으로 만드는 제주 전통 방식 미숫가루. 250g 12,000원(500g은 +9,000원). 확인한 날 공식몰에서 품절 표시였어요. 판매 페이지에서 재입고를 확인하세요.', '물이나 우유에 타서 마시기', array['기분 전환']::text[], 'static', 'both', 12000, null, 'https://ecimg.cafe24img.com/pg2514b27494266085/angrocery/web/product/big/20260112/e3b4438d44b2324b85d043795fe89cb7.jpg', '세화제분소 공식몰 판매 페이지 (2026-12-04 확인)', '세화제분소', 'https://sehwamill.kr/product/%EB%B3%B4%EB%A6%AC%EB%B9%88/27/category/1/display/2/', '2026-12-04'),
-  ('manual', 'MN-JEJUFLOWER-FLEECE', 'care', '제주그꽃 V넥 플리스 스웨트셔츠 (행복한 고구마)', '보송한 플리스 소재의 V넥 스웨트셔츠(폴리 100%, free 사이즈). 53,000원. 확인한 날 공식몰에서 품절이었고 재입고 알림을 받을 수 있어요.', '집에서 편하게 입고 쉬기', array['마음 안정']::text[], 'static', 'solo', 53000, null, 'https://contents.sixshop.com/uploadedFiles/86017/product/image_1794506848619.jpg', '제주그꽃 공식몰 판매 페이지 (2026-12-04 확인)', '제주그꽃', 'https://jeju-flower.kr/product/fleeceswpo', '2026-12-04')
+  ('manual', 'MN-JEJUFLOWER-FLEECE', 'care', '제주그꽃 V넥 플리스 스웨트셔츠 (행복한 고구마)', '보송한 플리스 소재의 V넥 스웨트셔츠(폴리 100%, free 사이즈). 53,000원. 확인한 날 공식몰에서 품절이었고 재입고 알림을 받을 수 있어요.', '집에서 편하게 입고 쉬기', array['마음 안정']::text[], 'static', 'solo', 53000, null, 'https://contents.sixshop.com/uploadedFiles/86017/product/image_1794506848619.jpg', '제주그꽃 공식몰 판매 페이지 (2026-12-04 확인)', '제주그꽃', 'https://jeju-flower.kr/product/fleeceswpo', '2026-12-04'),
+  ('manual', 'MN-LINK-CHOLE', 'tea', '제주촐레', '사용자가 알려 준 판매 페이지예요. 제품 이름 · 가격 · 사진은 확인하지 못해서 비워 뒀어요. 판매 페이지에서 확인하세요.', '', '{}'::text[], 'static', 'both', null, null, null, null, '제주촐레', 'https://smartstore.naver.com/jeju-wind/products/13903229573', '2026-12-04'),
+  ('manual', 'MN-LINK-HASORO', 'tea', '하로소커피', '사용자가 알려 준 판매 페이지예요. 제품 이름 · 가격 · 사진은 확인하지 못해서 비워 뒀어요. 판매 페이지에서 확인하세요.', '', '{}'::text[], 'static', 'both', null, null, null, null, '하로소커피', 'https://smartstore.naver.com/hasorocoffee/products/4923150486', '2026-12-04'),
+  ('manual', 'MN-LINK-OHMYSALT', 'tea', '오마이솔트', '사용자가 알려 준 판매 페이지예요. 제품 이름 · 가격 · 사진은 확인하지 못해서 비워 뒀어요. 판매 페이지에서 확인하세요.', '', '{}'::text[], 'static', 'both', null, null, null, null, '오마이솔트', 'https://smartstore.naver.com/ohmysalt/products/11867673236', '2026-12-04'),
+  ('manual', 'MN-LINK-OSOTRUE', 'care', '오쏘트루', '사용자가 알려 준 판매 페이지예요. 제품 이름 · 가격 · 사진은 확인하지 못해서 비워 뒀어요. 판매 페이지에서 확인하세요.', '', '{}'::text[], 'static', 'both', null, null, null, null, '오쏘트루', 'https://smartstore.naver.com/osotrue/products/13201501435', '2026-12-04'),
+  ('manual', 'MN-LINK-COMFORTFLOW', 'care', '컴포트플로우', '사용자가 알려 준 판매 페이지예요. 제품 이름 · 가격 · 사진은 확인하지 못해서 비워 뒀어요. 판매 페이지에서 확인하세요.', '', '{}'::text[], 'static', 'both', null, null, null, null, '컴포트플로우', 'https://smartstore.naver.com/comfortflow/products/11759615702', '2026-12-04'),
+  ('manual', 'MN-LINK-HIVELLA', 'care', '하이벨라', '사용자가 알려 준 판매 페이지예요. 제품 이름 · 가격 · 사진은 확인하지 못해서 비워 뒀어요. 판매 페이지에서 확인하세요.', '', '{}'::text[], 'static', 'both', null, null, null, null, '하이벨라', 'https://smartstore.naver.com/hivella/products/8593397361', '2026-12-04'),
+  ('manual', 'MN-LINK-UNLAYER', 'care', '언레이어', '사용자가 알려 준 판매 페이지예요. 제품 이름 · 가격 · 사진은 확인하지 못해서 비워 뒀어요. 판매 페이지에서 확인하세요.', '', '{}'::text[], 'static', 'both', null, null, null, null, '언레이어', 'https://smartstore.naver.com/unlayer-you/products/11550545611', '2026-12-04'),
+  ('manual', 'MN-LINK-FAFUMUS', 'care', '파므뮤스', '사용자가 알려 준 판매 페이지예요. 제품 이름 · 가격 · 사진은 확인하지 못해서 비워 뒀어요. 판매 페이지에서 확인하세요.', '', '{}'::text[], 'static', 'both', null, null, null, null, '파므뮤스', 'https://smartstore.naver.com/fafumus/products/9888005711', '2026-12-04'),
+  ('manual', 'MN-LINK-GLOSSY-NAVER', 'tea', '글로시말차 (네이버 스토어)', '사용자가 알려 준 판매 페이지예요. 제품 이름 · 가격 · 사진은 확인하지 못해서 비워 뒀어요. 판매 페이지에서 확인하세요.', '', '{}'::text[], 'static', 'both', null, null, null, null, '글로시말차', 'https://smartstore.naver.com/glossymatcha/products/11348639792', '2026-12-04'),
+  ('manual', 'MN-LINK-CHARCUTERIE', 'tea', '샤퀴테리도감', '사용자가 알려 준 판매 페이지예요. 제품 이름 · 가격 · 사진은 확인하지 못해서 비워 뒀어요. 판매 페이지에서 확인하세요.', '', '{}'::text[], 'static', 'both', null, null, null, null, '샤퀴테리도감', 'https://happybean.naver.com/flower/brand/umteundelicatessen', '2026-12-04'),
+  ('manual', 'MN-LINK-SAENGDR', 'tea', '생드르영농조합법인', '사용자가 알려 준 판매 페이지예요. 제품 이름 · 가격 · 사진은 확인하지 못해서 비워 뒀어요. 판매 페이지에서 확인하세요.', '', '{}'::text[], 'static', 'both', null, null, null, null, '생드르영농조합법인', 'https://saengdr.com/shop/item.php?it_id=1776325243', '2026-12-04'),
+  ('manual', 'MN-BTS-CAP', 'care', '베러댄서프 EUPHORIA COTTON CAP (다크 그린)', '면 소재 볼캡. 판매 페이지에서 가격과 재고가 확인되지 않아 비워 뒀어요. 판매 페이지에서 확인하세요.', '바닷가 산책이나 서핑 갈 때 쓰기', array['기분 전환']::text[], 'static', 'solo', null, null, null, null, '베러댄서프', 'https://www.betterthansurf.com/entire-shop/?idx=415', '2026-12-04')
 on conflict (source, source_id) do update set
   kind = excluded.kind,
   title = excluded.title,

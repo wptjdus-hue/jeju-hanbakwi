@@ -197,8 +197,8 @@ def test_real_products_have_verifiable_fields():
     assert len(ids) == len(set(ids))
     for i, item in enumerate(items, start=1):
         p = WellnessProduct(id=i, **{k: v for k, v in item.items() if k != "source"})
-        assert p.brand and p.price > 0 and p.checked_at
-        assert p.buy_url.startswith("https://") and p.buy_url.split("/")[2] in ("mall.ejeju.net", "www.29cm.co.kr", "www.foodspring.co.kr", "www.sonongroad.com", "kokohaa.kr", "www.leescent.com", "mehls.co.kr", "sehwamill.kr", "jeju-flower.kr", "www.betterthansurf.com")
+        assert p.brand and (p.price is None or p.price > 0) and p.checked_at   # 가격 모름은 null (0 으로 지어내지 않음)
+        assert p.buy_url.startswith("https://") and p.buy_url.split("/")[2] in ("mall.ejeju.net", "www.29cm.co.kr", "www.foodspring.co.kr", "www.sonongroad.com", "kokohaa.kr", "www.leescent.com", "mehls.co.kr", "sehwamill.kr", "jeju-flower.kr", "www.betterthansurf.com", "smartstore.naver.com", "happybean.naver.com", "saengdr.com")
         assert p.rating is None   # 지어내지 않음
         # 사진은 판매 페이지에서 확인한 https 주소만, 출처(image_credit)와 함께
         assert (p.image_url is None) == (p.image_credit is None)

@@ -131,7 +131,7 @@ if __name__ == "__main__":
     if "--real" in sys.argv:
         data = {name: json.loads((API_DIR / "data" / "real" / name).read_text(encoding="utf-8"))["items"]
                 for name, _, _ in REAL_TARGETS}
-        migration = "\n".join((SUPABASE_DIR / "migrations" / m).read_text(encoding="utf-8") for m in ("109_real_data.sql", "110_real_products.sql"))
+        migration = "\n".join((SUPABASE_DIR / "migrations" / m).read_text(encoding="utf-8") for m in ("109_real_data.sql", "110_real_products.sql", "111_product_price_null.sql"))
         (SUPABASE_DIR / REAL_OUT).write_text(build_real_sql(data, migration), encoding="utf-8")
         print(", ".join(f"{n} {len(v)}건" for n, v in data.items()) + f" → supabase/{REAL_OUT}")
         sys.exit()

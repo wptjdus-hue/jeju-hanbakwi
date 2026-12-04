@@ -394,7 +394,7 @@ export type WellnessProduct = {
   benefits: string[];
   intensity: Intensity;
   social: Social;
-  price: number;
+  price: number | null; // null = 가격 모름(판매 페이지에서 확인)
   rating: number | null;
   image_url: string | null;
   image_credit: string | null;
@@ -404,7 +404,7 @@ export type WellnessProduct = {
 };
 
 /** 귤멍이 직접 확인한 판매 페이지의 호스트. 새 판매처를 확인하면 여기에 더합니다 (앱 format.dart 와 같은 목록) */
-export const SHOP_HOSTS = ["mall.ejeju.net", "www.29cm.co.kr", "www.foodspring.co.kr", "www.sonongroad.com", "kokohaa.kr", "www.leescent.com", "mehls.co.kr", "sehwamill.kr", "jeju-flower.kr", "www.betterthansurf.com"];
+export const SHOP_HOSTS = ["mall.ejeju.net", "www.29cm.co.kr", "www.foodspring.co.kr", "www.sonongroad.com", "kokohaa.kr", "www.leescent.com", "mehls.co.kr", "sehwamill.kr", "jeju-flower.kr", "www.betterthansurf.com", "smartstore.naver.com", "happybean.naver.com", "saengdr.com"];
 
 /** 확인한 판매 페이지(https, SHOP_HOSTS)만 링크로 씁니다 (다른 주소나 javascript: 는 버림) */
 export function safeMallUrl(url: string | null | undefined): string | null {
