@@ -1,0 +1,97 @@
+"use client";
+
+// 내 찜: 하트를 누른 곳을 종류별로 모아 보여 줍니다. 찜한 번호는 이 기기에 있고, 내용은 서버에서 목록을 받아 맞춰 봅니다.
+import { useEffect, useState } from "react";
+import { BeautyCard } from "@/components/BeautyCard";
+import { useI18n } from "@/components/I18nProvider";
+import { PlaceCard } from "@/components/PlaceCard";
+import { SpotCard } from "@/components/SpotCard";
+import { StayCard } from "@/components/StayCard";
+import { Empty, Loading } from "@/components/States";
+import { WellnessCard } from "@/components/WellnessCard";
+import { useFavorites } from "@/hooks/useFavorites";
+import { errorMessage, listBeauty, listPlaces, listStays, listWellness } from "@/lib/api";
+import { idsOf } from "@/lib/favorites";
+import { SPOTS } from "@/lib/spots";
+import type { WellnessBeauty } from "@/lib/beauty";
+import type { Spot } from "@/lib/types";
+import type { WellnessPlace, WellnessProgram, WellnessStay } from "@/lib/wellness";
+
+type All = { programs: WellnessProgram[]; stays: WellnessStay[]; places: WellnessPlace[]; beauty: WellnessBeauty[] };
+type State = { all?: All; error?: unknown };
+
+const GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
+
+export default function FavoritesPage() {
+  const { t } = useI18n();
+  const { list } = useFavorites();
+  const [state, setState] = useState<State | null>(null);
+  const hasAny = list.length > 0;
+
+  // 찜이 하나라도 있을 때만 서버에서 목록을 받습니다 (한 번만)
+  useEffect(() => {
+    if (!hasAny || state) return;
+    let alive = true;
+    Promise.all([listWellness(), listStays(), listPlaces(), listBeauty()])
+      .then(([p, s, pl, b]) => alive && setState({ all: { programs: p.items, stays: s.items, places: pl.items, beauty: b.items } }))
+      .catch((e) => alive && setState({ error: e ?? new Error() }));
+    return () => {
+      alive = false;
+    };
+  }, [hasAny, state]);
+
+  if (!hasAny) return <Wrap lead={t("fav.lead")} note={t("fav.note")} title={t("fav.title")}><Empty title={t("fav.empty")} hint={t("fav.empty_hint")} /></Wrap>;
+  if (!state) return <Wrap lead={t("fav.lead")} note={t("fav.note")} title={t("fav.title")}><Loading /></Wrap>;
+  if (!state.all) {
+    return <Wrap lead={t("fav.lead")} note={t("fav.note")} title={t("fav.title")}><Empty title={t("fav.load_failed")} hint={errorMessage(state.error, t)} /></Wrap>;
+  }
+
+  const { all } = state;
+  // 찜한 순서(list 순서)를 지키며 목록에서 찾습니다
+  const pick = <T,>(kind: Parameters<typeof idsOf>[1], items: T[], idOf: (x: T) => string) =>
+    idsOf(list, kind).flatMap((id) => items.filter((x) => idOf(x) === id));
+  const programs = pick("program", all.programs, (x) => String(x.id));
+  const stays = pick("stay", all.stays, (x) => String(x.id));
+  const places = pick("place", all.places, (x) => x.source_id);
+  const beauty = pick("beauty", all.beauty, (x) => x.source_id);
+  const spots: Spot[] = pick("spot", SPOTS, (x) => String(x.id));
+  const shown = programs.length + stays.length + places.length + beauty.length + spots.length;
+  const gone = list.length - shown;
+
+  return (
+    <Wrap lead={t("fav.lead")} note={t("fav.note")} title={t("fav.title")}>
+      {shown === 0 && <Empty title={t("fav.empty")} hint={t("fav.empty_hint")} />}
+      <Section label={t("fav.program")} count={programs.length}>{programs.map((p) => <WellnessCard key={p.id} program={p} />)}</Section>
+      <Section label={t("fav.stay")} count={stays.length}>{stays.map((s) => <StayCard key={s.id} stay={s} />)}</Section>
+      <Section label={t("fav.place")} count={places.length}>{places.map((p) => <PlaceCard key={p.source_id} place={p} />)}</Section>
+      <Section label={t("fav.beauty")} count={beauty.length}>{beauty.map((b) => <BeautyCard key={b.source_id} shop={b} />)}</Section>
+      <Section label={t("fav.spot")} count={spots.length}>{spots.map((s) => <SpotCard key={s.id} spot={s} />)}</Section>
+      {gone > 0 && <p className="text-sm text-muted">{t("fav.gone", { n: gone })}</p>}
+    </Wrap>
+  );
+}
+
+function Wrap({ title, lead, note, children }: { title: string; lead: string; note: string; children?: React.ReactNode }) {
+  return (
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <h1 className="title-page">{title}</h1>
+        <p className="text-muted">{lead}</p>
+        <p className="text-xs text-muted">{note}</p>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Section({ label, count, children }: { label: string; count: number; children: React.ReactNode }) {
+  if (count === 0) return null;
+  return (
+    <section className="space-y-3">
+      <h2 className="text-lg font-bold">
+        {label} <span className="text-sm font-semibold text-muted">{count}</span>
+      </h2>
+      <div className={GRID}>{children}</div>
+    </section>
+  );
+}

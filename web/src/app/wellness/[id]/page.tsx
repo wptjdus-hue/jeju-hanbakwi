@@ -11,6 +11,7 @@ import { SpotImage } from "@/components/SpotImage";
 import { Empty, Loading } from "@/components/States";
 import { LearningNotice } from "@/components/TopicHeader";
 import { btnOutline, btnPrimary, card } from "@/components/ui";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { FALLBACK_TAGS, ProgramTypeBadge, useProgramText } from "@/components/WellnessCard";
 import { ApiError, errorMessage, getWellness } from "@/lib/api";
 import { mapsLink, type WellnessProgram } from "@/lib/wellness";
@@ -73,7 +74,10 @@ function ProgramDetail({ p }: { p: WellnessProgram }) {
       </div>
 
       <div className="space-y-1">
-        <h1 className="title-page">{text.title}</h1>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="title-page">{text.title}</h1>
+          <FavoriteButton kind="program" id={p.id} title={text.title} variant="inline" />
+        </div>
         <p className="text-lg text-muted">{text.sub}</p>
       </div>
 

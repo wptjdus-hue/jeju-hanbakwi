@@ -6,6 +6,7 @@ import type { WellnessBeauty } from "@/lib/beauty";
 import { shortAddress } from "@/lib/i18n";
 import { mapsLink } from "@/lib/wellness";
 import { useI18n } from "./I18nProvider";
+import { FavoriteButton } from "./FavoriteButton";
 import { SpotImage } from "./SpotImage";
 import { FALLBACK_TAGS } from "./WellnessCard";
 
@@ -63,12 +64,17 @@ export function BeautyCard({ shop, className = "" }: { shop: WellnessBeauty; cla
     </>
   );
 
-  const box = `block overflow-hidden rounded-card border border-line bg-surface ${map ? "card-lift" : ""} ${className}`;
-  return map ? (
-    <a href={map} target="_blank" rel="noreferrer" className={box} aria-label={`${title} — ${t("common.map")}`}>
-      {body}
-    </a>
-  ) : (
-    <article className={box}>{body}</article>
+  const box = `relative overflow-hidden rounded-card border border-line bg-surface ${map ? "card-lift" : ""} ${className}`;
+  return (
+    <article className={box}>
+      {map ? (
+        <a href={map} target="_blank" rel="noreferrer" className="block" aria-label={`${title} — ${t("common.map")}`}>
+          {body}
+        </a>
+      ) : (
+        body
+      )}
+      <FavoriteButton kind="beauty" id={shop.source_id} title={title} />
+    </article>
   );
 }

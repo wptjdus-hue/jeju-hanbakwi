@@ -5,6 +5,7 @@ import { Coffee, MapPin, Star, UtensilsCrossed } from "lucide-react";
 import { shortAddress } from "@/lib/i18n";
 import { mapsLink, type WellnessPlace } from "@/lib/wellness";
 import { useI18n } from "./I18nProvider";
+import { FavoriteButton } from "./FavoriteButton";
 import { SpotImage } from "./SpotImage";
 import { FALLBACK_TAGS } from "./WellnessCard";
 
@@ -58,12 +59,17 @@ export function PlaceCard({ place, className = "" }: { place: WellnessPlace; cla
     </>
   );
 
-  const box = `block overflow-hidden rounded-card border border-line bg-surface ${map ? "card-lift" : ""} ${className}`;
-  return map ? (
-    <a href={map} target="_blank" rel="noreferrer" className={box} aria-label={`${title} — ${t("common.map")}`}>
-      {body}
-    </a>
-  ) : (
-    <article className={box}>{body}</article>
+  const box = `relative overflow-hidden rounded-card border border-line bg-surface ${map ? "card-lift" : ""} ${className}`;
+  return (
+    <article className={box}>
+      {map ? (
+        <a href={map} target="_blank" rel="noreferrer" className="block" aria-label={`${title} — ${t("common.map")}`}>
+          {body}
+        </a>
+      ) : (
+        body
+      )}
+      <FavoriteButton kind="place" id={place.source_id} title={title} />
+    </article>
   );
 }

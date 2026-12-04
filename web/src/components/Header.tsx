@@ -3,7 +3,7 @@
 // 넓은 화면: 위쪽 메뉴 + 언어 고르기 / 768px 미만: 위쪽은 이름 + 언어 고르기, 아래쪽 탭 5개
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Leaf, Search, Sparkles } from "lucide-react";
+import { Heart, Home, Leaf, Search, Sparkles } from "lucide-react";
 import { NAV_ITEMS } from "@/lib/brand";
 import { useI18n } from "./I18nProvider";
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -53,6 +53,16 @@ export function Header() {
                 );
               })}
             </nav>
+            <Link
+              href="/favorites"
+              aria-label={t("fav.open")}
+              aria-current={pathname === "/favorites" ? "page" : undefined}
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
+                pathname === "/favorites" ? "bg-primary text-white" : "text-ink hover:bg-sand"
+              }`}
+            >
+              <Heart size={18} aria-hidden="true" />
+            </Link>
             <LanguageSwitcher />
           </div>
         </div>

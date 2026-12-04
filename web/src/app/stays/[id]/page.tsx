@@ -14,6 +14,7 @@ import { Empty, Loading } from "@/components/States";
 import { LearningNotice } from "@/components/TopicHeader";
 import { btnOutline, btnPrimary } from "@/components/ui";
 import { FALLBACK_TAGS, WellnessCard } from "@/components/WellnessCard";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { ApiError, errorMessage, getStay } from "@/lib/api";
 import { mapsLink, type WellnessStayDetail } from "@/lib/wellness";
 
@@ -73,7 +74,10 @@ function StayDetail({ s }: { s: WellnessStayDetail }) {
               </span>
             )}
           </div>
-          <h1 className="title-page">{text.title}</h1>
+          <div className="flex items-start gap-3">
+            <h1 className="title-page">{text.title}</h1>
+            <FavoriteButton kind="stay" id={s.id} title={text.title} variant="inline" />
+          </div>
         </div>
         <p className="text-right">
           <span className="text-2xl font-extrabold">{price(s.price_per_night)}</span>

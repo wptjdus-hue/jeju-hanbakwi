@@ -6,6 +6,7 @@ import { BedDouble, Leaf, Star } from "lucide-react";
 import { shortAddress } from "@/lib/i18n";
 import type { WellnessStay } from "@/lib/wellness";
 import { useI18n } from "./I18nProvider";
+import { FavoriteButton } from "./FavoriteButton";
 import { SpotImage } from "./SpotImage";
 import { FALLBACK_TAGS } from "./WellnessCard";
 
@@ -25,7 +26,8 @@ export function StayCard({ stay, className = "" }: { stay: WellnessStay; classNa
   const { t, price } = useI18n();
   const text = useStayText(stay);
   return (
-    <article className={`overflow-hidden rounded-card border border-line bg-surface card-lift ${className}`}>
+    <article className={`relative overflow-hidden rounded-card border border-line bg-surface card-lift ${className}`}>
+      <FavoriteButton kind="stay" id={stay.id} title={text.title} />
       <Link href={`/stays/${stay.id}`} className="block">
         <SpotImage imageUrl={stay.image_url} title={text.title} tags={FALLBACK_TAGS[stay.category] ?? []} className="aspect-4/3 w-full" />
         <div className="space-y-1.5 p-4">
