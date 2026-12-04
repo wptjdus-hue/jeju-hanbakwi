@@ -11,6 +11,7 @@
   GET /wellness/products?benefit=수면         집에서 이어 가는 웰니스 제품
   POST /wellness/course                     컨디션 · 선호도로 나만의 웰니스 코스 (일은 services/wellness_course.py)
   GET /wellness/beauty?kind=spa&party=solo       뷰티 · 스파 (온천·스파 · 스파 숙소)
+  GET /wellness/beauty/live?kind=esthetic&page=1 지도에서 찾은 제주 에스테틱 · 피부관리 (카카오맵 실시간 검색, 저장 안 함)
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -28,6 +29,8 @@ from constants import (
 from repo import get_repo
 from schemas import (
     BeautyKind,
+    LiveKind,
+    LivePlaceList,
     WellnessBeautyList,
     Benefit,
     Intensity,
@@ -48,6 +51,7 @@ from schemas import (
     WellnessStayDetail,
     WellnessStayList,
 )
+from services.kakao_local import MAX_PAGE, LiveUnavailable, search_live
 from services.wellness_course import make_course, pick_meals
 from services.wellness_needs import recommend
 from services.wellness_products import recommend_products
@@ -160,6 +164,19 @@ def list_beauty(
     """뷰티 · 스파: 온천 · 스파 · 스파 숙소 (의료 시술 아님)"""
     items, total = repo.list_beauty(kind=kind, party=party, page=page, size=size)
     return {"items": items, "total": total, "page": page, "size": size}
+
+
+@router.get("/beauty/live", response_model=LivePlaceList)
+def list_beauty_live(
+    kind: LiveKind = Query(default="esthetic", description="esthetic 에스테틱 · 피부관리"),
+    page: int = Query(default=1, ge=1, le=MAX_PAGE),
+):
+    """카카오맵에서 실시간으로 찾은 제주 에스테틱 · 피부관리. 약관상 저장하지 않고 요청마다 카카오에 물어봅니다.
+    키가 없거나 카카오가 막히면 오류 대신 available=false 와 빈 목록을 돌려줍니다(화면이 죽지 않게)."""
+    try:
+        return {**search_live(kind, page), "available": True}
+    except LiveUnavailable:
+        return {"kind": kind, "page": page, "items": [], "has_more": False, "available": False}
 
 
 @router.post("/course", response_model=WellnessCourse)

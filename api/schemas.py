@@ -393,6 +393,30 @@ class WellnessBeautyList(BaseModel):
     size: int
 
 
+LiveKind = Literal["esthetic"]
+
+
+class LivePlace(BaseModel):
+    """카카오맵에서 실시간으로 찾은 업체 한 곳 (저장하지 않는 값)"""
+
+    place_id: str
+    name: str
+    category: str
+    address: str
+    phone: str | None = None
+    lat: float
+    lng: float
+    url: str | None = None
+
+
+class LivePlaceList(BaseModel):
+    kind: LiveKind
+    page: int
+    items: list[LivePlace]
+    has_more: bool
+    available: bool = True  # 카카오에 못 닿으면 false (items 는 빈 목록)
+
+
 # ---------- 챗봇 (POST /chat) ----------
 class ChatTurn(BaseModel):
     role: Literal["user", "assistant"]

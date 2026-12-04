@@ -35,6 +35,9 @@ class Settings:
     tour_api_key = _env("TOUR_API_KEY")
     tour_api_base = _env("TOUR_API_BASE", "https://apis.data.go.kr/B551011").rstrip("/")
 
+    # 카카오 로컬 검색(REST API 키). 비밀 값 → api/.env 와 배포 서비스의 환경변수에만 (services/kakao_local.py 가 씀)
+    kakao_rest_api_key = _env("KAKAO_REST_API_KEY")
+
     # DB 없이 도는 서버(샘플 모드)가 읽을 웰니스 데이터: sample · real (api/data/real)
     wellness_data = _env("WELLNESS_DATA", "sample")
 

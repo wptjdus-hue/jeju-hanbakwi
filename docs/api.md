@@ -79,6 +79,7 @@
 | GET | `/wellness/places` | - | 웰니스 카페 · 식당 목록 |
 | GET | `/wellness/products` | - | 집에서 이어 가는 웰니스 제품 |
 | GET | `/wellness/beauty` | - | 뷰티 · 스파 (온천 · 스파 · 스파 숙소) |
+| GET | `/wellness/beauty/live` | - | 지도에서 찾은 제주 에스테틱 · 피부관리 (카카오맵 실시간 검색, 저장 안 함) |
 | POST | `/wellness/needs` | - | 나에게 필요한 쉼 찾기 (저장 안 함) |
 | POST | `/wellness/course` | - | 컨디션 · 선호도로 하루 웰니스 코스 |
 | GET | `/care` | - | 마음 돌봄: 긴급 상담 전화 · 제주 공공 상담센터 |
@@ -260,6 +261,22 @@
 - 카페 · 식당: `kind`, `kind_label`, `menu`, `avg_price`(모르면 `null`), `party`, `group_note`(단체 안내, 없으면 `null`), `tags`, `hours`, `homepage`
 - 제품: 주소 · 좌표 · 분류 · 전화 없이 `id`, `source_id`, `kind`, `title`, `overview`, `how_to`(쓰는 법), `benefits`, `intensity`, `social`, `price`, `rating`, `image_url`, `image_credit`
 
+### LivePlace · LivePlaceList (지도에서 찾은 에스테틱 · 피부관리)
+
+`GET /wellness/beauty/live` — 카카오맵(로컬 API)에서 **요청할 때마다 실시간으로** 찾아 옵니다. 카카오 약관상 검색 결과를 DB · 파일에 저장하지 않고, 서버도 캐시하지 않습니다.
+
+```json
+{ "kind": "esthetic", "page": 1, "has_more": true, "available": true,
+  "items": [ { "place_id": "124268738", "name": "○○에스테틱", "category": "피부관리",
+               "address": "제주특별자치도 제주시 …", "phone": "064-000-0000",
+               "lat": 33.49, "lng": 126.53, "url": "http://place.map.kakao.com/124268738" } ] }
+```
+
+- 주소가 제주가 아니거나 이름 · 분류가 종류와 맞지 않는 곳, 좌표가 없는 곳은 뺍니다. `phone` · `url` 은 없으면 `null`.
+- 마사지 · 체형관리는 카카오 분류가 넓어 성격이 불분명한 업소가 섞여 일부러 뺐습니다.
+- 사진 · 요금 · 영업 시간은 주지 않습니다(카카오맵 `url` 에서 확인).
+- 키가 없거나 카카오가 막히면 오류 대신 `available: false` 와 빈 `items` 를 돌려줍니다.
+
 ### WellnessBeauty (뷰티 · 스파)
 
 뷰티도 웰니스입니다: 몸을 풀어 주는 온천 · 스파와 스파가 있는 숙소. 실제 데이터는 한국관광공사 TourAPI 에서 가져옵니다(`api/data/real/wellness_beauty.json`). 한국관광공사 데이터에 마사지 · 에스테틱 가게는 없어 넣지 않았습니다. 테스트용 예시 데이터는 `api/data/wellness_beauty.json`. 의료 시술이 아닙니다.
@@ -306,6 +323,7 @@
 | `GET /wellness/places` | `kind`, `party`, `page`, `size` |
 | `GET /wellness/products` | `kind`, `benefit`, `page`, `size` |
 | `GET /wellness/beauty` | `kind`(`spa` 온천 · 스파 · `stay` 스파 숙소), `party`, `page`, `size` |
+| `GET /wellness/beauty/live` | `kind`(`esthetic` 에스테틱 · 피부관리, 기본값이자 유일한 값), `page`(1~3, 15개씩) |
 
 - `page` 는 1부터, `size` 는 1~50(기본 20). 응답은 관광지 목록과 같은 모양입니다: `{ "items": [ ... ], "total": 20, "page": 1, "size": 20 }`
 - 정해진 값이 아닌 쿼리(예: `category=mountain`)는 `422`.
