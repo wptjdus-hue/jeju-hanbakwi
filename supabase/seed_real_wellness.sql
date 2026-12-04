@@ -37,7 +37,7 @@ alter table wellness_products add column if not exists brand text;
 alter table wellness_products add column if not exists buy_url text;
 alter table wellness_products add column if not exists checked_at text;
 
--- wellness_programs: 샘플 지우고 실제 28곳
+-- wellness_programs: 샘플 지우고 실제 29곳
 delete from public.wellness_programs where source = 'sample';
 insert into public.wellness_programs (source, source_id, category, category_label, title, program, address, lat, lng, image_url, image_credit, overview, duration, level, price, rating, seasons, party, intensity, social, benefits, tel, hours, homepage) values
   ('tourapi', 'KT2660763', 'forest', '숲', '서귀포 치유의 숲', '숲길 산책 · 숲 쉼', '제주특별자치도 서귀포시 산록남로 2271', 33.2944, 126.5261, 'https://tong.visitkorea.or.kr/cms/resource/78/4043678_image2_1.jpg', '한국관광공사 (Type1)', '자연 속에서 조용히 나의 내면을 성찰하고, 숲에 존재하는 다양한 환경과 접하며 치유의 시간을 가질 수 있는 곳, 바로 서귀포 치유의 숲이다. 치유의 숲은 제주도에서도 손꼽히는 자연을 가진 곳이다. 해발 320~760m에 위치해 있으며, 난대림, 온대림, 한대림의 다양한 식생이 고루 분포하고 있다. 특히, 평균 수령 60년 이상의 전국 최고의 편백 숲이 여러 곳에 조성되어 있다. 또한, 인근의 헬스케어타운 등 의료, 관광산업과 연계 가능한 특색 있는 복합형 휴양 및 치유공간이다. 인체의 면역력을 높이고 건강 증진을 목적으로 다양한 산림의 환경 요소를 활용하여 산림치유지도사가 산림치유프로그램을 진행하고 있다.', '', '쉬움', null, null, array['사계절']::text[], array['solo', 'group']::text[], 'light', 'both', array['마음 안정', '수면']::text[], '064-760-3067', '하절기(4월~10월) 08:00~16:00
@@ -128,7 +128,8 @@ insert into public.wellness_programs (source, source_id, category, category_labe
   ('tourapi', 'KT3009659', 'tea', '차·온천·스파', '성읍녹차마을', '온천 · 차 · 몸 풀기', '제주특별자치도 서귀포시 중산간동로 4778 녹차가공공장', 33.381345, 126.790683, 'http://tong.visitkorea.or.kr/cms/resource/38/3009638_image2_1.jpg', '한국관광공사 (Type1)', '성읍녹차마을은 녹차를 키워 생산하고 다양한 녹차 관련 상품도 만드는 다원이다. 유기물 함량이 높고 물 빠짐이 좋은 화산회토와 깨끗한 화산 암반수를 지닌 천혜의 자연 조건을 가진 제주에서 키워 만들어낸 녹차를 이용한 떡, 아이스크림 등을 판매하는 카페도 같이 운영하고 있다. 녹차를 테마로 한 카페에서는 족욕도 체험할 수 있고, 카트 체험장도 있다. 녹차마을 뒤편 숲으로 이어지는 길에는 독특한 동굴도 있는데 녹차 동굴로도 불리는 이곳은 작지만 녹차밭과 어우러진 독특한 뷰 덕분에 이색 관광지로 주목받고 있다. 한라산과 영주산을 배경으로 녹차밭 한가운데 있는 동굴에서 인생샷을 찍는 명소로 유명하기도 하다.', '', '쉬움', null, null, array['사계절']::text[], array['solo', 'group']::text[], 'static', 'both', array['몸 이완', '수면']::text[], '064-787-2254', '09:00~17:00
 쉬는 날: 연중무휴', 'http://onulun.com'),
   ('tourapi', 'KT2723689', 'tea', '차·온천·스파', '서귀다원', '온천 · 차 · 몸 풀기', '제주특별자치도 서귀포시 516로 717 (상효동)', 33.312801, 126.596672, null, '한국관광공사', '서귀다원은 원래 감귤농원으로 운영되었으나, 2005년 차밭으로 새롭게 바꿔 운영되고 있다. 개인이 운영하고 있는 조용한 다원으로 한라산 해발 250m에서 제주 녹차를 재배하고 있으며, 다른 다원보다 비교적 사람이 적어 여유롭게 둘러볼 수 있다. 나무 가로수길, 잎이 무성한 동백나무, 현무암 조각, 차밭이 어우러져 있으며, 한라산과 녹차밭이 한눈에 보이는 절경을 한적하게 구경할 수 있다. 서귀다원은 매년 5월경 말차 수확을 위해 차광막을 덮어놓아 원활한 관람이 어려운 시기가 있으니, 방문 전 문의하는 것을 추천한다.', '', '쉬움', null, null, array['사계절']::text[], array['solo', 'group']::text[], 'static', 'both', array['몸 이완', '수면']::text[], '064-733-0632', '09:00~17:00
-쉬는 날: 매주 화요일', 'https://www.visitjeju.net/kr/')
+쉬는 날: 매주 화요일', 'https://www.visitjeju.net/kr/'),
+  ('manual', 'MN-EGATTOC-CENTER', 'forest', '숲', '에가톳 웰니스 센터', '요가 · 사운드 힐링', '제주특별자치도 서귀포시 안덕면 병악로 266', null, null, null, null, '한라산 숲속 웰니스 마을 에가톳의 센터. 요가와 사운드 힐링 프로그램을 운영하고, 투숙객은 할인돼요. 요금 · 시간은 확인하지 못했어요. 가기 전에 문의하세요. (출처: 스테이폴리오 · 사용자가 알려 준 주소, 2026-12-04 확인)', '', '', null, null, array['사계절']::text[], array['solo', 'group']::text[], 'light', 'both', array['마음 안정', '몸 이완']::text[], '064-792-1180', '', 'http://instagram.com/egattoc_wellness')
 on conflict (source, source_id) do update set
   category = excluded.category,
   category_label = excluded.category_label,
@@ -189,7 +190,7 @@ on conflict (source, source_id) do update set
   homepage = excluded.homepage,
   updated_at = now();
 
--- wellness_places: 샘플 지우고 실제 12곳
+-- wellness_places: 샘플 지우고 실제 14곳
 delete from public.wellness_places where source = 'sample';
 insert into public.wellness_places (source, source_id, kind, kind_label, category, category_label, title, menu, address, lat, lng, image_url, image_credit, overview, avg_price, rating, party, group_note, tags, tel, hours, homepage) values
   ('tourapi', 'KT2871954', 'cafe', '카페', 'tea', '차·온천·스파', '수망다원', '녹차와 홍차 · 말차 라떼 / 말차 / 홍차라떼 등', '제주특별자치도 서귀포시 남원읍 태수로608번길 84', 33.33656, 126.718915, 'https://tong.visitkorea.or.kr/cms/resource/39/2871939_image2_1.jpg', '한국관광공사 (Type3)', '수망다원은 제주 서귀포시 남원읍 수망사거리 인근에 위치한 유기농 차 전문 카페이자 다원이다. 깨끗한 자연환경 속에서 유기농 방식으로 녹차를 재배하고 있으며, 넓게 펼쳐진 녹차밭을 바라보며 차를 즐길 수 있는 공간이다. 신선한 잎 녹차를 비롯해 말차, 홍차 등 다양한 차를 맛볼 수 있다. 직접 재배한 유기농 녹차와 홍차가 수망다원의 대표 메뉴이며, 유기농 말차 라떼 역시 또 다른 대표 메뉴이다. 다양한 찻잎도 구매할 수 있다. 차밭은 산책하기 좋을 뿐 아니라 배경도 좋아 사진 찍기에도 좋다. 자연 속에서 차 한 잔의 여유를 즐기고 싶은 사람들, 가족 단위 여행객이나 부모님과 함께하는 여행 코스로도 추천한다.', null, null, array['solo', 'group']::text[], '', array['녹차', '말차', '홍차']::text[], '0507-1340-3033', '10:00~17:00 (마지막 주문 16:30)
@@ -216,7 +217,9 @@ insert into public.wellness_places (source, source_id, kind, kind_label, categor
 쉬는 날: 매주 목요일', null),
   ('tourapi', 'KT2863603', 'restaurant', '식당', 'sea', '바다', '차롱보말전복칼국수 제주공항점', '보말전복칼국수 · 찹쌀 영양 전복죽 / 차롱보말전복죽 / 한치튀김 등', '제주특별자치도 제주시 서해안로 468-4 (용담삼동)', 33.518502, 126.489392, 'https://tong.visitkorea.or.kr/cms/resource/02/2863602_image2_1.JPG', '한국관광공사 (Type3)', '차롱전복칼국수는 제주도 제주시 용담해안도로를 따라 자리한 어영마을 정류장 앞에 위치한 칼국수 전문 음식점이다. ‘차롱’은 제주 방언으로 바구니를 의미하며, 이곳에서는 쟁반 대신 전통적인 느낌을 살린 차롱 바구니에 음식을 담아내는 것이 특징이다. 대표 메뉴인 보말전복칼국수는 전복 내장을 우려낸 깊고 진한 국물에 미역과 전복 살을 넣고, 직접 손으로 뽑은 칼국수 면발을 넣어 끓여내 국물이 고소하면서도 바다의 향이 은은하게 느껴져 특별한 제주식 칼국수를 경험할 수 있다. 전복죽은 부드러운 맛으로, 아침 식사나 가벼운 한 끼로 좋다. 이외에도 눈꽃처럼 튀겨낸 한치튀김은 바삭하고 담백한 맛으로 인기를 끌며, 국산 콩을 갈아 만든 진한 콩국수는 고소하고 시원해 여름철 별미이다.', null, null, array['solo', 'group']::text[], '', array['죽', '보말', '전복']::text[], '0507-1399-5533', '09:30~18:30
 ※ 재료 소진 시 조기 마감
-쉬는 날: 매주 목요일', null)
+쉬는 날: 매주 목요일', null),
+  ('manual', 'MN-EGATTOC-LIBRARY', 'cafe', '카페', 'forest', '숲', '에가톳 라이브러리', '', '제주특별자치도 서귀포시 안덕면 병악로 266 가동 1층', null, null, null, null, '에가톳 웰니스 마을의 라이브러리 카페. 11:00~17:00 운영이라고 안내돼요. 메뉴 · 요금은 확인하지 못했어요. (출처: 스테이폴리오 · 사용자가 알려 준 주소, 2026-12-04 확인)', null, null, array['solo', 'group']::text[], '', array['웰니스']::text[], '', '11:00~17:00', null),
+  ('manual', 'MN-MUSANG', 'cafe', '카페', 'tea', '차·온천·스파', '무상찻집', '차', '제주특별자치도 제주시 서광로5길 10 단독주택', null, null, null, null, '단독주택에서 차를 내는 찻집. 주소는 사용자가 알려 준 값이고, 메뉴 · 요금 · 운영 시간 · 전화는 확인하지 못했어요. 가기 전에 확인하세요.', null, null, array['solo', 'group']::text[], '', array['차']::text[], '', '', null)
 on conflict (source, source_id) do update set
   kind = excluded.kind,
   kind_label = excluded.kind_label,

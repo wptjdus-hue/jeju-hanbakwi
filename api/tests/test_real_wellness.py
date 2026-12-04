@@ -223,7 +223,8 @@ manual_dir = Path(__file__).parent.parent / "data" / "manual"
 
 
 def test_manual_items_are_valid_and_never_invent_missing_values():
-    for name, model in (("wellness_stays.json", WellnessStay), ("wellness_beauty.json", WellnessBeauty)):
+    for name, model in (("wellness_stays.json", WellnessStay), ("wellness_beauty.json", WellnessBeauty),
+                        ("wellness_programs.json", WellnessProgram), ("wellness_places.json", WellnessPlace)):
         items = json.loads((manual_dir / name).read_text(encoding="utf-8"))["items"]
         assert items
         for i, item in enumerate(items, start=1):
@@ -246,4 +247,6 @@ def test_with_manual_appends_once_and_survives_refetch(tmp_path):
 def test_real_mode_lists_manual_stays_and_spas():
     repo = SampleRepo(mode="real")
     assert {"MN-EGATTOC", "MN-CHUIDASUN", "MN-SURANJAE"} <= {s["source_id"] for s in repo.stays}
+    assert "MN-EGATTOC-CENTER" in {p["source_id"] for p in repo.wellness}
+    assert {"MN-EGATTOC-LIBRARY", "MN-MUSANG"} <= {p["source_id"] for p in repo.places}
     assert {"MN-HAEMIAN", "MN-SANBANGSAN", "MN-HAEDODI", "MN-HYATT", "MN-SEOULSAUNA"} <= {b["source_id"] for b in repo.beauty}

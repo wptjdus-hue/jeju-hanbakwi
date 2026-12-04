@@ -342,6 +342,64 @@
       "tel": "0507-1399-5533",
       "hours": "09:30~18:30\n※ 재료 소진 시 조기 마감\n쉬는 날: 매주 목요일",
       "homepage": null
+    },
+    {
+      "kind": "cafe",
+      "kind_label": "카페",
+      "lat": null,
+      "lng": null,
+      "image_url": null,
+      "image_credit": null,
+      "avg_price": null,
+      "rating": null,
+      "party": [
+        "solo",
+        "group"
+      ],
+      "group_note": "",
+      "homepage": null,
+      "tel": "",
+      "source": "manual",
+      "source_id": "MN-EGATTOC-LIBRARY",
+      "category": "forest",
+      "category_label": "숲",
+      "title": "에가톳 라이브러리",
+      "menu": "",
+      "address": "제주특별자치도 서귀포시 안덕면 병악로 266 가동 1층",
+      "overview": "에가톳 웰니스 마을의 라이브러리 카페. 11:00~17:00 운영이라고 안내돼요. 메뉴 · 요금은 확인하지 못했어요. (출처: 스테이폴리오 · 사용자가 알려 준 주소, 2026-12-04 확인)",
+      "tags": [
+        "웰니스"
+      ],
+      "hours": "11:00~17:00"
+    },
+    {
+      "kind": "cafe",
+      "kind_label": "카페",
+      "lat": null,
+      "lng": null,
+      "image_url": null,
+      "image_credit": null,
+      "avg_price": null,
+      "rating": null,
+      "party": [
+        "solo",
+        "group"
+      ],
+      "group_note": "",
+      "homepage": null,
+      "tel": "",
+      "source": "manual",
+      "source_id": "MN-MUSANG",
+      "category": "tea",
+      "category_label": "차·온천·스파",
+      "title": "무상찻집",
+      "menu": "차",
+      "address": "제주특별자치도 제주시 서광로5길 10 단독주택",
+      "overview": "단독주택에서 차를 내는 찻집. 주소는 사용자가 알려 준 값이고, 메뉴 · 요금 · 운영 시간 · 전화는 확인하지 못했어요. 가기 전에 확인하세요.",
+      "tags": [
+        "차"
+      ],
+      "hours": ""
     }
   ]
 }

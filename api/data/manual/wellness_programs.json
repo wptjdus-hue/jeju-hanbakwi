@@ -1,0 +1,39 @@
+{
+  "notice": "수작업으로 확인해 더한 곳입니다. 출처 · 확인한 날은 각 소개에 적었고, 좌표 · 요금처럼 확인하지 못한 값은 비워 두었습니다.",
+  "items": [
+    {
+      "source": "manual",
+      "source_id": "MN-EGATTOC-CENTER",
+      "category": "forest",
+      "category_label": "숲",
+      "title": "에가톳 웰니스 센터",
+      "program": "요가 · 사운드 힐링",
+      "address": "제주특별자치도 서귀포시 안덕면 병악로 266",
+      "lat": null,
+      "lng": null,
+      "image_url": null,
+      "image_credit": null,
+      "overview": "한라산 숲속 웰니스 마을 에가톳의 센터. 요가와 사운드 힐링 프로그램을 운영하고, 투숙객은 할인돼요. 요금 · 시간은 확인하지 못했어요. 가기 전에 문의하세요. (출처: 스테이폴리오 · 사용자가 알려 준 주소, 2026-12-04 확인)",
+      "duration": "",
+      "level": "",
+      "price": null,
+      "rating": null,
+      "seasons": [
+        "사계절"
+      ],
+      "party": [
+        "solo",
+        "group"
+      ],
+      "intensity": "light",
+      "social": "both",
+      "benefits": [
+        "마음 안정",
+        "몸 이완"
+      ],
+      "tel": "064-792-1180",
+      "hours": "",
+      "homepage": "http://instagram.com/egattoc_wellness"
+    }
+  ]
+}
