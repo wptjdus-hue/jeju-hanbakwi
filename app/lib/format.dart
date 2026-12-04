@@ -92,9 +92,12 @@ List<LivePlace> mergePlaces(List<LivePlace> current, List<LivePlace> next) {
   return [...current, for (final p in next) if (!seen.contains(p.placeId)) p];
 }
 
-/// 이제주몰(제주 공식 쇼핑몰) https 주소만 링크로 씁니다 (다른 주소는 버림). 웹 safeMallUrl 과 같은 규칙.
+/// 귤멍이 직접 확인한 판매 페이지의 호스트 (웹 lib/wellness.ts SHOP_HOSTS 와 같은 목록)
+const shopHosts = ['mall.ejeju.net', 'www.29cm.co.kr', 'www.foodspring.co.kr'];
+
+/// 확인한 판매 페이지(https, shopHosts)만 링크로 씁니다 (다른 주소는 버림). 웹 safeMallUrl 과 같은 규칙.
 String? safeMallUrl(String? url) {
   if (url == null || url.isEmpty) return null;
   final uri = Uri.tryParse(url);
-  return uri != null && uri.scheme == 'https' && uri.host == 'mall.ejeju.net' ? uri.toString() : null;
+  return uri != null && uri.scheme == 'https' && shopHosts.contains(uri.host) ? uri.toString() : null;
 }

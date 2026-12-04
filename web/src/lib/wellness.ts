@@ -403,12 +403,15 @@ export type WellnessProduct = {
   checked_at?: string | null; // 이름 · 가격을 확인한 날
 };
 
-/** 이제주몰(제주 공식 쇼핑몰) 주소만 링크로 씁니다 (다른 주소나 javascript: 는 버림) */
+/** 귤멍이 직접 확인한 판매 페이지의 호스트. 새 판매처를 확인하면 여기에 더합니다 (앱 format.dart 와 같은 목록) */
+export const SHOP_HOSTS = ["mall.ejeju.net", "www.29cm.co.kr", "www.foodspring.co.kr"];
+
+/** 확인한 판매 페이지(https, SHOP_HOSTS)만 링크로 씁니다 (다른 주소나 javascript: 는 버림) */
 export function safeMallUrl(url: string | null | undefined): string | null {
   if (!url) return null;
   try {
     const u = new URL(url);
-    return u.protocol === "https:" && u.hostname === "mall.ejeju.net" ? u.toString() : null;
+    return u.protocol === "https:" && SHOP_HOSTS.includes(u.hostname) ? u.toString() : null;
   } catch {
     return null;
   }

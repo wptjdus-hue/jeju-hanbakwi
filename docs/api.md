@@ -260,7 +260,7 @@
 - 숙소: `stay_type`(예: "숲속 스테이"), `price_per_night`(모르면 `null`), `amenities`(편의시설 글자 목록), `program_ids`(운영하는 프로그램의 `source_id`), `party`, `hours`, `homepage`
 - 카페 · 식당: `kind`, `kind_label`, `menu`, `avg_price`(모르면 `null`), `party`, `group_note`(단체 안내, 없으면 `null`), `tags`, `hours`, `homepage`
 - 제품: 주소 · 좌표 · 분류 · 전화 없이 `id`, `source_id`, `kind`, `title`, `overview`, `how_to`(쓰는 법), `benefits`, `intensity`, `social`, `price`, `rating`, `image_url`, `image_credit`
-  - 실제 제품(이제주몰, `WELLNESS_DATA=real`)은 `brand`(판매 업체), `buy_url`(공식몰 상세 주소 — 결제는 그곳에서), `checked_at`(이름 · 가격을 확인한 날)이 더 있습니다. 샘플 제품에서는 `null`. 화면은 `https://mall.ejeju.net/` 주소만 링크로 씁니다.
+  - 실제 제품(이제주몰, `WELLNESS_DATA=real`)은 `brand`(판매 업체), `buy_url`(공식몰 상세 주소 — 결제는 그곳에서), `checked_at`(이름 · 가격을 확인한 날)이 더 있습니다. 샘플 제품에서는 `null`. 화면은 귤멍이 직접 확인한 판매처(`mall.ejeju.net` · `www.29cm.co.kr` · `www.foodspring.co.kr`)의 https 주소만 링크로 씁니다.
 
 ### LivePlace · LivePlaceList (지도에서 찾은 에스테틱 · 피부관리)
 

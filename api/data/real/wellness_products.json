@@ -246,6 +246,48 @@
       "image_credit": null,
       "buy_url": "https://mall.ejeju.net/goods/5564",
       "checked_at": "2026-12-04"
+    },
+    {
+      "source": "manual",
+      "kind": "tea",
+      "brand": "글로시말차",
+      "rating": null,
+      "image_url": null,
+      "image_credit": null,
+      "intensity": "static",
+      "social": "together",
+      "checked_at": "2026-12-04",
+      "source_id": "MN-GLOSSY-POT",
+      "title": "글로시말차 티포트 세트 (티포트 1 + 잔 4)",
+      "overview": "내열 유리 티포트 1개와 잔 4개 세트. 말차를 우려 함께 나누기 좋아요. 29CM 할인가이며 정가는 42,000원, 배송비 3,000원(5만원 이상 무료)이에요.",
+      "how_to": "티포트에 차를 우려 잔에 나눠 마시기",
+      "benefits": [
+        "기분 전환",
+        "관계·소속감"
+      ],
+      "price": 35000,
+      "buy_url": "https://www.29cm.co.kr/products/4377601"
+    },
+    {
+      "source": "manual",
+      "kind": "tea",
+      "brand": "글로시말차",
+      "rating": null,
+      "image_url": null,
+      "image_credit": null,
+      "intensity": "static",
+      "social": "both",
+      "checked_at": "2026-12-04",
+      "source_id": "MN-GLOSSY-MATCHA",
+      "title": "글로시말차 유기농 제주 말차가루 500g",
+      "overview": "제주에서 난 유기농 말차 100% 가루(500g, 국내산). 식봄 판매가이고 신규가입 쿠폰 등 할인은 뺀 값이에요. 대용량이라 가게나 여럿이 쓰기에 알맞아요.",
+      "how_to": "포장 안내에 따라 물이나 우유에 풀어 마시기",
+      "benefits": [
+        "마음 안정",
+        "기분 전환"
+      ],
+      "price": 97200,
+      "buy_url": "https://www.foodspring.co.kr/goods/detail/1165513"
     }
   ]
 }
