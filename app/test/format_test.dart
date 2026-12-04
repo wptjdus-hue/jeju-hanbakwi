@@ -81,4 +81,24 @@ void main() {
     expect(resolveApiUrl('http://10.0.2.2:8000/', isWeb: true), 'http://localhost:8000');
     expect(resolveApiUrl('https://my-api.example.com', isWeb: false), 'https://my-api.example.com');
   });
+
+  group('실제 데이터', () {
+    test('홈페이지는 http(s) 주소만 링크로', () {
+      expect(safeHomepage(' https://www.visitjeju.net '), 'https://www.visitjeju.net');
+      expect(safeHomepage('javascript:alert(1)'), isNull);
+      expect(safeHomepage('<a href="https://x.kr">x</a>'), isNull);
+      expect(safeHomepage(null), isNull);
+    });
+    test('source_id 가 KT 로 시작하면 실제 데이터', () {
+      expect(isRealData('KT2660763'), isTrue);
+      expect(isRealData('JW001'), isFalse);
+    });
+    test('요금 null 은 null 로, 0 은 0 으로 (무료와 구분)', () {
+      final unknown = WellnessProgram.fromJson({...programJson(sourceId: 'KT1'), 'price': null, 'hours': '09:00~18:00', 'homepage': 'https://a.kr'});
+      expect(unknown.price, isNull);
+      expect(unknown.hours, '09:00~18:00');
+      expect(unknown.homepage, 'https://a.kr');
+      expect(WellnessProgram.fromJson({...programJson(), 'price': 0}).price, 0);
+    });
+  });
 }

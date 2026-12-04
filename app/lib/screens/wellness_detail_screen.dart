@@ -90,8 +90,7 @@ class _WellnessDetailScreenState extends State<WellnessDetailScreen> {
             ]);
           }),
           Text(text.overview, style: const TextStyle(height: 1.6)),
-          if (p.address.isNotEmpty) IconLine(icon: Icons.place_outlined, text: p.address),
-          if (p.tel.isNotEmpty) IconLine(icon: Icons.phone_outlined, text: p.tel, trailing: s.t('common.sample_tel')),
+          VisitInfo(sourceId: p.sourceId, address: p.address, tel: p.tel, hours: p.hours, homepage: p.homepage),
           DetailActions(map: map),
           LearningNotice(text: s.t('wellness.detail_notice')),
         ];

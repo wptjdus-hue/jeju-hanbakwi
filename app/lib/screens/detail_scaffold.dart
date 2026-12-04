@@ -4,6 +4,7 @@ import '../api/api_client.dart';
 import '../controllers/loader.dart';
 import '../format.dart';
 import '../i18n/i18n.dart';
+import '../links.dart';
 import '../theme.dart';
 import '../widgets/language_menu.dart';
 import '../widgets/state_views.dart';
@@ -85,6 +86,34 @@ class IconLine extends StatelessWidget {
           style: const TextStyle(color: AppColors.muted),
         ),
       ),
+    ]);
+  }
+}
+
+/// 상세 화면의 '가기 전에 볼 것': 주소 · 전화 · 운영 시간 · 공식 홈페이지.
+/// 실제 데이터(한국관광공사)는 전화번호가 진짜라 '(샘플 번호)'를 빼고, 홈페이지는 http(s) 주소만 링크로 씁니다.
+class VisitInfo extends StatelessWidget {
+  const VisitInfo({super.key, required this.sourceId, required this.address, required this.tel, this.hours = '', this.homepage});
+  final String sourceId, address, tel, hours;
+  final String? homepage;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = I18n.of(context);
+    final link = safeHomepage(homepage);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 8, children: [
+      if (address.isNotEmpty) IconLine(icon: Icons.place_outlined, text: address),
+      if (tel.isNotEmpty)
+        IconLine(icon: Icons.phone_outlined, text: tel, trailing: isRealData(sourceId) ? null : s.t('common.sample_tel')),
+      if (hours.isNotEmpty)
+        Semantics(label: s.t('common.hours'), child: IconLine(icon: Icons.schedule, text: hours)),
+      if (link != null)
+        TextButton.icon(
+          onPressed: () => openLink(link),
+          icon: const Icon(Icons.language, size: 18),
+          label: Text(s.t('common.homepage')),
+          style: TextButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: AppColors.secondary),
+        ),
     ]);
   }
 }

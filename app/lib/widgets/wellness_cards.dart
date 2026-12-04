@@ -107,7 +107,8 @@ class _PriceText extends StatelessWidget {
         child: Text.rich(
           TextSpan(children: [
             TextSpan(text: price, style: const TextStyle(fontWeight: FontWeight.w700)),
-            TextSpan(text: ' $unit', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            // 요금을 모르면('현장 확인') '/ 1박' 같은 단위는 붙이지 않습니다
+            if (unit.isNotEmpty) TextSpan(text: ' $unit', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -173,7 +174,7 @@ class StayCard extends StatelessWidget {
               child: Text(s.t('common.program_count', {'n': stay.programIds.length}),
                   style: const TextStyle(fontSize: 13, color: AppColors.secondary)),
             ),
-            _PriceText(price: s.price(stay.pricePerNight), unit: s.t('common.per_night')),
+            _PriceText(price: s.price(stay.pricePerNight), unit: stay.pricePerNight == null ? '' : s.t('common.per_night')),
           ],
         ),
       ],
@@ -219,7 +220,7 @@ class PlaceCard extends StatelessWidget {
                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary)),
             ],
             const Spacer(),
-            _PriceText(price: s.price(p.avgPrice), unit: s.t('common.per_person')),
+            _PriceText(price: s.price(p.avgPrice), unit: p.avgPrice == null ? '' : s.t('common.per_person')),
           ],
         ),
       ],
@@ -258,7 +259,7 @@ class BeautyCard extends StatelessWidget {
             const SizedBox(width: 3),
             Text(s.duration(b.duration), style: _muted),
             const Spacer(),
-            _PriceText(price: s.price(b.price), unit: s.t('common.per_person')),
+            _PriceText(price: s.price(b.price), unit: b.price == null ? '' : s.t('common.per_person')),
           ],
         ),
       ],

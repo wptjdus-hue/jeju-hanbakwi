@@ -4,6 +4,8 @@
 String _str(Map<String, dynamic> j, String key) => (j[key] ?? '') as String;
 double? _num(Map<String, dynamic> j, String key) => (j[key] as num?)?.toDouble();
 int _int(Map<String, dynamic> j, String key) => ((j[key] ?? 0) as num).toInt();
+// 요금처럼 '모름'(null)과 0(무료)을 구분해야 하는 칸
+int? _intOrNull(Map<String, dynamic> j, String key) => (j[key] as num?)?.toInt();
 List<String> _strs(Map<String, dynamic> j, String key) => ((j[key] ?? const []) as List).cast<String>();
 Map<String, String> _params(Map<String, dynamic> j) =>
     ((j['reason_params'] ?? const {}) as Map).map((k, v) => MapEntry('$k', '$v'));
@@ -40,7 +42,9 @@ class WellnessProgram implements WellnessItem {
   final double? lat, lng, rating;
   @override
   final String? imageUrl, imageCredit;
-  final int price;
+  final int? price; // null = 요금 모름(실제 데이터). 0 은 무료
+  final String hours; // 운영 시간 · 쉬는 날 (실제 데이터)
+  final String? homepage;
   final List<String> seasons, benefits;
   @override
   final List<String> party;
@@ -59,7 +63,9 @@ class WellnessProgram implements WellnessItem {
         overview = _str(j, 'overview'),
         duration = _str(j, 'duration'),
         level = _str(j, 'level'),
-        price = _int(j, 'price'),
+        price = _intOrNull(j, 'price'),
+        hours = _str(j, 'hours'),
+        homepage = j['homepage'] as String?,
         rating = _num(j, 'rating'),
         seasons = _strs(j, 'seasons'),
         party = _strs(j, 'party'),
@@ -80,7 +86,9 @@ class WellnessStay implements WellnessItem {
   final double? lat, lng, rating;
   @override
   final String? imageUrl, imageCredit;
-  final int pricePerNight;
+  final int? pricePerNight;
+  final String hours;
+  final String? homepage;
   final List<String> amenities, programIds;
   @override
   final List<String> party;
@@ -98,7 +106,9 @@ class WellnessStay implements WellnessItem {
         imageUrl = j['image_url'] as String?,
         imageCredit = j['image_credit'] as String?,
         overview = _str(j, 'overview'),
-        pricePerNight = _int(j, 'price_per_night'),
+        pricePerNight = _intOrNull(j, 'price_per_night'),
+        hours = _str(j, 'hours'),
+        homepage = j['homepage'] as String?,
         rating = _num(j, 'rating'),
         amenities = _strs(j, 'amenities'),
         programIds = _strs(j, 'program_ids'),
@@ -120,7 +130,7 @@ class WellnessPlace implements WellnessItem {
   final double? lat, lng, rating;
   @override
   final String? imageUrl, imageCredit;
-  final int avgPrice;
+  final int? avgPrice;
   final List<String> tags;
   @override
   final List<String> party;
@@ -138,7 +148,7 @@ class WellnessPlace implements WellnessItem {
         imageUrl = j['image_url'] as String?,
         imageCredit = j['image_credit'] as String?,
         overview = _str(j, 'overview'),
-        avgPrice = _int(j, 'avg_price'),
+        avgPrice = _intOrNull(j, 'avg_price'),
         rating = _num(j, 'rating'),
         party = _strs(j, 'party'),
         groupNote = _str(j, 'group_note'),
@@ -157,7 +167,7 @@ class WellnessBeauty implements WellnessItem {
   final double? lat, lng, rating;
   @override
   final String? imageUrl, imageCredit;
-  final int price; // 대표 관리 1인(원)
+  final int? price; // 대표 관리 1인(원). null = 요금 모름
   final List<String> tags;
   @override
   final List<String> party;
@@ -176,7 +186,7 @@ class WellnessBeauty implements WellnessItem {
         imageUrl = j['image_url'] as String?,
         imageCredit = j['image_credit'] as String?,
         overview = _str(j, 'overview'),
-        price = _int(j, 'price'),
+        price = _intOrNull(j, 'price'),
         rating = _num(j, 'rating'),
         party = _strs(j, 'party'),
         groupNote = _str(j, 'group_note'),
@@ -448,6 +458,7 @@ class Course {
   final List<CourseStep> steps;
   final List<MealPick> meals;
   final int totalPrice;
+  final int priceUnknown; // 요금을 몰라 합계에서 빠진 곳 수
   final double totalMoveKm;
   final String notice;
 
@@ -457,6 +468,7 @@ class Course {
         steps = [for (final s in (j['steps'] ?? const []) as List) CourseStep.fromJson(s as Map<String, dynamic>)],
         meals = [for (final m in (j['meals'] ?? const []) as List) MealPick.fromJson(m as Map<String, dynamic>)],
         totalPrice = _int(j, 'total_price'),
+        priceUnknown = _int(j, 'price_unknown'),
         totalMoveKm = _num(j, 'total_move_km') ?? 0,
         tips = _strs(j, 'tips'),
         tipCodes = _strs(j, 'tip_codes'),

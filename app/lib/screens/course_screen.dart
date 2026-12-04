@@ -373,6 +373,12 @@ class _CourseResult extends StatelessWidget {
             ),
           ],
         ),
+        if (course.priceUnknown > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(s.t('course.price_unknown', {'n': '${course.priceUnknown}'}),
+                style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          ),
         gap,
         for (var i = 0; i < course.tips.length; i++)
           Padding(

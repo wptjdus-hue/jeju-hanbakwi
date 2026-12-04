@@ -92,7 +92,11 @@ class Strings {
   }
 
   /// 원 단위 가격. ko 25,000원 · en ₩25,000 · 0 은 무료
-  String price(num value) => value == 0 ? t('common.free') : t('common.won', {'n': groupDigits(value.round())});
+  /// null 은 요금을 모르는 실제 데이터 — '무료'로 보이면 안 되므로 '현장 확인'으로 적습니다
+  String price(num? value) {
+    if (value == null) return t('common.price_unknown');
+    return value == 0 ? t('common.free') : t('common.won', {'n': groupDigits(value.round())});
+  }
 
   /// 데이터의 "2시간" · "1.5시간" · "1박"을 그 언어로
   String duration(String value) {

@@ -42,6 +42,15 @@ String? mapsLink(double? lat, double? lng) {
 }
 
 /// 사진이 없을 때 대체 그림의 색 계열: 바다 · 폭포 = sea, 오름 · 숲 = green, 그 밖 = sand
+/// 공식 홈페이지 주소. http(s) 로 시작할 때만 링크로 씁니다 (이상한 주소가 섞여 들어와도 누르지 못하게)
+String? safeHomepage(String? url) {
+  final value = url?.trim() ?? '';
+  return RegExp(r'^https?://[^\s"<>]+$', caseSensitive: false).hasMatch(value) ? value : null;
+}
+
+/// 실제 데이터(한국관광공사, source_id 가 KT 로 시작)인지. 샘플 전화번호 표시를 빼는 데 씁니다
+bool isRealData(String sourceId) => sourceId.startsWith('KT');
+
 String fallbackTone(List<String> tags) {
   if (tags.any((t) => t == '바다' || t == '폭포')) return 'sea';
   if (tags.any((t) => t == '오름' || t == '숲')) return 'green';

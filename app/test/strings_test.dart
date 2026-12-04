@@ -34,6 +34,11 @@ void main() {
     expect(groupDigits(1234567), '1,234,567');
   });
 
+  test('price: 요금을 모르면(null) 무료가 아니라 현장 확인', () {
+    expect(ko.price(null), '요금 현장 확인');
+    expect(en.price(null), isNot(en.price(0)));
+  });
+
   test('duration: 2시간 · 1.5시간 · 1박 · 모르는 글자', () {
     expect(ko.duration('2시간'), '2시간');
     expect(en.duration('1.5시간'), contains('1.5'));
