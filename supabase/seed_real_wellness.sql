@@ -298,7 +298,7 @@ on conflict (source, source_id) do update set
   homepage = excluded.homepage,
   updated_at = now();
 
--- wellness_products: 샘플 지우고 실제 19곳
+-- wellness_products: 샘플 지우고 실제 20곳
 delete from public.wellness_products where source = 'sample';
 insert into public.wellness_products (source, source_id, kind, title, overview, how_to, benefits, intensity, social, price, rating, image_url, image_credit, brand, buy_url, checked_at) values
   ('ejeju', 'EJ5188', 'tea', '제주 유기농 녹차 골라담기', '제주 수망다원의 유기농 잎차. 향을 맡으며 천천히 우려 마셔요.', '뜨거운 물에 잎을 넣고 우려 마시기 (포장 안내 따름)', array['마음 안정', '기분 전환']::text[], 'static', 'both', 18000, null, null, null, '수망다원', 'https://mall.ejeju.net/goods/5188', '2026-12-04'),
@@ -319,7 +319,8 @@ insert into public.wellness_products (source, source_id, kind, title, overview, 
   ('manual', 'MN-KOKOHA-CARAMEL', 'tea', '코코하 수제 카라멜 (KOKOHAA Caramel)', '48시간 맷돌에 갈아 만든 수제 카라멜이에요. 정가 12,000원이며 공식몰에서 타임세일 중이라 할인가는 바뀔 수 있어요. 배송비 3,000원(5만원 이상 무료).', '차나 커피와 함께 한 알씩 먹기', array['기분 전환']::text[], 'static', 'both', 12000, null, null, null, '코코하', 'https://kokohaa.kr/361/?idx=148', '2026-12-04'),
   ('manual', 'MN-LEESCENT-SAN', 'aroma', '리센트 SAN FRAGRANCE 50ml', '비 갠 새벽, 젖은 솔잎 사이를 걷는 듯한 포레스트 우디 향(파인 · 가이악 우드 · 패촐리). 45,000원이며 공식몰에 타임세일 표시가 있어요. 45,000원 이상 구매 시 무료배송.', '손목이나 옷깃에 뿌려 향을 맡기', array['마음 안정']::text[], 'static', 'solo', 45000, null, null, null, '리센트', 'https://www.leescent.com/shop_view/?idx=47', '2026-12-04'),
   ('manual', 'MN-MEHLS-SAUCE', 'tea', '멜스 제주멜젓소스 x4', '비양도 꽃멸치로 만든 제주 멜젓소스(40g 파우치 4개 + 알루미늄 용기). 18,000원. 확인한 날 공식몰에서 품절(매진)이었어요. 판매 페이지에서 재입고를 확인하세요.', '고기나 캠핑 요리에 곁들이기', array['기분 전환']::text[], 'static', 'both', 18000, null, null, null, '멜스', 'https://mehls.co.kr/product/detail.html?product_no=39&cate_no=1&display_group=3', '2026-12-04'),
-  ('manual', 'MN-SEHWA-BORIBEAN', 'tea', '세화제분소 보리빈 (250g)', '보리와 콩으로 만드는 제주 전통 방식 미숫가루. 250g 12,000원(500g은 +9,000원). 확인한 날 공식몰에서 품절 표시였어요. 판매 페이지에서 재입고를 확인하세요.', '물이나 우유에 타서 마시기', array['기분 전환']::text[], 'static', 'both', 12000, null, null, null, '세화제분소', 'https://sehwamill.kr/product/%EB%B3%B4%EB%A6%AC%EB%B9%88/27/category/1/display/2/', '2026-12-04')
+  ('manual', 'MN-SEHWA-BORIBEAN', 'tea', '세화제분소 보리빈 (250g)', '보리와 콩으로 만드는 제주 전통 방식 미숫가루. 250g 12,000원(500g은 +9,000원). 확인한 날 공식몰에서 품절 표시였어요. 판매 페이지에서 재입고를 확인하세요.', '물이나 우유에 타서 마시기', array['기분 전환']::text[], 'static', 'both', 12000, null, null, null, '세화제분소', 'https://sehwamill.kr/product/%EB%B3%B4%EB%A6%AC%EB%B9%88/27/category/1/display/2/', '2026-12-04'),
+  ('manual', 'MN-JEJUFLOWER-FLEECE', 'care', '제주그꽃 V넥 플리스 스웨트셔츠 (행복한 고구마)', '보송한 플리스 소재의 V넥 스웨트셔츠(폴리 100%, free 사이즈). 53,000원. 확인한 날 공식몰에서 품절이었고 재입고 알림을 받을 수 있어요.', '집에서 편하게 입고 쉬기', array['마음 안정']::text[], 'static', 'solo', 53000, null, null, null, '제주그꽃', 'https://jeju-flower.kr/product/fleeceswpo', '2026-12-04')
 on conflict (source, source_id) do update set
   kind = excluded.kind,
   title = excluded.title,

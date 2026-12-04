@@ -93,7 +93,7 @@ List<LivePlace> mergePlaces(List<LivePlace> current, List<LivePlace> next) {
 }
 
 /// 귤멍이 직접 확인한 판매 페이지의 호스트 (웹 lib/wellness.ts SHOP_HOSTS 와 같은 목록)
-const shopHosts = ['mall.ejeju.net', 'www.29cm.co.kr', 'www.foodspring.co.kr', 'www.sonongroad.com', 'kokohaa.kr', 'www.leescent.com', 'mehls.co.kr', 'sehwamill.kr'];
+const shopHosts = ['mall.ejeju.net', 'www.29cm.co.kr', 'www.foodspring.co.kr', 'www.sonongroad.com', 'kokohaa.kr', 'www.leescent.com', 'mehls.co.kr', 'sehwamill.kr', 'jeju-flower.kr', 'www.betterthansurf.com'];
 
 /// 확인한 판매 페이지(https, shopHosts)만 링크로 씁니다 (다른 주소는 버림). 웹 safeMallUrl 과 같은 규칙.
 String? safeMallUrl(String? url) {

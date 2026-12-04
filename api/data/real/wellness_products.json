@@ -388,6 +388,26 @@
       ],
       "price": 12000,
       "buy_url": "https://sehwamill.kr/product/%EB%B3%B4%EB%A6%AC%EB%B9%88/27/category/1/display/2/"
+    },
+    {
+      "source": "manual",
+      "kind": "care",
+      "rating": null,
+      "image_url": null,
+      "image_credit": null,
+      "intensity": "static",
+      "social": "solo",
+      "checked_at": "2026-12-04",
+      "brand": "제주그꽃",
+      "source_id": "MN-JEJUFLOWER-FLEECE",
+      "title": "제주그꽃 V넥 플리스 스웨트셔츠 (행복한 고구마)",
+      "overview": "보송한 플리스 소재의 V넥 스웨트셔츠(폴리 100%, free 사이즈). 53,000원. 확인한 날 공식몰에서 품절이었고 재입고 알림을 받을 수 있어요.",
+      "how_to": "집에서 편하게 입고 쉬기",
+      "benefits": [
+        "마음 안정"
+      ],
+      "price": 53000,
+      "buy_url": "https://jeju-flower.kr/product/fleeceswpo"
     }
   ]
 }
