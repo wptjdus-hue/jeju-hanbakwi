@@ -1,7 +1,7 @@
 "use client";
 
-// 뷰티 · 스파 카드 (마사지 · 에스테틱 · 피부 관리). 상세 화면 대신 구글 지도로 바로 엽니다 (카페 · 식당 카드와 같은 방식).
-import { Clock, Flower2, Hand, MapPin, Sparkles, Star } from "lucide-react";
+// 뷰티 · 스파 카드 (온천·스파 · 스파 숙소). 상세 화면 대신 구글 지도로 바로 엽니다 (카페 · 식당 카드와 같은 방식).
+import { BedDouble, Clock, MapPin, Sparkles, Star, Waves } from "lucide-react";
 import type { WellnessBeauty } from "@/lib/beauty";
 import { shortAddress } from "@/lib/i18n";
 import { mapsLink } from "@/lib/wellness";
@@ -9,7 +9,7 @@ import { useI18n } from "./I18nProvider";
 import { SpotImage } from "./SpotImage";
 import { FALLBACK_TAGS } from "./WellnessCard";
 
-const KIND_ICON = { massage: Hand, esthetic: Sparkles, skincare: Flower2 } as const;
+const KIND_ICON = { spa: Waves, stay: BedDouble } as const;
 
 export function BeautyCard({ shop, className = "" }: { shop: WellnessBeauty; className?: string }) {
   const { t, price, content, duration } = useI18n();
@@ -39,13 +39,18 @@ export function BeautyCard({ shop, className = "" }: { shop: WellnessBeauty; cla
         <h3 className="font-bold">{title}</h3>
         <p className="line-clamp-1 text-sm text-muted">{menu}</p>
         <div className="flex items-center justify-between gap-2 pt-1 text-sm">
-          <span className="inline-flex items-center gap-1 text-muted">
-            <Clock size={13} aria-hidden="true" />
-            {duration(shop.duration)}
-          </span>
+          {/* 실제 데이터는 관리 시간 · 요금이 없어, 시간은 빼고 요금은 '현장 확인'으로 */}
+          {shop.duration ? (
+            <span className="inline-flex items-center gap-1 text-muted">
+              <Clock size={13} aria-hidden="true" />
+              {duration(shop.duration)}
+            </span>
+          ) : (
+            <span />
+          )}
           <span className="whitespace-nowrap">
             <span className="font-bold">{price(shop.price)}</span>
-            <span className="text-xs text-muted"> {t("common.per_person")}</span>
+            {shop.price !== null && <span className="text-xs text-muted"> {t("common.per_person")}</span>}
           </span>
         </div>
         {map && (

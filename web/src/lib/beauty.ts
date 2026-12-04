@@ -1,9 +1,9 @@
 // 뷰티 · 스파(GET /wellness/beauty)의 자료 모양. docs/api.md 의 WellnessBeauty 와 같습니다.
-// 뷰티도 웰니스입니다: 마사지 · 에스테틱 · 피부 관리.
+// 뷰티도 웰니스입니다: 한국관광공사 실제 온천 · 스파(spa)와 스파가 있는 숙소(stay).
 import type { Party, WellnessCategoryId } from "./wellness";
 
-export type BeautyKind = "massage" | "esthetic" | "skincare";
-export const BEAUTY_KINDS: BeautyKind[] = ["massage", "esthetic", "skincare"];
+export type BeautyKind = "spa" | "stay";
+export const BEAUTY_KINDS: BeautyKind[] = ["spa", "stay"];
 
 export type WellnessBeauty = {
   id: number;
@@ -14,7 +14,7 @@ export type WellnessBeauty = {
   category_label: string;
   title: string;
   menu: string; // 대표 관리
-  duration: string; // 예: 60분
+  duration: string; // 예: 60분 (실제 데이터는 "")
   address: string;
   lat: number | null;
   lng: number | null;
@@ -27,6 +27,8 @@ export type WellnessBeauty = {
   group_note: string;
   tags: string[];
   tel: string;
+  hours?: string;
+  homepage?: string | null;
 };
 
 export type WellnessBeautyList = { items: WellnessBeauty[]; total: number; page: number; size: number };

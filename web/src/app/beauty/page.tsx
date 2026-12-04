@@ -1,6 +1,6 @@
 "use client";
 
-// 뷰티 · 스파: 주제 머리 → 마사지/에스테틱/피부 관리 칩(?kind=) → 혼자/단체 칩(?party=) → 카드
+// 뷰티 · 스파: 주제 머리 → 온천·스파 / 스파 숙소 칩(?kind=) → 혼자/단체 칩(?party=) → 카드
 // 뷰티도 웰니스입니다. 학습용 샘플 데이터(실제 가게 아님)이며 의료 시술이 아닙니다.
 import { Suspense, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
