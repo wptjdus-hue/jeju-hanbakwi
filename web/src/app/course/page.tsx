@@ -283,6 +283,7 @@ function CourseBuilder() {
             <div className={`${card} p-4`}>
               <dt className="text-xs text-muted">{t("course.total_price")}</dt>
               <dd className="text-xl font-extrabold">{price(course.total_price)}</dd>
+              {!!course.price_unknown && <dd className="mt-1 text-xs text-muted">{t("course.price_unknown", { n: course.price_unknown })}</dd>}
             </div>
             <div className={`${card} p-4`}>
               <dt className="text-xs text-muted">{t("course.total_move")}</dt>

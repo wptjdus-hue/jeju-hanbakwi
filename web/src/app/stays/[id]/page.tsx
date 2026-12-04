@@ -4,8 +4,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, BedDouble, Check, MapPin, Phone, Sparkles, Star } from "lucide-react";
+import { ArrowLeft, BedDouble, Check, MapPin, Sparkles, Star } from "lucide-react";
 import { useI18n } from "@/components/I18nProvider";
+import { VisitInfo } from "@/components/VisitInfo";
 import { PartyBadge } from "@/components/PartyBadge";
 import { SpotImage } from "@/components/SpotImage";
 import { useStayText } from "@/components/StayCard";
@@ -76,7 +77,7 @@ function StayDetail({ s }: { s: WellnessStayDetail }) {
         </div>
         <p className="text-right">
           <span className="text-2xl font-extrabold">{price(s.price_per_night)}</span>
-          <span className="text-sm text-muted"> {t("common.per_night")}</span>
+          {s.price_per_night !== null && <span className="text-sm text-muted"> {t("common.per_night")}</span>}
         </p>
       </div>
 
@@ -93,18 +94,7 @@ function StayDetail({ s }: { s: WellnessStayDetail }) {
         </ul>
       )}
 
-      <div className="space-y-2 text-sm text-muted">
-        <p className="flex items-start gap-2">
-          <MapPin size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-          {s.address}
-        </p>
-        {s.tel && (
-          <p className="flex items-center gap-2">
-            <Phone size={16} className="shrink-0" aria-hidden="true" />
-            {s.tel} <span className="text-xs">{t("common.sample_tel")}</span>
-          </p>
-        )}
-      </div>
+      <VisitInfo item={s} />
 
       <div className="flex flex-wrap gap-3">
         <Link href="/course" className={btnPrimary}>

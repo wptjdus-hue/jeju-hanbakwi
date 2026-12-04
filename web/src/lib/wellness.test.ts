@@ -5,11 +5,13 @@ import {
   DEFAULT_REQUEST,
   formatWon,
   intensityLabel,
+  isRealData,
   mapsLink,
   NEEDS_GROUPS,
   parseCategory,
   parseIntensity,
   parseKind,
+  safeHomepage,
   parseParty,
   parseSeason,
   partyLabel,
@@ -100,5 +102,19 @@ describe("mapsLink", () => {
   it("좌표가 있으면 구글 지도 주소, 없으면 null", () => {
     expect(mapsLink({ lat: 33.4, lng: 126.5 })).toBe("https://www.google.com/maps/search/?api=1&query=33.4,126.5");
     expect(mapsLink({ lat: null, lng: 126.5 })).toBeNull();
+  });
+});
+
+describe("실제 데이터 — 홈페이지 · 출처", () => {
+  it("http(s) 주소만 링크로", () => {
+    expect(safeHomepage(" https://www.visitjeju.net ")).toBe("https://www.visitjeju.net");
+    expect(safeHomepage("javascript:alert(1)")).toBeNull();
+    expect(safeHomepage('<a href="https://x.kr">x</a>')).toBeNull();
+    expect(safeHomepage(null)).toBeNull();
+    expect(safeHomepage("")).toBeNull();
+  });
+  it("source_id 가 KT 로 시작하면 실제 데이터", () => {
+    expect(isRealData({ source_id: "KT2660763" })).toBe(true);
+    expect(isRealData({ source_id: "WP001" })).toBe(false);
   });
 });

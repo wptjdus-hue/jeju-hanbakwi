@@ -21,7 +21,7 @@ export type WellnessBeauty = {
   image_url: string | null;
   image_credit: string | null;
   overview: string;
-  price: number; // 대표 관리 1인(원)
+  price: number | null; // 대표 관리 1인(원). null = 요금 모름
   rating: number | null;
   party: Party[];
   group_note: string;

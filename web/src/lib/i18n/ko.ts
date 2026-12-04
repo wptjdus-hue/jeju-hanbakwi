@@ -28,6 +28,9 @@ export const ko = {
   "common.per_night": "/ 1박",
   "common.free": "무료",
   "common.won": "{n}원",
+  "common.price_unknown": "요금 현장 확인",
+  "common.hours": "운영 시간",
+  "common.homepage": "공식 홈페이지",
   "common.km_from_prev": "앞 장소에서 약 {km}km",
   "common.program_count": "프로그램 {n}개",
   "common.notice": "학습용 결과물입니다(공식 안내 아님).",
@@ -219,6 +222,7 @@ export const ko = {
   "course.meal_distance": "코스에서 약 {km}km",
   "course.total_price": "1인 합계",
   "course.total_move": "이동 거리(직선)",
+  "course.price_unknown": "요금을 모르는 {n}곳은 합계에서 빠졌어요. 현장 · 홈페이지에서 확인하세요.",
   "course.official": "공식 웰니스 관광 정보:",
   "course.official_link": "공공데이터포털",
   "course.notice": "학습용 결과물입니다(공식 안내 아님). 프로그램 · 가격 · 평점은 샘플 더미 데이터입니다.",
@@ -238,6 +242,7 @@ export const ko = {
   "msg.reason.nature": "자연 소리에 집중하며 긴장을 푸는 데 좋아요.",
   "msg.reason.sleep": "몸을 풀어 깊은 잠에 드는 데 도움이 되는 휴식이에요.",
   "msg.reason.rating": "평점 {rating}점으로 만족도가 높은 프로그램이에요.",
+  "msg.reason.fit": "오늘 컨디션에 무난하게 어울리는 곳이에요.",
   "msg.tip.official": "운영 시간 · 요금은 바뀔 수 있어요. 가기 전에 공식 안내를 꼭 확인하세요.",
   "msg.tip.long_move": "이동 거리가 길어요. 차 없이 간다면 코스 길이를 줄여 보세요.",
   "msg.tip.short": "조건에 맞는 프로그램이 부족해 코스가 짧아졌어요. 예산이나 피하는 분류를 조금 풀어 보세요.",
@@ -255,6 +260,7 @@ export const ko = {
   "msg.needs.balanced": "몸과 마음이 무난해요 → 정적인 쉼과 가벼운 활동을 고루 골랐어요.",
   "msg.pick.benefit": "'{benefit}'에 좋은 {intensity} 프로그램이에요.",
   "msg.pick.rating": "평점 {rating}점의 {intensity} 프로그램이에요.",
+  "msg.pick.fit": "지금 상태에 무리 없는 {intensity} 쉼이에요.",
 
   // ---------- 나에게 필요한 쉼 찾기 ----------
   "needs.h1": "지금 나에게 필요한 쉼은?",

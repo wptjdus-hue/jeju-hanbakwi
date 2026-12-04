@@ -25,7 +25,9 @@ export type WellnessProgram = {
   overview: string;
   duration: string;
   level: string;
-  price: number;
+  price: number | null; // null = 요금 모름(실제 데이터). 0 은 무료
+  hours?: string; // 운영 시간 · 쉬는 날 (실제 데이터)
+  homepage?: string | null;
   rating: number | null;
   seasons: string[];
   party: Party[];
@@ -56,7 +58,9 @@ export type WellnessStay = {
   image_url: string | null;
   image_credit: string | null;
   overview: string;
-  price_per_night: number;
+  price_per_night: number | null;
+  hours?: string;
+  homepage?: string | null;
   rating: number | null;
   amenities: string[];
   program_ids: string[];
@@ -84,7 +88,9 @@ export type WellnessPlace = {
   image_url: string | null;
   image_credit: string | null;
   overview: string;
-  avg_price: number;
+  avg_price: number | null;
+  hours?: string;
+  homepage?: string | null;
   rating: number | null;
   party: Party[];
   group_note: string;
@@ -143,6 +149,7 @@ export type Course = {
   steps: CourseStep[];
   meals: MealPick[];
   total_price: number;
+  price_unknown?: number; // 요금을 몰라 합계에서 빠진 곳 수
   total_move_km: number;
   tips: string[];
   tip_codes?: string[];
@@ -251,6 +258,17 @@ export function formatWon(value: number): string {
 export function mapsLink(program: Pick<WellnessProgram, "lat" | "lng">): string | null {
   if (program.lat === null || program.lng === null) return null;
   return `https://www.google.com/maps/search/?api=1&query=${program.lat},${program.lng}`;
+}
+
+/** 공식 홈페이지 주소. http(s) 로 시작할 때만 링크로 씁니다 (javascript: 같은 주소가 섞여 들어와도 누르지 못하게) */
+export function safeHomepage(url: string | null | undefined): string | null {
+  const value = url?.trim() ?? "";
+  return /^https?:\/\/[^\s"<>]+$/i.test(value) ? value : null;
+}
+
+/** 실제 데이터(한국관광공사, source_id 가 KT 로 시작)인지. 샘플 전화번호 표시를 빼는 데 씁니다 */
+export function isRealData(item: { source_id: string }): boolean {
+  return item.source_id.startsWith("KT");
 }
 
 // ---------- 정적 / 동적 · 혼자 / 함께 ----------

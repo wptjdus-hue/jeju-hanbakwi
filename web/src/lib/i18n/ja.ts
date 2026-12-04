@@ -29,6 +29,9 @@ export const ja: Dict = {
   "common.per_night": "/ 1泊",
   "common.free": "無料",
   "common.won": "{n}ウォン",
+  "common.price_unknown": "料金は現地で確認",
+  "common.hours": "営業時間",
+  "common.homepage": "公式サイト",
   "common.km_from_prev": "前の場所から約{km}km",
   "common.program_count": "プログラム{n}件",
   "common.notice": "学習用の制作物です（公式案内ではありません）。",
@@ -220,6 +223,7 @@ export const ja: Dict = {
   "course.meal_distance": "コースから約{km}km",
   "course.total_price": "1名あたりの合計",
   "course.total_move": "移動距離（直線）",
+  "course.price_unknown": "料金不明の{n}か所は合計に含まれていません。現地・公式サイトでご確認ください。",
   "course.official": "公式のウェルネス観光情報:",
   "course.official_link": "韓国 公共データポータル",
   "course.notice": "学習用の制作物です（公式案内ではありません）。プログラム・料金・評価はサンプルのダミーデータです。",
@@ -239,6 +243,7 @@ export const ja: Dict = {
   "msg.reason.nature": "自然の音に集中して、緊張をほぐすのにぴったりです。",
   "msg.reason.sleep": "からだをほぐして、深い眠りにつくのを助けてくれる休息です。",
   "msg.reason.rating": "評価{rating}点の、満足度が高いプログラムです。",
+  "msg.reason.fit": "今日のコンディションに無理なく合う場所です。",
   "msg.tip.official": "営業時間・料金は変わることがあります。お出かけ前に必ず公式案内をご確認ください。",
   "msg.tip.long_move": "移動距離が長めです。車なしで行く場合は、コースを短くしてみてください。",
   "msg.tip.short": "条件に合うプログラムが少ないため、コースが短くなりました。予算や除外する分類を少しゆるめてみてください。",
@@ -256,6 +261,7 @@ export const ja: Dict = {
   "msg.needs.balanced": "からだも心もまずまずです → 静的な休み方と軽めの活動をバランスよく選びました。",
   "msg.pick.benefit": "「{benefit}」によい{intensity}プログラムです。",
   "msg.pick.rating": "評価{rating}点の{intensity}プログラムです。",
+  "msg.pick.fit": "今の状態に無理のない{intensity}の休息です。",
 
   // ---------- 自分に必要な休み方をさがす ----------
   "needs.h1": "今の自分に必要な休み方は？",

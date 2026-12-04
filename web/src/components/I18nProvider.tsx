@@ -54,7 +54,7 @@ function makeApi(lang: Lang, setLang: (lang: Lang) => void) {
     words: (key: MessageKey) => wordsOf(lang, key),
     /** 사전에 있으면 번역, 없으면 그대로 (계절 · 테마 · 난이도 · 효과 ...) */
     label: (prefix: string, value: string) => labelOf(lang, prefix, value),
-    price: (value: number) => formatPrice(lang, value),
+    price: (value: number | null) => formatPrice(lang, value),
     duration: (value: string) => formatDuration(lang, value),
     /** 서버 문장 코드 → 이 언어 문장 (코드가 없으면 서버의 한국어 문장) */
     server: (code: string | undefined, fallback: string, params?: Params) => serverMessage(lang, code, fallback, params),

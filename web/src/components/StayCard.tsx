@@ -51,7 +51,7 @@ export function StayCard({ stay, className = "" }: { stay: WellnessStay; classNa
             </span>
             <span className="whitespace-nowrap">
               <span className="font-bold">{price(stay.price_per_night)}</span>
-              <span className="text-xs text-muted"> {t("common.per_night")}</span>
+              {stay.price_per_night !== null && <span className="text-xs text-muted"> {t("common.per_night")}</span>}
             </span>
           </div>
         </div>

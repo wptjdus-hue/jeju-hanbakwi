@@ -92,6 +92,10 @@ describe("가격 · 시간", () => {
     expect(formatPrice("en", 25000)).toBe("₩25,000");
     expect(formatPrice("zh", 0)).toBe(translate("zh", "common.free"));
   });
+  it("요금을 모르면(null) '무료'가 아니라 '현장 확인'", () => {
+    expect(formatPrice("ko", null)).toBe("요금 현장 확인");
+    expect(formatPrice("en", null)).not.toBe(translate("en", "common.free"));
+  });
   it("2시간 · 1.5시간 · 1박", () => {
     expect(formatDuration("ko", "1.5시간")).toBe("1.5시간");
     expect(formatDuration("en", "2시간")).toBe(translate("en", "duration.hours", { n: "2" }));

@@ -29,6 +29,9 @@ export const zh: Dict = {
   "common.per_night": "/ 每晚",
   "common.free": "免费",
   "common.won": "{n}韩元",
+  "common.price_unknown": "价格请现场确认",
+  "common.hours": "营业时间",
+  "common.homepage": "官方网站",
   "common.km_from_prev": "距上一地点约{km}公里",
   "common.program_count": "{n}个项目",
   "common.notice": "本页面为学习作品（非官方信息）。",
@@ -220,6 +223,7 @@ export const zh: Dict = {
   "course.meal_distance": "距路线约{km}公里",
   "course.total_price": "每人合计",
   "course.total_move": "移动距离（直线）",
+  "course.price_unknown": "有{n}处价格未知，未计入合计。请在现场或官网确认。",
   "course.official": "官方康养旅游信息：",
   "course.official_link": "韩国公共数据门户",
   "course.notice": "本页面为学习作品（非官方信息）。项目 · 价格 · 评分均为示例数据。",
@@ -239,6 +243,7 @@ export const zh: Dict = {
   "msg.reason.nature": "专注于自然之声，有助于放松紧绷的神经。",
   "msg.reason.sleep": "放松身体、帮助进入深度睡眠的休憩。",
   "msg.reason.rating": "评分{rating}分，满意度很高的项目。",
+  "msg.reason.fit": "很适合你今天状态的地方。",
   "msg.tip.official": "营业时间 · 费用可能会变动，出发前请务必查看官方信息。",
   "msg.tip.long_move": "移动距离较长。如果没有车，建议缩短路线长度。",
   "msg.tip.short": "符合条件的项目不足，路线变短了。试试稍微放宽预算或排除的分类。",
@@ -256,6 +261,7 @@ export const zh: Dict = {
   "msg.needs.balanced": "你身心状态平稳 → 均衡挑选了静态休憩和轻度活动。",
   "msg.pick.benefit": "有助于“{benefit}”的{intensity}项目。",
   "msg.pick.rating": "评分{rating}分的{intensity}项目。",
+  "msg.pick.fit": "适合你现在状态、不会勉强的{intensity}休息。",
 
   // ---------- 找寻我需要的休憩 ----------
   "needs.h1": "此刻的我需要怎样的休憩？",

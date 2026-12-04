@@ -35,8 +35,10 @@ export function words(lang: Lang, key: MessageKey): string[] {
   return translate(lang, key).split("|");
 }
 
-/** 원 단위 가격. ko 25,000원 · en ₩25,000 · zh 25,000韩元 · ja 25,000ウォン · 0 은 무료 */
-export function formatPrice(lang: Lang, value: number): string {
+/** 원 단위 가격. ko 25,000원 · en ₩25,000 · zh 25,000韩元 · ja 25,000ウォン · 0 은 무료
+ *  null 은 요금을 모르는 실제 데이터 — '무료'로 보이면 안 되므로 '현장 확인'으로 적습니다 */
+export function formatPrice(lang: Lang, value: number | null): string {
+  if (value === null) return translate(lang, "common.price_unknown");
   if (value === 0) return translate(lang, "common.free");
   return translate(lang, "common.won", { n: value.toLocaleString("en-US") });
 }

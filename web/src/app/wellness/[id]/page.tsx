@@ -4,8 +4,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, CalendarDays, Clock, Footprints, MapPin, Phone, Sparkles, Star, Wallet } from "lucide-react";
+import { ArrowLeft, CalendarDays, Clock, Footprints, MapPin, Sparkles, Star, Wallet } from "lucide-react";
 import { useI18n } from "@/components/I18nProvider";
+import { VisitInfo } from "@/components/VisitInfo";
 import { SpotImage } from "@/components/SpotImage";
 import { Empty, Loading } from "@/components/States";
 import { LearningNotice } from "@/components/TopicHeader";
@@ -90,18 +91,7 @@ function ProgramDetail({ p }: { p: WellnessProgram }) {
 
       <p className="leading-relaxed">{text.overview}</p>
 
-      <div className="space-y-2 text-sm text-muted">
-        <p className="flex items-start gap-2">
-          <MapPin size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-          {p.address}
-        </p>
-        {p.tel && (
-          <p className="flex items-center gap-2">
-            <Phone size={16} className="shrink-0" aria-hidden="true" />
-            {p.tel} <span className="text-xs">{t("common.sample_tel")}</span>
-          </p>
-        )}
-      </div>
+      <VisitInfo item={p} />
 
       <div className="flex flex-wrap gap-3">
         <Link href="/course" className={btnPrimary}>
