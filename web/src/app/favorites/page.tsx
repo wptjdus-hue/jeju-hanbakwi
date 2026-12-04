@@ -3,6 +3,7 @@
 // 내 찜: 하트를 누른 곳을 종류별로 모아 보여 줍니다. 찜한 번호는 이 기기에 있고, 내용은 서버에서 목록을 받아 맞춰 봅니다.
 import { useEffect, useState } from "react";
 import { BeautyCard } from "@/components/BeautyCard";
+import { FavRoute } from "@/components/FavRoute";
 import { useI18n } from "@/components/I18nProvider";
 import { PlaceCard } from "@/components/PlaceCard";
 import { SpotCard } from "@/components/SpotCard";
@@ -11,7 +12,8 @@ import { Empty, Loading } from "@/components/States";
 import { WellnessCard } from "@/components/WellnessCard";
 import { useFavorites } from "@/hooks/useFavorites";
 import { errorMessage, listBeauty, listPlaces, listStays, listWellness } from "@/lib/api";
-import { idsOf } from "@/lib/favorites";
+import { favKey, idsOf } from "@/lib/favorites";
+import type { RouteInput } from "@/lib/route";
 import { SPOTS } from "@/lib/spots";
 import type { WellnessBeauty } from "@/lib/beauty";
 import type { Spot } from "@/lib/types";
@@ -58,9 +60,19 @@ export default function FavoritesPage() {
   const shown = programs.length + stays.length + places.length + beauty.length + spots.length;
   const gone = list.length - shown;
 
+  // 일정에 넣을 곳 (찜한 순서는 list 에서 왔으므로 종류별로 모은 뒤 다시 찜한 순서로 맞춥니다)
+  const routeItems: RouteInput[] = [
+    ...programs.map((x): RouteInput => ({ key: favKey("program", x.id), kind: "program", title: x.title, lat: x.lat, lng: x.lng, price: x.price })),
+    ...stays.map((x): RouteInput => ({ key: favKey("stay", x.id), kind: "stay", title: x.title, lat: x.lat, lng: x.lng, price: x.price_per_night })),
+    ...places.map((x): RouteInput => ({ key: favKey("place", x.source_id), kind: "place", title: x.title, lat: x.lat, lng: x.lng, price: x.avg_price })),
+    ...beauty.map((x): RouteInput => ({ key: favKey("beauty", x.source_id), kind: "beauty", title: x.title, lat: x.lat, lng: x.lng, price: x.price })),
+    ...spots.map((x): RouteInput => ({ key: favKey("spot", x.id), kind: "spot", title: x.title, lat: x.lat, lng: x.lng, price: null })),
+  ].sort((a, b) => list.indexOf(a.key) - list.indexOf(b.key));
+
   return (
     <Wrap lead={t("fav.lead")} note={t("fav.note")} title={t("fav.title")}>
       {shown === 0 && <Empty title={t("fav.empty")} hint={t("fav.empty_hint")} />}
+      {shown > 0 && <FavRoute items={routeItems} />}
       <Section label={t("fav.program")} count={programs.length}>{programs.map((p) => <WellnessCard key={p.id} program={p} />)}</Section>
       <Section label={t("fav.stay")} count={stays.length}>{stays.map((s) => <StayCard key={s.id} stay={s} />)}</Section>
       <Section label={t("fav.place")} count={places.length}>{places.map((p) => <PlaceCard key={p.source_id} place={p} />)}</Section>
