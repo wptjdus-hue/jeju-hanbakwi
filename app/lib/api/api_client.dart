@@ -84,6 +84,10 @@ class ApiClient {
         WellnessBeauty.fromJson,
       );
 
+  /// 지도(카카오맵)에서 실시간으로 찾은 제주 에스테틱 · 피부관리 (저장 안 함, 15개씩 1~3쪽)
+  Future<LivePlaceList> listBeautyLive({int page = 1}) async =>
+      LivePlaceList.fromJson(await _get('/wellness/beauty/live', {'page': '$page'}));
+
   /// 집에서 이어 가는 웰니스 제품 (효과로 거르기)
   Future<PageList<WellnessProduct>> listProducts({String? benefit}) async => PageList.fromJson(
         await _get('/wellness/products', _query({'benefit': benefit})),

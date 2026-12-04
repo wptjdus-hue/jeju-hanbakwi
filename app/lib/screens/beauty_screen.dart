@@ -5,6 +5,7 @@ import '../controllers/filtered_list_controller.dart';
 import '../i18n/i18n.dart';
 import '../models/wellness.dart';
 import '../widgets/choice_row.dart';
+import '../widgets/live_beauty.dart';
 import '../widgets/topic_header.dart';
 import '../widgets/wellness_cards.dart';
 import 'filtered_list_body.dart';
@@ -68,6 +69,7 @@ class _BeautyScreenState extends State<BeautyScreen> with OfficialLink {
         emptyHint: s.t('beauty.empty_hint'),
         totalText: (n) => s.t('beauty.total', {'n': n}),
         card: (b) => BeautyCard(shop: b),
+        footer: const LiveBeautySection(),
       ),
     );
   }

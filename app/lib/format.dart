@@ -77,3 +77,17 @@ CourseRequest toggleCategory(CourseRequest request, {required bool prefer, requi
       ? request.copyWith(prefer: nextMine, avoid: nextOther)
       : request.copyWith(avoid: nextMine, prefer: nextOther);
 }
+
+/// 카카오맵 주소만 링크로 씁니다 (다른 주소는 버림). 웹 safeKakaoUrl 과 같은 규칙.
+String? safeKakaoUrl(String? url) {
+  if (url == null || url.isEmpty) return null;
+  final uri = Uri.tryParse(url);
+  if (uri == null || !(uri.scheme == 'https' || uri.scheme == 'http')) return null;
+  return uri.host.endsWith('kakao.com') ? uri.toString() : null;
+}
+
+/// 더 보기로 받은 쪽을 이어 붙입니다 (같은 장소 번호는 한 번만)
+List<LivePlace> mergePlaces(List<LivePlace> current, List<LivePlace> next) {
+  final seen = {for (final p in current) p.placeId};
+  return [...current, for (final p in next) if (!seen.contains(p.placeId)) p];
+}

@@ -22,6 +22,7 @@ class FilteredListBody<T> extends StatelessWidget {
     required this.emptyHint,
     required this.totalText,
     required this.card,
+    this.footer,
   });
 
   final FilteredListController<T> controller;
@@ -32,6 +33,9 @@ class FilteredListBody<T> extends StatelessWidget {
   final String emptyHint;
   final String Function(int total) totalText;
   final Widget Function(T item) card;
+
+  /// 목록 아래에 덧붙이는 위젯 (뷰티의 '지도에서 찾은 근처 에스테틱' 같은 것)
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +72,7 @@ class FilteredListBody<T> extends StatelessWidget {
                     for (final f in filters) Padding(padding: const EdgeInsets.only(bottom: 10), child: f),
                     const SizedBox(height: 8),
                     result,
+                    ?footer,
                   ],
                 ),
               ),

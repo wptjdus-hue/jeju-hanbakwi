@@ -259,6 +259,28 @@ class FakeServer {
     if (path.startsWith('/wellness/stays/')) return (200, stayJson(programs: [programJson()]));
     if (path == '/wellness/places') return (200, pageJson([placeJson()]));
     if (path == '/wellness/products') return (200, pageJson([productJson()]));
+    if (path == '/wellness/beauty/live') {
+      // 카카오맵 실시간 검색(가짜): 1쪽에 한 곳 + 더 보기, 2쪽에 한 곳
+      final page = int.parse(requests.last.url.queryParameters['page'] ?? '1');
+      return (200, {
+        'kind': 'esthetic',
+        'page': page,
+        'has_more': page < 2,
+        'available': true,
+        'items': [
+          {
+            'place_id': '$page',
+            'name': page == 1 ? '제주 한결 에스테틱' : '서귀포 숲결 피부관리',
+            'category': '피부관리',
+            'address': '제주특별자치도 제주시 연동 1',
+            'phone': '064-000-0000',
+            'lat': 33.5,
+            'lng': 126.5,
+            'url': 'http://place.map.kakao.com/$page',
+          }
+        ],
+      });
+    }
     if (path == '/wellness/beauty') return (200, pageJson([beautyJson(), beautyJson(id: 2, kind: 'stay')]));
     if (path == '/wellness/needs') return (200, needsJson());
     if (path == '/wellness/course') return (200, courseJson());

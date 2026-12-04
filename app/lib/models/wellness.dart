@@ -156,6 +156,34 @@ class WellnessPlace implements WellnessItem {
         tel = _str(j, 'tel');
 }
 
+/// 지도(카카오맵)에서 실시간으로 찾은 업체 한 곳 (서버 schemas.LivePlace). 저장하지 않는 값입니다.
+class LivePlace {
+  final String placeId, name, category, address;
+  final String? phone, url;
+  final double lat, lng;
+
+  LivePlace.fromJson(Map<String, dynamic> j)
+      : placeId = _str(j, 'place_id'),
+        name = _str(j, 'name'),
+        category = (j['category'] ?? '') as String,
+        address = _str(j, 'address'),
+        phone = j['phone'] as String?,
+        url = j['url'] as String?,
+        lat = (j['lat'] as num).toDouble(),
+        lng = (j['lng'] as num).toDouble();
+}
+
+/// GET /wellness/beauty/live 응답. 카카오에 못 닿으면 available 이 false 이고 items 는 빈 목록.
+class LivePlaceList {
+  final List<LivePlace> items;
+  final bool hasMore, available;
+
+  LivePlaceList.fromJson(Map<String, dynamic> j)
+      : items = (j['items'] as List).map((e) => LivePlace.fromJson(e as Map<String, dynamic>)).toList(),
+        hasMore = (j['has_more'] ?? false) as bool,
+        available = (j['available'] ?? true) as bool;
+}
+
 /// 뷰티 · 스파 가게 (마사지 · 에스테틱 · 피부 관리). 서버 schemas.WellnessBeauty 와 같은 모양.
 class WellnessBeauty implements WellnessItem {
   @override
