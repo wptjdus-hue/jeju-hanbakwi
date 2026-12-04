@@ -139,3 +139,15 @@ def test_write_and_sample_repo_reads_real_only_when_asked(tmp_path, monkeypatch)
     assert wellness_file("wellness_programs.json", "sample") == "wellness_programs.json"
     assert wellness_file("wellness_products.json", "real") == "wellness_products.json"   # 제품은 늘 샘플
     assert SampleRepo(mode="sample").wellness[0]["source_id"] == "JW001"
+
+
+def test_real_seed_sql_replaces_samples_in_one_transaction():
+    from tools.make_wellness_seed import build_real_sql
+
+    data = tool.fetch(fake_call([]))
+    sql = build_real_sql(data, "alter table wellness_programs add column if not exists hours text;")
+    assert sql.index("begin;") < sql.index("alter table") < sql.index("delete from public.wellness_programs") < sql.index("commit;")
+    assert "where source = 'sample'" in sql
+    assert "'tourapi'" in sql and "hours, homepage" in sql
+    assert "'한국관광공사 (Type1)'" in sql
+    assert sql.count("insert into") == 3

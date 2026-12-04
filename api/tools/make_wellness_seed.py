@@ -9,6 +9,7 @@ party(혼자 · 단체) 칸은 102, intensity · social · benefits 칸은 103 �
 
 데이터를 고칠 때는 json 만 고치고 이 파일을 다시 실행하세요. (api 폴더에서)
     python tools/make_wellness_seed.py
+    python tools/make_wellness_seed.py --real    (한국관광공사 실제 데이터로 바꾸는 SQL 하나: supabase/seed_real_wellness.sql)
 
 만든 SQL 은 여러 번 실행해도 안전합니다(source_id 가 같으면 덮어씀).
 """
@@ -83,7 +84,51 @@ def build_sql(items: list[dict], table: str = "wellness_programs", columns: list
     )
 
 
+# ---------- 한국관광공사 실제 데이터 (api/data/real, tools/fetch_real_wellness.py 가 만듦) ----------
+# 샘플 프로그램 · 숙소 · 카페/식당을 지우고 실제 데이터로 바꿉니다. 뷰티 · 제품 · 상담센터는 그대로.
+REAL_TARGETS = [
+    ("wellness_programs.json", "wellness_programs", COLUMNS),
+    ("wellness_stays.json", "wellness_stays", STAY_COLUMNS),
+    ("wellness_places.json", "wellness_places", PLACE_COLUMNS),
+]
+REAL_SOURCE = "tourapi"
+REAL_OUT = "seed_real_wellness.sql"
+
+
+def build_real_sql(data: dict[str, list[dict]], migration: str) -> str:
+    """109 마이그레이션(요금 null · 운영 시간 · 홈페이지 칸) + 샘플 지우기 + 실제 데이터 넣기를 한 번에.
+    begin/commit 으로 묶어, 중간에 틀리면 아무것도 바뀌지 않습니다. 여러 번 실행해도 결과가 같습니다."""
+    parts = [
+        f"-- {REAL_OUT} — 한국관광공사 TourAPI 실제 데이터로 바꾸기 (자동 생성: api/tools/make_wellness_seed.py --real)\n"
+        "-- Supabase SQL Editor 에 통째로 붙여 넣고 실행합니다. 프로그램 · 숙소 · 카페/식당의 샘플(source='sample')을 지우고\n"
+        "-- 실제 데이터(source='tourapi')를 넣습니다. 뷰티 · 제품 · 상담센터는 그대로 둡니다.\n\n",
+        "begin;\n\n-- 1) 109_real_data.sql\n" + migration.strip() + "\n",
+    ]
+    for name, table, columns in REAL_TARGETS:
+        cols = ["source", *columns, "hours", "homepage"]
+        items = [{"source": REAL_SOURCE, **item} for item in data[name]]
+        rows = ",\n".join("  (" + ", ".join(sql_value(item.get(c)) for c in cols) + ")" for item in items)
+        updates = ",\n  ".join(f"{c} = excluded.{c}" for c in cols if c not in ("source", "source_id"))
+        parts.append(
+            f"\n-- {table}: 샘플 지우고 실제 {len(items)}곳\n"
+            f"delete from public.{table} where source = 'sample';\n"
+            f"insert into public.{table} ({', '.join(cols)}) values\n{rows}\n"
+            f"on conflict (source, source_id) do update set\n  {updates},\n  updated_at = now();\n"
+        )
+    parts.append("\ncommit;\n")
+    return "".join(parts)
+
+
 if __name__ == "__main__":
+    import sys
+
+    if "--real" in sys.argv:
+        data = {name: json.loads((API_DIR / "data" / "real" / name).read_text(encoding="utf-8"))["items"]
+                for name, _, _ in REAL_TARGETS}
+        migration = (SUPABASE_DIR / "migrations" / "109_real_data.sql").read_text(encoding="utf-8")
+        (SUPABASE_DIR / REAL_OUT).write_text(build_real_sql(data, migration), encoding="utf-8")
+        print(", ".join(f"{n} {len(v)}건" for n, v in data.items()) + f" → supabase/{REAL_OUT}")
+        sys.exit()
     for src, dst, table, columns, title, after in TARGETS:
         items = json.loads((API_DIR / "data" / src).read_text(encoding="utf-8"))["items"]
         (SUPABASE_DIR / dst).write_text(build_sql(items, table, columns, title, after, dst, real=src in REAL_DATA), encoding="utf-8")
