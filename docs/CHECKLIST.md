@@ -325,7 +325,7 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 웹: 내 찜 화면 '찜한 곳으로 하루 일정 만들기' — 처음 찜한 곳부터 가까운 순서, 이동 km · 예상 비용(숙소는 1박 요금 따로) · 지도 링크, AI 없음, 서버 변경 없음(lib/route.ts 순수 계산) | ✅ tsc · lint · vitest 120개 · build 통과, 실제 API 로 찜 4곳 → 4곳 일정(총 58km) 화면 확인. 요금을 모르는 곳만 있으면 '합계를 낼 수 없어요' | 2026-12-04 |
 | 앱: 내 찜 화면에 같은 일정 만들기 (lib/route.dart, widgets/fav_route.dart) | ✅ flutter analyze · test 148개(계산 5 + 화면 2 추가) 통과. ⏳ 기기 · 에뮬레이터 화면 직접 확인 안 함, 직선거리 기준(실제 길 · 운영 시간 · 순서 최적화는 아님) | 2026-12-04 |
 | 배포: 찜 일정 만들기 (웹 · 앱) | ✅ 배포 웹 /favorites 에 찜 3곳을 넣고 '찜한 곳으로 하루 일정 만들기' 버튼 확인. ⏳ 배포 앱 화면은 직접 열어 보지 못함 | 2026-12-04 |
-| 웹 · 앱: 제품 사진 · 이름을 누르면 이제주몰 상세로(새 탭), 장바구니 줄에도 '이제주몰에서 보기' 링크 | ✅ tsc · lint · vitest 120개 · flutter analyze · test 148개 통과, 로컬 /products 카드마다 링크 3개(mall.ejeju.net/goods/…, target _blank) 확인. ⏳ 배포 전 · 앱 화면 직접 확인 안 함 | 2026-12-04 |
+| 웹 · 앱: 제품 사진 · 이름을 누르면 이제주몰 상세로(새 탭), 장바구니 줄에도 '이제주몰에서 보기' 링크 | ✅ tsc · lint · vitest 120개 · flutter analyze · test 148개 통과, 로컬 /products 카드마다 링크 3개(mall.ejeju.net/goods/…, target _blank) 확인. ✅ 배포 웹 /products 카드 12개 모두 이제주몰 링크 3개씩 확인(2026-12-04). ⏳ 앱 화면 직접 확인 안 함 | 2026-12-04 |
 | 배포: 지도에서 찾은 에스테틱 · 피부관리(카카오맵 실시간) + 장바구니 새 코드 (2026-12-04), Vercel API 환경 변수 `KAKAO_REST_API_KEY` 는 사용자가 직접 입력 | ✅ 배포 API `/wellness/beauty/live` 15곳 · available true, 배포 웹 /beauty 에 섹션 15곳(전화 · 카카오맵 링크). 배포 앱의 새 섹션 · 장바구니 화면은 직접 열어 보지 못해 ⏳ |
 | 배포: 뷰티 · 찜 새 코드 배포 → `seed_real_wellness.sql` 다시 실행 (2026-12-04) | ✅ 배포 API 뷰티 6곳(온천·스파 4 + 스파 숙소 2) · 숙소 8, 배포 웹 /beauty 6곳 · 칩 · 요금 현장 확인, /favorites 열림. 배포 앱의 하트 · 내 찜 화면은 ⏳ (로컬 웹 빌드로만 확인) |
 
