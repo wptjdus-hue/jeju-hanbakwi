@@ -1,7 +1,7 @@
 // 서버(FastAPI)와 통하는 유일한 문입니다. 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다.
 // (main 브랜치의 web/src/lib/api.ts 와 같은 방식. 새 서버 주소를 쓰려면 여기에 함수를 하나 더하세요)
 import { buildQuery } from "./format";
-import type { BeautyKind, WellnessBeautyList } from "./beauty";
+import type { BeautyKind, LivePlaceList, WellnessBeautyList } from "./beauty";
 import type { CareInfo, CareKind } from "./care";
 import type { ChatReply, ChatRequest, ChatUsage } from "./chat";
 import type { Spot } from "./types";
@@ -132,6 +132,11 @@ export function getCare(params: { kind?: CareKind | null } = {}): Promise<CareIn
 /** 뷰티 · 스파 (마사지 · 에스테틱 · 피부 관리, 종류 · 혼자/단체로 거르기) */
 export function listBeauty(params: { kind?: BeautyKind | null; party?: Party | null } = {}): Promise<WellnessBeautyList> {
   return request<WellnessBeautyList>(`/wellness/beauty${buildQuery({ ...params, size: 50 })}`);
+}
+
+/** 지도(카카오맵)에서 실시간으로 찾은 제주 에스테틱 · 피부관리 (저장 안 함, 15개씩 1~3쪽) */
+export function listBeautyLive(page = 1): Promise<LivePlaceList> {
+  return request<LivePlaceList>(`/wellness/beauty/live${buildQuery({ page })}`);
 }
 
 // 챗봇 머리글: 기기 id(무료 횟수 세기) + 있으면 본인 Gemini 키

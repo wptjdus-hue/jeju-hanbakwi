@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle } from "lucide-react";
 import { BeautyCard } from "@/components/BeautyCard";
+import { LiveBeauty } from "@/components/LiveBeauty";
 import { useI18n } from "@/components/I18nProvider";
 import { PartyChips } from "@/components/PartyChips";
 import { Empty, Loading } from "@/components/States";
@@ -94,6 +95,8 @@ function BeautyBrowse() {
           </div>
         </>
       )}
+
+      <LiveBeauty />
     </div>
   );
 }
