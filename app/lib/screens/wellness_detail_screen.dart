@@ -8,6 +8,7 @@ import '../links.dart';
 import '../models/wellness.dart';
 import '../theme.dart';
 import '../widgets/badges.dart';
+import '../widgets/favorite_button.dart';
 import '../widgets/net_image.dart';
 import '../widgets/topic_header.dart';
 import '../widgets/wellness_cards.dart';
@@ -61,7 +62,7 @@ class _WellnessDetailScreenState extends State<WellnessDetailScreen> {
             RatingText(p.rating),
           ]),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(text.title, style: AppText.page(context)),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: Text(text.title, style: AppText.page(context))), FavoriteButton(kind: 'program', id: p.id, title: text.title)]),
             Text(text.sub, style: const TextStyle(fontSize: 17, color: AppColors.muted)),
           ]),
           // 한눈 정보 네 칸

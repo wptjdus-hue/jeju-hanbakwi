@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'api/api_client.dart';
 import 'controllers/course_controller.dart';
 import 'controllers/explore_controller.dart';
+import 'controllers/favorites_controller.dart';
 import 'controllers/filtered_list_controller.dart';
 import 'models/wellness.dart';
 
@@ -18,11 +19,13 @@ class ShellController extends ChangeNotifier {
         wellness = FilteredListController(
           (f) => api.listWellness(category: f['category'], season: f['season'], party: f['party'], intensity: f['intensity']),
         ),
-        course = CourseController(api);
+        course = CourseController(api),
+        favorites = FavoritesController()..load();
 
   final ExploreController explore;
   final FilteredListController<WellnessProgram> wellness;
   final CourseController course;
+  final FavoritesController favorites; // 찜 (이 기기에만 저장)
   AppTab tab = AppTab.home;
 
   void go(AppTab next) {
@@ -47,6 +50,7 @@ class ShellController extends ChangeNotifier {
     explore.dispose();
     wellness.dispose();
     course.dispose();
+    favorites.dispose();
     super.dispose();
   }
 }

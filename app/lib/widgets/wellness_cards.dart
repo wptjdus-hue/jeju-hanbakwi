@@ -14,6 +14,7 @@ import '../screens/stay_detail_screen.dart';
 import '../screens/wellness_detail_screen.dart';
 import '../theme.dart';
 import 'badges.dart';
+import 'favorite_button.dart';
 import 'motion.dart';
 import 'net_image.dart';
 
@@ -63,8 +64,10 @@ class _TopLine extends StatelessWidget {
 
 /// 카드 틀: 사진 + 아래 내용. 누르면 [onTap]. 누를 수 있는 카드만 마우스를 올리면 들립니다.
 class _CardShell extends StatelessWidget {
-  const _CardShell({required this.image, required this.children, this.onTap});
+  const _CardShell({required this.image, required this.children, this.onTap, this.favorite});
   final Widget image;
+  /// 사진 오른쪽 위에 뜨는 하트 버튼
+  final Widget? favorite;
   final List<Widget> children;
   final VoidCallback? onTap;
 
@@ -75,23 +78,24 @@ class _CardShell extends StatelessWidget {
   }
 
   Widget _card(bool hovered) {
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ZoomOnHover(hovered: hovered, child: image),
-            Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [for (final c in children) Padding(padding: const EdgeInsets.only(bottom: 5), child: c)],
-              ),
+    final body = InkWell(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ZoomOnHover(hovered: hovered, child: image),
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [for (final c in children) Padding(padding: const EdgeInsets.only(bottom: 5), child: c)],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
+    );
+    return Card(
+      child: favorite == null ? body : Stack(children: [body, Positioned(top: 6, right: 6, child: favorite!)]),
     );
   }
 }
@@ -128,6 +132,7 @@ class WellnessCard extends StatelessWidget {
     final text = programText(s, p);
     return _CardShell(
       onTap: () => WellnessDetailScreen.open(context, p.id),
+      favorite: FavoriteButton(kind: 'program', id: p.id, title: text.title),
       image: NetImage(url: p.imageUrl, tone: toneForCategory(p.category)),
       children: [
         _TopLine(badge: Pill(s.t('category.${p.category}')), address: p.address, rating: p.rating),
@@ -157,6 +162,7 @@ class StayCard extends StatelessWidget {
     final text = stayText(s, stay);
     return _CardShell(
       onTap: () => StayDetailScreen.open(context, stay.id),
+      favorite: FavoriteButton(kind: 'stay', id: stay.id, title: text.title),
       image: NetImage(url: stay.imageUrl, tone: toneForCategory(stay.category)),
       children: [
         _TopLine(
@@ -196,6 +202,7 @@ class PlaceCard extends StatelessWidget {
     final cafe = p.kind == 'cafe';
     return _CardShell(
       onTap: map == null ? null : () => openLink(map),
+      favorite: FavoriteButton(kind: 'place', id: p.sourceId, title: c?.title ?? p.title),
       image: NetImage(url: p.imageUrl, tone: toneForCategory(p.category)),
       children: [
         _TopLine(
@@ -243,6 +250,7 @@ class BeautyCard extends StatelessWidget {
     final map = mapsLink(b.lat, b.lng);
     return _CardShell(
       onTap: map == null ? null : () => openLink(map),
+      favorite: FavoriteButton(kind: 'beauty', id: b.sourceId, title: c?.title ?? b.title),
       image: NetImage(url: b.imageUrl, tone: toneForCategory(b.category)),
       children: [
         _TopLine(

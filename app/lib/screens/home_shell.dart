@@ -4,6 +4,7 @@ import '../app_scope.dart';
 import '../i18n/i18n.dart';
 import '../theme.dart';
 import '../widgets/gyul_logo.dart';
+import 'favorites_screen.dart';
 import '../widgets/language_menu.dart';
 import '../widgets/motion.dart';
 import 'course_screen.dart';
@@ -53,6 +54,11 @@ class HomeShell extends StatelessWidget {
           // 로고(멍하니 쉬는 귤) + 이름 — 웹 머리글과 같은 모양
           title: const GyulWordmark(),
           actions: [
+            IconButton(
+              tooltip: s.t('fav.open'),
+              icon: const Icon(Icons.favorite_border),
+              onPressed: () => FavoritesScreen.open(context),
+            ),
             IconButton(
               tooltip: s.t('footer.care'),
               icon: const Icon(Icons.volunteer_activism_outlined, color: AppColors.pinCare),

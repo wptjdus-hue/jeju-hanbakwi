@@ -7,6 +7,7 @@ import '../i18n/i18n.dart';
 import '../models/wellness.dart';
 import '../theme.dart';
 import '../widgets/badges.dart';
+import '../widgets/favorite_button.dart';
 import '../widgets/card_layouts.dart';
 import '../widgets/net_image.dart';
 import '../widgets/topic_header.dart';
@@ -55,7 +56,7 @@ class _StayDetailScreenState extends State<StayDetailScreen> {
             PartyBadge(st.party),
             RatingText(st.rating),
           ]),
-          Text(text.title, style: AppText.page(context)),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: Text(text.title, style: AppText.page(context))), FavoriteButton(kind: 'stay', id: st.id, title: text.title)]),
           Text.rich(TextSpan(children: [
             TextSpan(text: s.price(st.pricePerNight), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
             if (st.pricePerNight != null)

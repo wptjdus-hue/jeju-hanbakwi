@@ -6,6 +6,7 @@ import '../models/spot.dart';
 import '../screens/spot_detail_screen.dart';
 import '../theme.dart';
 import 'badges.dart';
+import 'favorite_button.dart';
 import 'motion.dart';
 import 'net_image.dart';
 
@@ -35,7 +36,8 @@ class SpotCard extends StatelessWidget {
     final text = spotText(s, spot);
     return LiftOnHover(
       builder: (context, hovered) => Card(
-        child: InkWell(
+        child: Stack(children: [
+          InkWell(
           onTap: () => SpotDetailScreen.open(context, spot.id),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,6 +70,8 @@ class SpotCard extends StatelessWidget {
             ],
           ),
         ),
+          Positioned(top: 6, right: 6, child: FavoriteButton(kind: 'spot', id: spot.id, title: text.title)),
+        ]),
       ),
     );
   }
