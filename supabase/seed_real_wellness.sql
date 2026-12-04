@@ -240,7 +240,7 @@ on conflict (source, source_id) do update set
   homepage = excluded.homepage,
   updated_at = now();
 
--- wellness_beauty: 샘플 지우고 실제 9곳
+-- wellness_beauty: 샘플 지우고 실제 11곳
 delete from public.wellness_beauty where source = 'sample';
 insert into public.wellness_beauty (source, source_id, kind, kind_label, category, category_label, title, menu, duration, address, lat, lng, image_url, image_credit, overview, price, rating, party, group_note, tags, tel, hours, homepage) values
   ('tourapi', 'KT3012012', 'spa', '온천·스파', 'tea', '차·온천·스파', '석예원 본초 족욕 성산점', '족욕 · 몸 풀기', '', '제주특별자치도 서귀포시 성산읍 섭지코지로25번길 34 2층', 33.442082, 126.919559, 'https://tong.visitkorea.or.kr/cms/resource/69/3011969_image2_1.jpg', '한국관광공사 (Type3)', '자연에서 추출된 천연 재료를 사용하여 여행의 피로를 풀 수 있는 셀프 족욕 테라피를 체험하는 곳이다. 천연 미용소금, 페퍼민트 오일과 한방의 본초족욕수를 활용한 셀프 족욕은 지친 몸과 마음을 잠시 쉬어가기에 충분하다. 생명체에 대한 양생, 치료, 예방에 제공되는 천연 약물을 본초라고 한다. 본초 족욕에서 사용되는 본초수는 한의학에서 사용되는 엄선된 한약재로 만들어진다. 예로부터 한의학에서는 두한족열 즉, ‘머리는 차게 하고 발은 따뜻하게 하라’고 하였다. 오장육부의 축소판이라고 잘 알려져 있는 발은 인간의 신체 전부가 발이다라고 불릴 만큼 중요한 신체이다. 족욕은 뭉친 근육을 풀어주고 체내 노폐물을 제거해 주며 혈액순환을 원활하게 해준다. 예약제로 운영하므로 사전 예약 후 방문하는 것이 좋다.', null, null, array['solo', 'group']::text[], '', array['족욕']::text[], '064-784-8822', '10:00~18:00
@@ -268,7 +268,9 @@ insert into public.wellness_beauty (source, source_id, kind, kind_label, categor
   ('manual', 'MN-SANBANGSAN', 'spa', '온천·스파', 'tea', '차·온천·스파', '산방산 탄산온천', '실내 탄산온천 · 노천탕 · 찜질', '', '제주특별자치도 서귀포시 안덕면 사계북로41번길 192', null, null, null, null, '탄산온천수로 즐기는 실내온천과 노천탕, 찜질방. 노천탕은 수영복을 입고 들어가요. 요금은 자료마다 달라 실내온천 성인 14,000원(추가 시설 별도)을 표시했어요. (출처: 여행 정보 사이트, 2026-12-04 확인)', 14000, null, array['solo', 'group']::text[], '', array['온천', '탄산온천']::text[], '064-792-8300', '실내온천 06:00~23:00
 찜질방 06:00~22:00
 노천탕 10:00~22:00', null),
-  ('manual', 'MN-HAEDODI', 'spa', '온천·스파', 'tea', '차·온천·스파', '해돋이 힐링센터', '사우나', '', '제주특별자치도 제주시 구좌읍 조천우회로 982-72', null, null, null, null, '비자림 근처의 사우나형 힐링센터. 주소는 사용자가 알려 준 값이고, 요금 · 운영 시간은 확인하지 못했어요. 가기 전에 확인하세요.', null, null, array['solo', 'group']::text[], '', array['사우나']::text[], '', '', null)
+  ('manual', 'MN-HAEDODI', 'spa', '온천·스파', 'tea', '차·온천·스파', '해돋이 힐링센터', '사우나', '', '제주특별자치도 제주시 구좌읍 조천우회로 982-72', null, null, null, null, '비자림 근처의 사우나형 힐링센터. 주소는 사용자가 알려 준 값이고, 요금 · 운영 시간은 확인하지 못했어요. 가기 전에 확인하세요.', null, null, array['solo', 'group']::text[], '', array['사우나']::text[], '', '', null),
+  ('manual', 'MN-HYATT', 'spa', '온천·스파', 'tea', '차·온천·스파', '제주 그랜드하얏트 호텔 사우나', '호텔 사우나', '', '제주특별자치도 제주시 노연로 12 제주드림타워 6층', null, null, null, null, '제주드림타워 6층 그랜드 하얏트 제주의 사우나. 주소는 사용자가 알려 준 값이고, 공식 안내에서 사우나 이용 방법 · 요금 · 운영 시간은 확인하지 못했어요. 가기 전에 호텔(064-907-1234)에 확인하세요.', null, null, array['solo', 'group']::text[], '', array['사우나']::text[], '064-907-1234', '', null),
+  ('manual', 'MN-SEOULSAUNA', 'spa', '온천·스파', 'tea', '차·온천·스파', '서울사우나 휘트니스', '사우나 · 휘트니스', '', '제주특별자치도 제주시 노형로 283', null, null, null, null, '노형동의 사우나 · 휘트니스. 주소는 사용자가 알려 준 값이고, 요금 · 운영 시간 · 전화는 확인하지 못했어요. 가기 전에 확인하세요.', null, null, array['solo', 'group']::text[], '', array['사우나']::text[], '', '', null)
 on conflict (source, source_id) do update set
   kind = excluded.kind,
   kind_label = excluded.kind_label,

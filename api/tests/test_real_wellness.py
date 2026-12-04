@@ -246,4 +246,4 @@ def test_with_manual_appends_once_and_survives_refetch(tmp_path):
 def test_real_mode_lists_manual_stays_and_spas():
     repo = SampleRepo(mode="real")
     assert {"MN-EGATTOC", "MN-CHUIDASUN", "MN-SURANJAE"} <= {s["source_id"] for s in repo.stays}
-    assert {"MN-HAEMIAN", "MN-SANBANGSAN", "MN-HAEDODI"} <= {b["source_id"] for b in repo.beauty}
+    assert {"MN-HAEMIAN", "MN-SANBANGSAN", "MN-HAEDODI", "MN-HYATT", "MN-SEOULSAUNA"} <= {b["source_id"] for b in repo.beauty}

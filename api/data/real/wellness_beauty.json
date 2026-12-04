@@ -272,6 +272,66 @@
       ],
       "tel": "",
       "hours": ""
+    },
+    {
+      "kind": "spa",
+      "kind_label": "온천·스파",
+      "category": "tea",
+      "category_label": "차·온천·스파",
+      "duration": "",
+      "lat": null,
+      "lng": null,
+      "image_url": null,
+      "image_credit": null,
+      "rating": null,
+      "party": [
+        "solo",
+        "group"
+      ],
+      "group_note": "",
+      "homepage": null,
+      "source": "manual",
+      "source_id": "MN-HYATT",
+      "title": "제주 그랜드하얏트 호텔 사우나",
+      "menu": "호텔 사우나",
+      "address": "제주특별자치도 제주시 노연로 12 제주드림타워 6층",
+      "overview": "제주드림타워 6층 그랜드 하얏트 제주의 사우나. 주소는 사용자가 알려 준 값이고, 공식 안내에서 사우나 이용 방법 · 요금 · 운영 시간은 확인하지 못했어요. 가기 전에 호텔(064-907-1234)에 확인하세요.",
+      "price": null,
+      "tags": [
+        "사우나"
+      ],
+      "tel": "064-907-1234",
+      "hours": ""
+    },
+    {
+      "kind": "spa",
+      "kind_label": "온천·스파",
+      "category": "tea",
+      "category_label": "차·온천·스파",
+      "duration": "",
+      "lat": null,
+      "lng": null,
+      "image_url": null,
+      "image_credit": null,
+      "rating": null,
+      "party": [
+        "solo",
+        "group"
+      ],
+      "group_note": "",
+      "homepage": null,
+      "source": "manual",
+      "source_id": "MN-SEOULSAUNA",
+      "title": "서울사우나 휘트니스",
+      "menu": "사우나 · 휘트니스",
+      "address": "제주특별자치도 제주시 노형로 283",
+      "overview": "노형동의 사우나 · 휘트니스. 주소는 사용자가 알려 준 값이고, 요금 · 운영 시간 · 전화는 확인하지 못했어요. 가기 전에 확인하세요.",
+      "price": null,
+      "tags": [
+        "사우나"
+      ],
+      "tel": "",
+      "hours": ""
     }
   ]
 }
