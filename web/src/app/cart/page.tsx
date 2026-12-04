@@ -11,7 +11,7 @@ import { Empty, Loading } from "@/components/States";
 import { useCart } from "@/hooks/useCart";
 import { errorMessage, listProducts } from "@/lib/api";
 import { MAX_QTY, cartTotal } from "@/lib/cart";
-import type { WellnessProduct } from "@/lib/wellness";
+import { safeMallUrl, type WellnessProduct } from "@/lib/wellness";
 
 type State = { items?: WellnessProduct[]; error?: unknown };
 
@@ -85,12 +85,18 @@ export default function CartPage() {
       <ul className="space-y-3">
         {lines.map(({ product, qty }) => {
           const title = content("products", product.source_id)?.title ?? product.title;
+          const buyUrl = safeMallUrl(product.buy_url);
           return (
             <li key={product.source_id} className="flex items-center gap-3 rounded-card border border-line bg-surface p-3">
               <SpotImage imageUrl={product.image_url} title={title} tags={[]} className="h-20 w-20 shrink-0 rounded-lg" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-bold">{title}</p>
                 <p className="text-sm text-muted">{price(product.price)}</p>
+                {buyUrl && (
+                  <a href={buyUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-secondary hover:underline">
+                    {t("products.buy")}
+                  </a>
+                )}
               </div>
               <div className="flex items-center gap-1">
                 <button type="button" aria-label={t("cart.less")} onClick={() => change(product.source_id, qty - 1)} className={round}>

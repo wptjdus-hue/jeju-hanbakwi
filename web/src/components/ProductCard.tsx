@@ -17,7 +17,13 @@ export function ProductCard({ product, reason, className = "" }: { product: Well
 
   return (
     <article className={`overflow-hidden rounded-card border border-line bg-surface ${className}`}>
-      <SpotImage imageUrl={product.image_url} title={title} tags={[]} className="aspect-4/3 w-full" />
+      {buyUrl ? (
+        <a href={buyUrl} target="_blank" rel="noopener noreferrer" aria-label={`${title} — ${t("products.buy")}`} className="block">
+          <SpotImage imageUrl={product.image_url} title={title} tags={[]} className="aspect-4/3 w-full" />
+        </a>
+      ) : (
+        <SpotImage imageUrl={product.image_url} title={title} tags={[]} className="aspect-4/3 w-full" />
+      )}
       <div className="space-y-1.5 p-4">
         <div className="flex items-center gap-2 text-xs text-muted">
           <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-pill bg-plum/10 px-2.5 py-0.5 font-semibold text-plum">
@@ -31,7 +37,15 @@ export function ProductCard({ product, reason, className = "" }: { product: Well
             </span>
           )}
         </div>
-        <h3 className="font-bold">{title}</h3>
+        <h3 className="font-bold">
+          {buyUrl ? (
+            <a href={buyUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
+              {title}
+            </a>
+          ) : (
+            title
+          )}
+        </h3>
         {product.brand && <p className="text-xs text-muted">{product.brand}</p>}
         {reason && <p className="text-sm text-plum">💜 {reason}</p>}
         <p className="line-clamp-1 text-sm text-muted">{overview}</p>

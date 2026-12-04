@@ -290,8 +290,10 @@ class ProductCard extends StatelessWidget {
     final s = I18n.of(context);
     final p = product;
     final c = s.contentOf('products', p.sourceId);
+    final buy = safeMallUrl(p.buyUrl);
     return _CardShell(
       image: NetImage(url: p.imageUrl),
+      onTap: buy == null ? null : () => openLink(buy), // 카드를 누르면 이제주몰 상세로
       children: [
         _TopLine(
           badge: Pill(s.t('pkind.${p.kind}'),

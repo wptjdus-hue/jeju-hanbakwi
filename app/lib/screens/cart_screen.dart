@@ -6,6 +6,7 @@ import '../controllers/cart_controller.dart';
 import '../controllers/loader.dart';
 import '../format.dart';
 import '../i18n/i18n.dart';
+import '../links.dart';
 import '../models/spot.dart';
 import '../models/wellness.dart';
 import '../theme.dart';
@@ -142,6 +143,11 @@ class _Line extends StatelessWidget {
                 children: [
                   Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
                   Text(s.price(p.price), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                  if (safeMallUrl(p.buyUrl) != null)
+                    InkWell(
+                      onTap: () => openLink(safeMallUrl(p.buyUrl)!),
+                      child: Text(s.t('products.buy'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+                    ),
                 ],
               ),
             ),
