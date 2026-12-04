@@ -137,7 +137,7 @@ class WellnessCard extends StatelessWidget {
           children: [
             const Icon(Icons.schedule, size: 14, color: AppColors.muted),
             const SizedBox(width: 3),
-            Expanded(child: Text('${s.duration(p.duration)} · ${s.t('intensity.${p.intensity}')}', style: _muted)),
+            Expanded(child: Text(dotJoin([s.duration(p.duration), s.t('intensity.${p.intensity}')]), style: _muted)),
             Text(s.price(p.price), style: const TextStyle(fontWeight: FontWeight.w700)),
           ],
         ),

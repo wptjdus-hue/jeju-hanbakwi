@@ -48,6 +48,9 @@ String? safeHomepage(String? url) {
   return RegExp(r'^https?://[^\s"<>]+$', caseSensitive: false).hasMatch(value) ? value : null;
 }
 
+/// 빈 값은 빼고 ' · '로 잇습니다. 실제 데이터는 소요 시간이 비어 ' · 가벼운 동적'처럼 보이지 않게
+String dotJoin(List<String?> parts) => parts.where((p) => p != null && p.trim().isNotEmpty).join(' · ');
+
 /// 실제 데이터(한국관광공사, source_id 가 KT 로 시작)인지. 샘플 전화번호 표시를 빼는 데 씁니다
 bool isRealData(String sourceId) => sourceId.startsWith('KT');
 

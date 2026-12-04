@@ -101,4 +101,9 @@ void main() {
       expect(WellnessProgram.fromJson({...programJson(), 'price': 0}).price, 0);
     });
   });
+  test('dotJoin: 빈 값은 빼고 잇기', () {
+    expect(dotJoin(['2시간', '정적']), '2시간 · 정적');
+    expect(dotJoin(['', '가벼운 동적']), '가벼운 동적');
+    expect(dotJoin([' ', null]), '');
+  });
 }

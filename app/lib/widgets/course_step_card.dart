@@ -80,7 +80,7 @@ class CourseStepCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Wrap(spacing: 14, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                            Text('🕒 ${s.duration(p.duration)} · ${s.label('level', p.level)}',
+                            Text('🕒 ${dotJoin([s.duration(p.duration), s.label('level', p.level)])}',
                                 style: const TextStyle(fontSize: 13, color: AppColors.muted)),
                             Text(s.price(p.price), style: const TextStyle(fontWeight: FontWeight.w700)),
                             if (map != null)

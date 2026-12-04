@@ -51,7 +51,7 @@ class _WellnessDetailScreenState extends State<WellnessDetailScreen> {
           (Icons.directions_walk, s.t('wellness.fact_level'), s.label('level', p.level)),
           (Icons.account_balance_wallet_outlined, s.t('wellness.fact_price'), s.price(p.price)),
           (Icons.calendar_month_outlined, s.t('wellness.fact_seasons'), p.seasons.map((x) => s.label('season', x)).join(' · ')),
-        ];
+        ].where((f) => f.$3.isNotEmpty).toList(); // 실제 데이터는 소요 시간이 비어 있어 그 칸은 뺍니다
         return [
           NetImage(url: p.imageUrl, tone: toneForCategory(p.category), aspectRatio: 16 / 9, radius: AppRadius.card),
           if (p.imageCredit != null) PhotoCredit(p.imageCredit!),

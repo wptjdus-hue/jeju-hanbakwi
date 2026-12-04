@@ -20,6 +20,8 @@ class NetImage extends StatelessWidget {
             url!,
             fit: BoxFit.cover,
             width: double.infinity,
+            // 한국관광공사 사진 서버는 CORS 허용이 없어 웹에서 그냥 받으면 막힙니다 → 웹은 <img> 태그로 대신 그립니다 (안드로이드는 상관없음)
+            webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
             // 사진을 받아 오는 동안에도 대체 그림을 깔아 두면 깜빡임이 적습니다.
             loadingBuilder: (context, child, progress) => progress == null ? child : fallback,
             errorBuilder: (context, error, stack) => fallback,
