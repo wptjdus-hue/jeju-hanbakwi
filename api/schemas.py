@@ -299,6 +299,9 @@ class WellnessProduct(BaseModel):
     rating: float | None = None
     image_url: str | None = None
     image_credit: str | None = None
+    brand: str | None = None      # 판매 업체 (실제 제품)
+    buy_url: str | None = None    # 공식몰 상세 페이지 (결제는 그곳에서)
+    checked_at: str | None = None  # 가격 · 이름을 확인한 날
 
 
 class WellnessProductList(BaseModel):

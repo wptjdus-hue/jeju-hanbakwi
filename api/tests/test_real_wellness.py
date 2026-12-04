@@ -4,11 +4,15 @@
 """
 
 import json
+from pathlib import Path
 
 from sample_repo import SampleRepo, wellness_file
 from schemas import WellnessBeauty, WellnessPlace, WellnessProgram, WellnessStay
 from tools import fetch_real_wellness as tool
 from transform import classify, clean, food_category, credit, homepage_url, hours_text, short, to_program
+
+
+real_products_path = Path(__file__).parent.parent / "data" / "real" / "wellness_products.json"
 
 
 # ---------- transform: 글자 다듬기 ----------
@@ -141,7 +145,7 @@ def test_write_and_sample_repo_reads_real_only_when_asked(tmp_path, monkeypatch)
     assert "한국관광공사" in saved["notice"] and saved["items"]
 
     assert wellness_file("wellness_programs.json", "sample") == "wellness_programs.json"
-    assert wellness_file("wellness_products.json", "real") == "wellness_products.json"   # 제품은 늘 샘플
+    assert wellness_file("wellness_products.json", "real") == "real/wellness_products.json"
     assert SampleRepo(mode="sample").wellness[0]["source_id"] == "JW001"
 
 
@@ -149,12 +153,13 @@ def test_real_seed_sql_replaces_samples_in_one_transaction():
     from tools.make_wellness_seed import build_real_sql
 
     data = tool.fetch(fake_call([]))
+    data["wellness_products.json"] = json.loads(real_products_path.read_text(encoding="utf-8"))["items"]
     sql = build_real_sql(data, "alter table wellness_programs add column if not exists hours text;")
     assert sql.index("begin;") < sql.index("alter table") < sql.index("delete from public.wellness_programs") < sql.index("commit;")
     assert "where source = 'sample'" in sql
     assert "'tourapi'" in sql and "hours, homepage" in sql
     assert "'한국관광공사 (Type1)'" in sql
-    assert sql.count("insert into") == 4
+    assert sql.count("insert into") == 5
 
 
 def test_tidy_hours_splits_run_together_lists():
@@ -180,3 +185,34 @@ def test_spa_tags_drop_shorter_duplicates():
     from transform import spa_tags
 
     assert spa_tags("산방산 탄산온천 노천탕") == ["탄산온천", "노천탕"]
+
+
+# ---------- 실제 제주 제품 (이제주몰) ----------
+def test_real_products_have_verifiable_fields():
+    from schemas import WellnessProduct
+
+    items = json.loads(real_products_path.read_text(encoding="utf-8"))["items"]
+    assert len(items) >= 10
+    ids = [i["source_id"] for i in items]
+    assert len(ids) == len(set(ids))
+    for i, item in enumerate(items, start=1):
+        p = WellnessProduct(id=i, **{k: v for k, v in item.items() if k != "source"})
+        assert p.brand and p.price > 0 and p.checked_at
+        assert p.buy_url.startswith("https://mall.ejeju.net/goods/")
+        assert p.rating is None and p.image_url is None   # 지어내지 않음
+
+
+def test_real_mode_reads_real_products_and_sample_stays_sample():
+    assert SampleRepo(mode="real").products[0]["brand"]
+    assert "brand" not in SampleRepo(mode="sample").products[0]
+
+
+def test_real_seed_sql_product_columns_have_no_hours():
+    from tools.make_wellness_seed import build_real_sql
+
+    data = {name: [] for name, _, _ in __import__("tools.make_wellness_seed", fromlist=["x"]).REAL_TARGETS}
+    data["wellness_products.json"] = json.loads(real_products_path.read_text(encoding="utf-8"))["items"]
+    sql = build_real_sql(data, "-- m")
+    block = sql[sql.index("insert into public.wellness_products"):]
+    block = block[: block.index("updated_at = now();")]
+    assert "brand, buy_url, checked_at" in block and "hours" not in block and "'ejeju'" in block

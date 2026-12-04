@@ -1,6 +1,6 @@
 -- seed_real_wellness.sql — 한국관광공사 TourAPI 실제 데이터로 바꾸기 (자동 생성: api/tools/make_wellness_seed.py --real)
 -- Supabase SQL Editor 에 통째로 붙여 넣고 실행합니다. 프로그램 · 숙소 · 카페/식당 · 뷰티의 샘플(source='sample')을 지우고
--- 실제 데이터(source='tourapi')를 넣습니다. 제품 · 상담센터는 그대로 둡니다.
+-- 실제 데이터(source='tourapi', 제품은 'ejeju')를 넣습니다. 상담센터는 그대로 둡니다.
 
 begin;
 
@@ -29,6 +29,13 @@ alter table wellness_beauty alter column price drop not null;
 alter table wellness_beauty alter column price drop default;
 alter table wellness_beauty add column if not exists hours text not null default '';
 alter table wellness_beauty add column if not exists homepage text;
+
+-- 110: 실제 제주 제품(이제주몰)을 담을 수 있게 wellness_products 에 칸을 더합니다.
+-- brand 판매 업체 · buy_url 공식몰 상세 주소 · checked_at 가격을 확인한 날. 여러 번 실행해도 괜찮게 if not exists 로 씁니다.
+
+alter table wellness_products add column if not exists brand text;
+alter table wellness_products add column if not exists buy_url text;
+alter table wellness_products add column if not exists checked_at text;
 
 -- wellness_programs: 샘플 지우고 실제 28곳
 delete from public.wellness_programs where source = 'sample';
@@ -276,6 +283,38 @@ on conflict (source, source_id) do update set
   tel = excluded.tel,
   hours = excluded.hours,
   homepage = excluded.homepage,
+  updated_at = now();
+
+-- wellness_products: 샘플 지우고 실제 12곳
+delete from public.wellness_products where source = 'sample';
+insert into public.wellness_products (source, source_id, kind, title, overview, how_to, benefits, intensity, social, price, rating, image_url, image_credit, brand, buy_url, checked_at) values
+  ('ejeju', 'EJ5188', 'tea', '제주 유기농 녹차 골라담기', '제주 수망다원의 유기농 잎차. 향을 맡으며 천천히 우려 마셔요.', '뜨거운 물에 잎을 넣고 우려 마시기 (포장 안내 따름)', array['마음 안정', '기분 전환']::text[], 'static', 'both', 18000, null, null, null, '수망다원', 'https://mall.ejeju.net/goods/5188', '2026-12-04'),
+  ('ejeju', 'EJ5573', 'tea', '오미자차 320g', '액상 오미자차. 물에 타서 시원하게도 따뜻하게도 즐겨요.', '물에 타서 마시기 (포장 안내 따름)', array['기분 전환']::text[], 'static', 'both', 9000, null, null, null, '제주자연식품', 'https://mall.ejeju.net/goods/5573', '2026-12-04'),
+  ('ejeju', 'EJ5707', 'tea', '제주 비트차 150g', '제주 비트로 만든 차. 따뜻하게 한 잔 하며 쉬어 가요.', '뜨거운 물에 우려 마시기 (포장 안내 따름)', array['마음 안정']::text[], 'static', 'both', 12000, null, null, null, '제주농산', 'https://mall.ejeju.net/goods/5707', '2026-12-04'),
+  ('ejeju', 'EJ5598', 'tea', '제주담움 프리미엄 3종 세트 (Tea&Stick)', '스틱으로 간편하게 타 마시는 제주 차 3종 세트. 가족 · 친구와 나누기 좋아요.', '스틱을 뜨거운 물에 타기', array['기분 전환', '관계·소속감']::text[], 'static', 'together', 16900, null, null, null, '더불어', 'https://mall.ejeju.net/goods/5598', '2026-12-04'),
+  ('ejeju', 'EJ5595', 'tea', '제주담움 청귤 액상차 (250g)', '제주 청귤로 만든 액상차. 상큼한 향으로 기분을 바꿔 줘요.', '물에 타서 마시기 (포장 안내 따름)', array['기분 전환']::text[], 'static', 'both', 8000, null, null, null, '더불어', 'https://mall.ejeju.net/goods/5595', '2026-12-04'),
+  ('ejeju', 'EJ3930', 'tea', '목성콜 제주 백도라지 분말꿀차 240g', '백도라지 분말에 꿀을 더한 차. 따뜻하게 풀어 마셔요.', '뜨거운 물에 풀어 마시기 (포장 안내 따름)', array['마음 안정']::text[], 'static', 'solo', 32500, null, null, null, '도라지연구소', 'https://mall.ejeju.net/goods/3930', '2026-12-04'),
+  ('ejeju', 'EJ5712', 'tea', '하루제주 뎅유지 쌍화차 진액 (100ml*14ea)', '하루에 한 포씩 마시는 쌍화차 진액. 쌀쌀한 날 따뜻하게 마셔요.', '한 포를 따뜻하게 데워 마시기', array['마음 안정']::text[], 'static', 'solo', 27900, null, null, null, '만덕푸드', 'https://mall.ejeju.net/goods/5712', '2026-12-04'),
+  ('ejeju', 'EJ5441', 'care', '제주 헤보니 마유비누 기프트세트 (120g*3ea)', '마유가 들어간 비누 3개 세트. 하루를 마치는 세안 · 샤워 시간을 천천히 즐겨요.', '거품을 내어 부드럽게 씻고 헹구기', array['몸 이완', '기분 전환']::text[], 'static', 'both', 13900, null, null, null, '리코리스', 'https://mall.ejeju.net/goods/5441', '2026-12-04'),
+  ('ejeju', 'EJ5440', 'care', '촉촉 제주 핸드크림 세트 30ml*3ea (마유/감귤/바다)', '마유 · 감귤 · 바다 향 핸드크림 3종. 손에 바르며 숨을 고르는 작은 쉼이에요.', '손에 덜어 천천히 문지르며 바르기', array['기분 전환', '마음 안정']::text[], 'static', 'both', 12000, null, null, null, '리코리스', 'https://mall.ejeju.net/goods/5440', '2026-12-04'),
+  ('ejeju', 'EJ5565', 'care', '데일리시 나들이 마유 핸드크림 세트', '나들이에 들고 다니기 좋은 마유 핸드크림 세트.', '손에 덜어 천천히 문지르며 바르기', array['기분 전환']::text[], 'static', 'both', 20000, null, null, null, '유앤아이', 'https://mall.ejeju.net/goods/5565', '2026-12-04'),
+  ('ejeju', 'EJ8221', 'care', '헤보니 마유 바디로션 500g', '샤워 뒤 온몸에 바르는 마유 바디로션. 몸을 천천히 쓰다듬으며 풀어 줘요.', '샤워 뒤 몸에 덜어 부드럽게 펴 바르기', array['몸 이완', '수면']::text[], 'static', 'solo', 25000, null, null, null, '리코리스', 'https://mall.ejeju.net/goods/8221', '2026-12-04'),
+  ('ejeju', 'EJ5564', 'care', '데일리시 마유 풋크림', '하루 끝, 발을 주물러 주며 쉬는 시간을 위한 마유 풋크림.', '자기 전 발에 바르며 주물러 주기', array['몸 이완', '수면']::text[], 'static', 'solo', 12500, null, null, null, '유앤아이', 'https://mall.ejeju.net/goods/5564', '2026-12-04')
+on conflict (source, source_id) do update set
+  kind = excluded.kind,
+  title = excluded.title,
+  overview = excluded.overview,
+  how_to = excluded.how_to,
+  benefits = excluded.benefits,
+  intensity = excluded.intensity,
+  social = excluded.social,
+  price = excluded.price,
+  rating = excluded.rating,
+  image_url = excluded.image_url,
+  image_credit = excluded.image_credit,
+  brand = excluded.brand,
+  buy_url = excluded.buy_url,
+  checked_at = excluded.checked_at,
   updated_at = now();
 
 commit;

@@ -23,7 +23,8 @@ def _load(name: str):
 
 
 # 한국관광공사 실제 데이터로 바꿀 수 있는 파일 (tools/fetch_real_wellness.py 가 data/real 에 만듦)
-REAL_FILES = ("wellness_programs.json", "wellness_stays.json", "wellness_places.json", "wellness_beauty.json")
+REAL_FILES = ("wellness_programs.json", "wellness_stays.json", "wellness_places.json", "wellness_beauty.json",
+              "wellness_products.json")
 
 
 def wellness_file(name: str, mode: str) -> str:
@@ -50,7 +51,7 @@ class SampleRepo:
         self.wellness = [{"id": i, **item} for i, item in enumerate(_load(wellness_file("wellness_programs.json", mode))["items"], start=1)]
         self.stays = [{"id": i, **item} for i, item in enumerate(_load(wellness_file("wellness_stays.json", mode))["items"], start=1)]
         self.places = [{"id": i, **item} for i, item in enumerate(_load(wellness_file("wellness_places.json", mode))["items"], start=1)]
-        self.products = [{"id": i, **item} for i, item in enumerate(_load("wellness_products.json")["items"], start=1)]
+        self.products = [{"id": i, **item} for i, item in enumerate(_load(wellness_file("wellness_products.json", mode))["items"], start=1)]
         self.care_centers = [{"id": i, **item} for i, item in enumerate(_load("care_centers.json")["items"], start=1)]
         self.beauty = [{"id": i, **item} for i, item in enumerate(_load(wellness_file("wellness_beauty.json", mode))["items"], start=1)]
 

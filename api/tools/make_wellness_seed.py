@@ -30,6 +30,8 @@ STAY_COLUMNS = ["source_id", "category", "category_label", "stay_type", "title",
 
 PRODUCT_COLUMNS = ["source_id", "kind", "title", "overview", "how_to", "benefits", "intensity", "social",
                    "price", "rating", "image_url", "image_credit"]
+# 실제 제품(이제주몰)은 판매 업체 · 공식몰 주소 · 확인한 날 칸이 더 있습니다 (110 마이그레이션)
+REAL_PRODUCT_COLUMNS = PRODUCT_COLUMNS + ["brand", "buy_url", "checked_at"]
 
 BEAUTY_COLUMNS = ["source_id", "kind", "kind_label", "category", "category_label", "title", "menu", "duration",
                   "address", "lat", "lng", "image_url", "image_credit", "overview", "price", "rating", "party",
@@ -85,12 +87,13 @@ def build_sql(items: list[dict], table: str = "wellness_programs", columns: list
 
 
 # ---------- 한국관광공사 실제 데이터 (api/data/real, tools/fetch_real_wellness.py 가 만듦) ----------
-# 샘플 프로그램 · 숙소 · 카페/식당 · 뷰티를 지우고 실제 데이터로 바꿉니다. 제품 · 상담센터는 그대로.
+# 샘플 프로그램 · 숙소 · 카페/식당 · 뷰티 · 제품을 지우고 실제 데이터로 바꿉니다. 상담센터는 그대로.
 REAL_TARGETS = [
     ("wellness_programs.json", "wellness_programs", COLUMNS),
     ("wellness_stays.json", "wellness_stays", STAY_COLUMNS),
     ("wellness_places.json", "wellness_places", PLACE_COLUMNS),
     ("wellness_beauty.json", "wellness_beauty", BEAUTY_COLUMNS),
+    ("wellness_products.json", "wellness_products", REAL_PRODUCT_COLUMNS),
 ]
 REAL_SOURCE = "tourapi"
 REAL_OUT = "seed_real_wellness.sql"
@@ -102,11 +105,13 @@ def build_real_sql(data: dict[str, list[dict]], migration: str) -> str:
     parts = [
         f"-- {REAL_OUT} — 한국관광공사 TourAPI 실제 데이터로 바꾸기 (자동 생성: api/tools/make_wellness_seed.py --real)\n"
         "-- Supabase SQL Editor 에 통째로 붙여 넣고 실행합니다. 프로그램 · 숙소 · 카페/식당 · 뷰티의 샘플(source='sample')을 지우고\n"
-        "-- 실제 데이터(source='tourapi')를 넣습니다. 제품 · 상담센터는 그대로 둡니다.\n\n",
+        "-- 실제 데이터(source='tourapi', 제품은 'ejeju')를 넣습니다. 상담센터는 그대로 둡니다.\n\n",
         "begin;\n\n-- 1) 109_real_data.sql\n" + migration.strip() + "\n",
     ]
     for name, table, columns in REAL_TARGETS:
-        cols = ["source", *columns, "hours", "homepage"]
+        extra = [] if table == "wellness_products" else ["hours", "homepage"]   # 제품에는 운영 시간 · 홈페이지가 없음
+        cols = ["source", *columns, *extra]
+        # 제품은 json 에 source(ejeju)가 적혀 있어 그대로 씁니다
         items = [{"source": REAL_SOURCE, **item} for item in data[name]]
         rows = ",\n".join("  (" + ", ".join(sql_value(item.get(c)) for c in cols) + ")" for item in items)
         updates = ",\n  ".join(f"{c} = excluded.{c}" for c in cols if c not in ("source", "source_id"))
@@ -126,7 +131,7 @@ if __name__ == "__main__":
     if "--real" in sys.argv:
         data = {name: json.loads((API_DIR / "data" / "real" / name).read_text(encoding="utf-8"))["items"]
                 for name, _, _ in REAL_TARGETS}
-        migration = (SUPABASE_DIR / "migrations" / "109_real_data.sql").read_text(encoding="utf-8")
+        migration = "\n".join((SUPABASE_DIR / "migrations" / m).read_text(encoding="utf-8") for m in ("109_real_data.sql", "110_real_products.sql"))
         (SUPABASE_DIR / REAL_OUT).write_text(build_real_sql(data, migration), encoding="utf-8")
         print(", ".join(f"{n} {len(v)}건" for n, v in data.items()) + f" → supabase/{REAL_OUT}")
         sys.exit()
