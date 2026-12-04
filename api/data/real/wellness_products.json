@@ -430,8 +430,8 @@
     {
       "source": "manual",
       "rating": null,
-      "image_url": null,
-      "image_credit": null,
+      "image_url": "https://jeju-hanbakwi-wellness.vercel.app/products/hasoro-coffee.png",
+      "image_credit": "사용자가 알려 준 제품 사진 (2026-12-04)",
       "intensity": "static",
       "social": "both",
       "benefits": [],
