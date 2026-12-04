@@ -162,7 +162,7 @@ class WellnessBeauty implements WellnessItem {
   final int id;
   @override
   final String sourceId, category, title, address, overview, tel;
-  final String kind, menu, duration, groupNote; // kind: massage · esthetic · skincare
+  final String kind, menu, duration, groupNote; // kind: spa 온천·스파 · stay 스파 숙소
   @override
   final double? lat, lng, rating;
   @override
@@ -195,7 +195,7 @@ class WellnessBeauty implements WellnessItem {
 }
 
 /// 뷰티 · 스파 종류 (웹 lib/beauty.ts 의 BEAUTY_KINDS 와 같음)
-const beautyKinds = ['massage', 'esthetic', 'skincare'];
+const beautyKinds = ['spa', 'stay']; // 한국관광공사 실제 시설 (마사지 · 에스테틱 가게는 공공 데이터에 없음)
 
 /// 집에서 이어 가는 웰니스 제품 (주소 · 좌표 · 분류 없음)
 class WellnessProduct {

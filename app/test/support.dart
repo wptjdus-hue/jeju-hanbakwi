@@ -100,11 +100,11 @@ Map<String, dynamic> placeJson({int id = 1, String kind = 'cafe'}) => {
       'tel': '',
     };
 
-Map<String, dynamic> beautyJson({int id = 1, String kind = 'massage'}) => {
+Map<String, dynamic> beautyJson({int id = 1, String kind = 'spa'}) => {
       'id': id,
       'source_id': 'JB00$id',
       'kind': kind,
-      'kind_label': '마사지',
+      'kind_label': '온천·스파',
       'category': 'sea',
       'category_label': '바다',
       'title': '바당 현무암 스톤 테라피',
@@ -259,7 +259,7 @@ class FakeServer {
     if (path.startsWith('/wellness/stays/')) return (200, stayJson(programs: [programJson()]));
     if (path == '/wellness/places') return (200, pageJson([placeJson()]));
     if (path == '/wellness/products') return (200, pageJson([productJson()]));
-    if (path == '/wellness/beauty') return (200, pageJson([beautyJson(), beautyJson(id: 2, kind: 'esthetic')]));
+    if (path == '/wellness/beauty') return (200, pageJson([beautyJson(), beautyJson(id: 2, kind: 'stay')]));
     if (path == '/wellness/needs') return (200, needsJson());
     if (path == '/wellness/course') return (200, courseJson());
     if (path == '/care') return (200, careJson());

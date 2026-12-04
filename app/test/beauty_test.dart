@@ -11,14 +11,14 @@ import 'support.dart';
 void main() {
   test('서버 응답 → WellnessBeauty', () {
     final b = WellnessBeauty.fromJson(beautyJson());
-    expect(b.kind, 'massage');
+    expect(b.kind, 'spa');
     expect(b.price, 120000);
     expect(b.duration, '90분');
     expect(b.party, ['solo', 'group']);
-    expect(beautyKinds, ['massage', 'esthetic', 'skincare']);
+    expect(beautyKinds, ['spa', 'stay']);
   });
 
-  testWidgets('홈의 뷰티 · 스파 줄에서 전체 보기 → 에스테틱 칩', (tester) async {
+  testWidgets('홈의 뷰티 · 스파 줄에서 전체 보기 → 스파 숙소 칩', (tester) async {
     final server = FakeServer();
     await pumpApp(tester, server);
     final homeList = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
@@ -32,8 +32,8 @@ void main() {
     await settle(tester);
     expect(find.text('제주 뷰티 · 스파'), findsOneWidget);
 
-    await tester.tap(find.text('에스테틱').first);
+    await tester.tap(find.text('스파 숙소').first);
     await settle(tester);
-    expect(server.calls('/wellness/beauty').last.url.queryParameters['kind'], 'esthetic');
+    expect(server.calls('/wellness/beauty').last.url.queryParameters['kind'], 'stay');
   });
 }

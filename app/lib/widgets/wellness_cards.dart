@@ -228,12 +228,12 @@ class PlaceCard extends StatelessWidget {
   }
 }
 
-/// 뷰티 · 스파 카드 (마사지 · 에스테틱 · 피부 관리). 카페 · 식당처럼 누르면 구글 지도로 (웹 BeautyCard 와 같음).
+/// 뷰티 · 스파 카드 (온천·스파 · 스파 숙소). 카페 · 식당처럼 누르면 구글 지도로 (웹 BeautyCard 와 같음).
 class BeautyCard extends StatelessWidget {
   const BeautyCard({super.key, required this.shop});
   final WellnessBeauty shop;
 
-  static const _icons = {'massage': Icons.back_hand_outlined, 'esthetic': Icons.auto_awesome_outlined, 'skincare': Icons.spa_outlined};
+  static const _icons = {'spa': Icons.hot_tub_outlined, 'stay': Icons.king_bed_outlined};
 
   @override
   Widget build(BuildContext context) {
@@ -255,9 +255,12 @@ class BeautyCard extends StatelessWidget {
         Text(c?.sub ?? b.menu, maxLines: 1, overflow: TextOverflow.ellipsis, style: _muted),
         Row(
           children: [
-            const Icon(Icons.schedule, size: 14, color: AppColors.muted),
-            const SizedBox(width: 3),
-            Text(s.duration(b.duration), style: _muted),
+            // 실제 데이터는 관리 시간이 없어 그때는 시계 표시를 뺍니다
+            if (b.duration.isNotEmpty) ...[
+              const Icon(Icons.schedule, size: 14, color: AppColors.muted),
+              const SizedBox(width: 3),
+              Text(s.duration(b.duration), style: _muted),
+            ],
             const Spacer(),
             _PriceText(price: s.price(b.price), unit: b.price == null ? '' : s.t('common.per_person')),
           ],
