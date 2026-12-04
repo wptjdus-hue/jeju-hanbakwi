@@ -7,8 +7,10 @@ import '../format.dart';
 import '../i18n/i18n.dart';
 import '../models/spot.dart';
 import '../models/wellness.dart';
+import '../route.dart';
 import '../theme.dart';
 import '../widgets/card_layouts.dart';
+import '../widgets/fav_route.dart';
 import '../widgets/language_menu.dart';
 import '../widgets/spot_card.dart';
 import '../widgets/state_views.dart';
@@ -116,6 +118,14 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     final beauty = _pick(list, 'beauty', all.beauty, (x) => x.sourceId);
     final spots = _pick(list, 'spot', all.spots, (x) => '${x.id}');
     final shown = programs.length + stays.length + places.length + beauty.length + spots.length;
+    // 일정에 넣을 곳 (종류별로 모은 뒤 다시 찜한 순서로 맞춥니다)
+    final routeItems = <RouteInput>[
+      for (final x in programs) RouteInput(key: 'program:${x.id}', kind: 'program', title: x.title, lat: x.lat, lng: x.lng, price: x.price),
+      for (final x in stays) RouteInput(key: 'stay:${x.id}', kind: 'stay', title: x.title, lat: x.lat, lng: x.lng, price: x.pricePerNight),
+      for (final x in places) RouteInput(key: 'place:${x.sourceId}', kind: 'place', title: x.title, lat: x.lat, lng: x.lng, price: x.avgPrice),
+      for (final x in beauty) RouteInput(key: 'beauty:${x.sourceId}', kind: 'beauty', title: x.title, lat: x.lat, lng: x.lng, price: x.price),
+      for (final x in spots) RouteInput(key: 'spot:${x.id}', kind: 'spot', title: x.title, lat: x.lat, lng: x.lng),
+    ]..sort((a, b) => list.indexOf(a.key).compareTo(list.indexOf(b.key)));
     Widget section(String key, List<Widget> cards) => cards.isEmpty
         ? const SizedBox.shrink()
         : Padding(
@@ -127,6 +137,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           );
     return [
       if (shown == 0) EmptyView(title: s.t('fav.empty'), hint: s.t('fav.empty_hint'), icon: Icons.favorite_border),
+      if (shown > 0) FavRoute(items: routeItems),
       section('fav.program', [for (final p in programs) WellnessCard(program: p)]),
       section('fav.stay', [for (final x in stays) StayCard(stay: x)]),
       section('fav.place', [for (final p in places) PlaceCard(place: p)]),
