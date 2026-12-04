@@ -4,6 +4,7 @@
 // 글자는 지금 언어로: 이름 · 소개는 데이터 번역(content), 분류 · 난이도 · 시간 · 가격은 사전으로.
 import Link from "next/link";
 import { Activity, Clock, Star } from "lucide-react";
+import { dotJoin } from "@/lib/format";
 import { shortAddress } from "@/lib/i18n";
 import type { WellnessProgram } from "@/lib/wellness";
 import { useI18n } from "./I18nProvider";
@@ -59,7 +60,7 @@ export function WellnessCard({ program, className = "" }: { program: WellnessPro
           <div className="flex items-center justify-between gap-2 pt-1 text-sm">
             <span className="inline-flex items-center gap-1 text-muted">
               <Clock size={13} aria-hidden="true" />
-              {duration(program.duration)} · {t(`intensity.${program.intensity}`)}
+              {dotJoin(duration(program.duration), t(`intensity.${program.intensity}`))}
             </span>
             <span className="whitespace-nowrap font-bold">{price(program.price)}</span>
           </div>

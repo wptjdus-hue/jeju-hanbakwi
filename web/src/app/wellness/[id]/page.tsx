@@ -47,7 +47,7 @@ function ProgramDetail({ p }: { p: WellnessProgram }) {
     { Icon: Footprints, label: t("wellness.fact_level"), value: label("level", p.level) },
     { Icon: Wallet, label: t("wellness.fact_price"), value: price(p.price) },
     { Icon: CalendarDays, label: t("wellness.fact_seasons"), value: p.seasons.map((s) => label("season", s)).join(" · ") },
-  ];
+  ].filter((f) => f.value); // 실제 데이터는 소요 시간이 비어 있어 그 칸은 뺍니다
 
   return (
     <article className="mx-auto max-w-3xl space-y-5">

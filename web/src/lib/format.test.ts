@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildQuery, pickFallbackTone } from "./format";
+import { buildQuery, dotJoin, pickFallbackTone } from "./format";
 
 describe("buildQuery", () => {
   it("값이 있는 항목만 쿼리로 만든다", () => {
@@ -18,4 +18,12 @@ describe("pickFallbackTone", () => {
   it("오름·숲은 green", () => expect(pickFallbackTone(["오름"])).toBe("green"));
   it("그 밖은 sand", () => expect(pickFallbackTone(["카페"])).toBe("sand"));
   it("태그가 없어도 sand", () => expect(pickFallbackTone([])).toBe("sand"));
+});
+
+describe("dotJoin", () => {
+  it("빈 값은 빼고 잇기", () => {
+    expect(dotJoin("2시간", "정적")).toBe("2시간 · 정적");
+    expect(dotJoin("", "가벼운 동적")).toBe("가벼운 동적");
+    expect(dotJoin(" ", null, undefined)).toBe("");
+  });
 });

@@ -3,6 +3,7 @@
 // 맞춤 코스의 한 단계. 시간대 · 사진 · 고른 이유 · 가격 · 이동 거리를 한 장에 보여 줍니다.
 import Link from "next/link";
 import { Clock, Footprints, MapPin, Moon, Star, Sun, Sunrise, type LucideIcon } from "lucide-react";
+import { dotJoin } from "@/lib/format";
 import { mapsLink, type CourseStep, type TimeSlot } from "@/lib/wellness";
 import { useI18n } from "./I18nProvider";
 import { SpotImage } from "./SpotImage";
@@ -72,7 +73,7 @@ export function CourseStepCard({ step, isLast }: { step: CourseStep; isLast: boo
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
             <span className="inline-flex items-center gap-1">
               <Clock size={14} aria-hidden="true" />
-              {duration(program.duration)} · {label("level", program.level)}
+              {dotJoin(duration(program.duration), label("level", program.level))}
             </span>
             <span className="font-semibold text-ink">{price(program.price)}</span>
             {map && (

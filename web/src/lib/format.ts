@@ -1,5 +1,10 @@
 // 화면 어디서나 쓰는 "순수 함수"(같은 입력 → 같은 출력)를 모았습니다. 테스트하기 쉬워요.
 
+/** 빈 값은 빼고 " · "로 잇습니다. 실제 데이터는 소요 시간이 비어 ' · 가벼운 동적'처럼 보이지 않게 */
+export function dotJoin(...parts: (string | null | undefined)[]): string {
+  return parts.filter((p): p is string => !!p?.trim()).join(" · ");
+}
+
 /** 값이 있는 항목만 골라 "?a=1&b=2" 문자열을 만듭니다. 값이 하나도 없으면 빈 문자열. */
 export function buildQuery(
   params: Record<string, string | number | boolean | undefined | null>,
