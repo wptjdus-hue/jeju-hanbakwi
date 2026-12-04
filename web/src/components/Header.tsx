@@ -3,8 +3,9 @@
 // 넓은 화면: 위쪽 메뉴 + 언어 고르기 / 768px 미만: 위쪽은 이름 + 언어 고르기, 아래쪽 탭 5개
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart, Home, Leaf, Search, Sparkles } from "lucide-react";
+import { Heart, Home, Leaf, Search, ShoppingBasket, Sparkles } from "lucide-react";
 import { NAV_ITEMS } from "@/lib/brand";
+import { useCart } from "@/hooks/useCart";
 import { useI18n } from "./I18nProvider";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Logo, LogoMark } from "./Logo";
@@ -26,6 +27,7 @@ function isActive(pathname: string, href: string) {
 export function Header() {
   const pathname = usePathname();
   const { t } = useI18n();
+  const { count } = useCart();
 
   return (
     <>
@@ -53,6 +55,21 @@ export function Header() {
                 );
               })}
             </nav>
+            <Link
+              href="/cart"
+              aria-label={count > 0 ? `${t("cart.open")} (${count})` : t("cart.open")}
+              aria-current={pathname === "/cart" ? "page" : undefined}
+              className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
+                pathname === "/cart" ? "bg-primary text-white" : "text-ink hover:bg-sand"
+              }`}
+            >
+              <ShoppingBasket size={18} aria-hidden="true" />
+              {count > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-pill bg-accent px-1 text-center text-[10px] font-bold leading-4 text-white">
+                  {count > 99 ? "99+" : count}
+                </span>
+              )}
+            </Link>
             <Link
               href="/favorites"
               aria-label={t("fav.open")}

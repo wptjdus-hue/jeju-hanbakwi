@@ -313,6 +313,8 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 앱: 같은 뷰티 종류 · 카드 아이콘 · 문구 (export_i18n) | ✅ flutter analyze · flutter test 125개, 앱 웹 빌드(로컬)에서 홈 뷰티 줄 실제 사진 · 온천·스파 칩. 에뮬레이터 ⏳ |
 | 웹: 찜(하트) — 숙소 · 카페/식당 · 프로그램 · 뷰티 · 관광지 카드와 프로그램/숙소 상세, 위쪽 하트 → `/favorites` 내 찜. 이 기기(localStorage)에만 저장, 서버 · 로그인 없음 (`lib/favorites.ts`, `useFavorites`) | ✅ vitest 108개 · tsc · lint · build, 로컬 화면: 숙소 2 · 식당 1 찜 → 새로고침 후에도 유지 → 내 찜에 종류별로 모임 → 해제하면 빈 화면 |
 | 앱: 찜(하트) — 같은 카드 · 프로그램/숙소 상세 하트, 위쪽 하트 → 내 찜 화면. shared_preferences 로 이 기기에만 저장 (`favorites.dart`, `FavoritesController`) | ✅ flutter analyze · flutter test 130개(찜 계산 4 + 저장 1), 앱 웹 빌드(로컬): 관광지 하트 → 내 찜에 나옴, 찜이 없으면 빈 화면. 안드로이드 에뮬레이터 · 앱을 껐다 켠 뒤 유지는 ⏳ |
+| 웹: 장바구니 — 제품 카드 '담기', 위쪽 장바구니 아이콘(담은 개수) → `/cart`(수량 · 빼기 · 합계). 이 기기(localStorage)에만 저장, 결제 없음 (`lib/cart.ts`, `useCart`) | ✅ vitest 112개 · tsc · lint · build, 로컬 화면: 녹차 2 + 롤온 1 담기 → 합계 35,000원 |
+| 앱: 장바구니 — 같은 카드 · 장바구니 화면 · 머리글 배지 (`cart.dart`, `CartController`) | ✅ flutter analyze · flutter test 135개(계산 4 + 저장 1). 앱 화면(웹 빌드) · 에뮬레이터 확인은 ⏳ |
 | 배포: 뷰티 · 찜 새 코드 배포 → `seed_real_wellness.sql` 다시 실행 (2026-12-04) | ✅ 배포 API 뷰티 6곳(온천·스파 4 + 스파 숙소 2) · 숙소 8, 배포 웹 /beauty 6곳 · 칩 · 요금 현장 확인, /favorites 열림. 배포 앱의 하트 · 내 찜 화면은 ⏳ (로컬 웹 빌드로만 확인) |
 
 ## 확인하다 찾아 고친 것

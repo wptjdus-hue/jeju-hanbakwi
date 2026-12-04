@@ -4,6 +4,7 @@
 import { Home, Sparkles, Star } from "lucide-react";
 import type { WellnessProduct } from "@/lib/wellness";
 import { useI18n } from "./I18nProvider";
+import { AddToCartButton } from "./AddToCartButton";
 import { SpotImage } from "./SpotImage";
 
 export function ProductCard({ product, reason, className = "" }: { product: WellnessProduct; reason?: string; className?: string }) {
@@ -38,7 +39,10 @@ export function ProductCard({ product, reason, className = "" }: { product: Well
             <b className="font-semibold text-ink">{t("products.how_to")}</b> · {howTo}
           </span>
         </p>
-        <p className="pt-1 text-right font-bold">{price(product.price)}</p>
+        <div className="flex items-center justify-between gap-2 pt-1">
+          <AddToCartButton id={product.source_id} title={title} />
+          <span className="font-bold">{price(product.price)}</span>
+        </div>
       </div>
     </article>
   );
