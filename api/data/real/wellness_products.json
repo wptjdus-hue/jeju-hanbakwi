@@ -574,8 +574,8 @@
     {
       "source": "manual",
       "rating": null,
-      "image_url": null,
-      "image_credit": null,
+      "image_url": "https://jeju-hanbakwi-wellness.vercel.app/products/charcuterie.webp",
+      "image_credit": "사용자가 알려 준 제품 사진 (2026-12-04)",
       "intensity": "static",
       "social": "both",
       "benefits": [],
@@ -586,8 +586,8 @@
       "brand": "샤퀴테리도감",
       "source_id": "MN-LINK-CHARCUTERIE",
       "title": "샤퀴테리도감",
-      "overview": "사용자가 알려 준 판매 페이지예요. 제품 이름 · 가격 · 사진은 확인하지 못해서 비워 뒀어요. 판매 페이지에서 확인하세요.",
-      "buy_url": "https://happybean.naver.com/flower/brand/umteundelicatessen"
+      "overview": "사용자가 알려 준 네이버 스토어(움튼 델리카트슨)의 제품 페이지예요. 사진 속 제품은 스프레드(잼처럼 빵에 발라 먹는 것) 3종이에요. 제품 이름 · 가격은 확인하지 못해서 비워 뒀어요. 판매 페이지에서 확인하세요.",
+      "buy_url": "https://smartstore.naver.com/umteun_delicatessen/products/13838220843"
     },
     {
       "source": "manual",
