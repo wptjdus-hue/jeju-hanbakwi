@@ -4,9 +4,10 @@
 def test_beauty_list_and_filters(client):
     body = client.get("/wellness/beauty").json()
     assert body["total"] == 10
-    for kind in ["massage", "esthetic", "skincare"]:
-        items = client.get("/wellness/beauty", params={"kind": kind}).json()["items"]
-        assert items and {b["kind"] for b in items} == {kind}
+    spa = client.get("/wellness/beauty", params={"kind": "spa"}).json()["items"]
+    assert spa and {b["kind"] for b in spa} == {"spa"}
+    assert client.get("/wellness/beauty", params={"kind": "stay"}).status_code == 200
+    assert client.get("/wellness/beauty", params={"kind": "massage"}).status_code == 422   # 예전 종류는 없음
     group = client.get("/wellness/beauty", params={"party": "group"}).json()["items"]
     assert group and all("group" in b["party"] for b in group)
     assert client.get("/wellness/beauty", params={"kind": "surgery"}).status_code == 422

@@ -356,14 +356,14 @@ class CareInfo(BaseModel):
 
 
 # ---------- 뷰티 · 스파 (GET /wellness/beauty) ----------
-BeautyKind = Literal["massage", "esthetic", "skincare"]
+BeautyKind = Literal["spa", "stay"]
 
 
 class WellnessBeauty(BaseModel):
-    """뷰티 · 스파 가게 (마사지 · 에스테틱 · 피부 관리)"""
+    """뷰티 · 스파 (온천 · 스파 · 스파 숙소)"""
     id: int
     source_id: str
-    kind: str                      # massage · esthetic · skincare
+    kind: str                      # spa 온천·스파 · stay 스파 숙소
     kind_label: str
     category: str                  # forest · sea · oreum · tea
     category_label: str

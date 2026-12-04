@@ -270,3 +270,56 @@ def to_place(row: dict, detail: dict, intro: dict, category: str) -> dict:
         "hours": hours_text(("", intro.get("opentimefood")), ("쉬는 날", intro.get("restdatefood"))),
         "homepage": homepage_url(detail.get("homepage")),
     }
+
+
+# ---------- 뷰티 · 스파 (온천 · 스파 · 스파 숙소) ----------
+# 웰니스관광정보 테마 → 보여 줄 대표 관리 이름
+SPA_MENU = {"EX050100": "온천 · 사우나 · 스파", "EX050200": "해수 사우나 · 찜질", "EX050500": "온천 · 스파",
+            "EX050600": "족욕 · 몸 풀기"}
+SPA_WORDS = ("탄산온천", "온천", "노천탕", "해수", "사우나", "찜질", "족욕", "스파", "자쿠지", "풀빌라", "수영장")
+
+
+def spa_tags(text: str) -> list[str]:
+    tags = [w for w in SPA_WORDS if w in text]
+    return [t for t in tags if not any(t != o and t in o for o in tags)][:3]   # '온천' 은 '탄산온천' 이 있으면 빼기
+
+
+def to_beauty(row: dict, detail: dict, intro: dict, kind: str) -> dict:
+    """온천 · 스파(spa, 웰니스관광정보 · 관광지) 또는 스파 숙소(stay, 국문 숙박) 한 건 → 뷰티 · 스파."""
+    is_stay = kind == "stay"
+    title = clean(row.get("title"))
+    overview = clean(detail.get("overview"))
+    if is_stay:
+        base = to_stay(row, detail, intro)   # 주소 · 좌표 · 체크인 시간 · 홈페이지 다듬기를 숙소와 같게
+        category, menu, hours, homepage, tel = base["category"], "스파 · 객실 휴식", base["hours"], base["homepage"], base["tel"]
+    else:
+        category = "tea"
+        menu = SPA_MENU.get(row.get("wellnessThemaCd", ""), "온천 · 스파")
+        hours = hours_text(("", intro.get("usetime")), ("쉬는 날", intro.get("restdate")))
+        homepage = homepage_url(detail.get("homepage"))
+        tel = clean(row.get("tel") or detail.get("tel") or intro.get("infocenter"))
+    content_id = row.get("contentid") or row.get("contentId")
+    return {
+        "source_id": f"KT{content_id}",
+        "kind": kind,
+        "kind_label": "스파 숙소" if is_stay else "온천·스파",
+        "category": category,
+        "category_label": CATEGORY_LABEL[category],
+        "title": title,
+        "menu": menu,
+        "duration": "",
+        "address": _address(row),
+        "lat": _num(row.get("mapy") or row.get("mapY")),
+        "lng": _num(row.get("mapx") or row.get("mapX")),
+        "image_url": row.get("firstimage") or row.get("orgImage") or detail.get("firstimage") or None,
+        "image_credit": credit(row.get("cpyrhtDivCd") or detail.get("cpyrhtDivCd")),
+        "overview": short(overview),
+        "price": None,
+        "rating": None,
+        "party": ["solo", "group"],
+        "group_note": "",
+        "tags": spa_tags(title + " " + overview),
+        "tel": tel,
+        "hours": hours,
+        "homepage": homepage,
+    }

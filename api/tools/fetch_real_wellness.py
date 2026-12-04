@@ -3,13 +3,14 @@
   웰니스관광정보(WellnessTursmService)  제주 웰니스 관광지 → 웰니스 프로그램
   국문 관광정보(KorService2)            관광지(숲 · 바다 · 오름 · 온천 · 차) → 웰니스 프로그램
                                          숙박 → 웰니스 숙소, 음식점(카페 · 몸에 좋은 식당) → 카페 · 식당
+  뷰티 · 스파                            웰니스 온천 · 스파 · 족욕 + 이름에 '스파'가 있는 숙소
 
 api 폴더에서 실행합니다. (TOUR_API_KEY 가 api/.env 에 있어야 합니다)
     python -m tools.fetch_real_wellness
     python -m tools.fetch_real_wellness --dry-run    파일을 쓰지 않고 몇 곳을 골랐는지만
 
 호출 수: 목록 약 10번 + 고른 곳마다 2번(소개 · 운영 시간). 하루 한도(1,000번) 안에 듭니다.
-뷰티 · 제품은 공식 데이터가 없어 샘플 그대로 둡니다.
+제품은 공식 데이터가 없어 샘플 그대로 둡니다.
 
 화면에 실제 데이터를 쓰려면 api/.env 에 WELLNESS_DATA=real (DB 없이 도는 서버),
 DB 를 쓰는 서버는 tools/make_wellness_seed.py 로 시드를 만들어 넣습니다.
@@ -20,7 +21,7 @@ import json
 from collections.abc import Callable
 from pathlib import Path
 
-from transform import classify, food_category, to_place, to_program, to_stay
+from transform import classify, food_category, to_beauty, to_place, to_program, to_stay
 from services.wellness_course import distance_km
 
 OUT_DIR = Path(__file__).parent.parent / "data" / "real"
@@ -31,6 +32,8 @@ PROGRAM_LIMIT = {"forest": 6, "sea": 6, "oreum": 6, "tea": 4}
 STAY_LIMIT = 8
 CAFE_LIMIT = 6
 RESTAURANT_LIMIT = 6
+SPA_STAY_LIMIT = 4
+SPA_STAY_WORDS = ("스파",)
 
 # 숙소 · 카페 · 식당은 너무 많아(197 · 688곳) 이름 낱말로 쉼과 어울리는 곳만 먼저 고릅니다
 STAY_WORDS = ("스파", "온천", "힐링", "숲", "포레스트", "오션", "리조트", "스테이", "정원")
@@ -119,7 +122,7 @@ def nearest_category(item: dict, programs: list[dict]) -> str:
 
 def fetch(call: Call) -> dict[str, list[dict]]:
     # 1) 웰니스관광정보: 제주 웰니스 관광지 모두
-    programs, taken = [], set()
+    programs, beauty, taken = [], [], set()
     for row in call("WellnessTursmService", "areaBasedList",
                     {"langDivCd": "KOR", "lDongRegnCd": JEJU, "numOfRows": 100, "pageNo": 1}):
         cid = row["contentId"]
@@ -129,6 +132,8 @@ def fetch(call: Call) -> dict[str, list[dict]]:
         category = classify(row["title"], theme=row.get("wellnessThemaCd", "")) or "tea"
         programs.append(to_program(row, detail, intro, category))
         taken.update({cid, row["title"]})
+        if category == "tea":                      # 온천 · 스파 · 족욕은 뷰티 · 스파에도
+            beauty.append(to_beauty(row, detail, intro, "spa"))
 
     # 2) 국문 관광정보 관광지: 숲 · 바다 · 오름 · 온천 · 차
     for row, category in pick_programs(list_all(call, 12), taken):
@@ -136,8 +141,8 @@ def fetch(call: Call) -> dict[str, list[dict]]:
         programs.append(to_program(row, detail, intro, category))
 
     # 3) 숙소: 쉼과 어울리는 이름 → 가까운 프로그램 2곳을 '함께 하는 프로그램'으로
-    stays = []
-    for row in pick_by_words(list_all(call, 32), STAY_WORDS, STAY_LIMIT):
+    stays, lodging = [], list_all(call, 32)
+    for row in pick_by_words(lodging, STAY_WORDS, STAY_LIMIT):
         detail, intro = kor_details(call, row)
         stay = to_stay(row, detail, intro)
         near = sorted(programs, key=lambda p: distance_km(stay, p))[:2]
@@ -155,7 +160,13 @@ def fetch(call: Call) -> dict[str, list[dict]]:
         place = to_place(row, detail, intro, category)
         places.append(place)
 
-    return {"wellness_programs.json": programs, "wellness_stays.json": stays, "wellness_places.json": places}
+    # 5) 뷰티 · 스파: 이름에 '스파'가 있는 숙소 (한국관광공사 데이터에 마사지 · 에스테틱 가게는 없음)
+    for row in pick_by_words(lodging, SPA_STAY_WORDS, SPA_STAY_LIMIT):
+        detail, intro = kor_details(call, row)
+        beauty.append(to_beauty(row, detail, intro, "stay"))
+
+    return {"wellness_programs.json": programs, "wellness_stays.json": stays, "wellness_places.json": places,
+            "wellness_beauty.json": beauty}
 
 
 NOTICE = ("한국관광공사 TourAPI(웰니스관광정보 · 국문 관광정보)의 실제 데이터입니다. "

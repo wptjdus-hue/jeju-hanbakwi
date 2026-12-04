@@ -6,7 +6,7 @@
 import json
 
 from sample_repo import SampleRepo, wellness_file
-from schemas import WellnessPlace, WellnessProgram, WellnessStay
+from schemas import WellnessBeauty, WellnessPlace, WellnessProgram, WellnessStay
 from tools import fetch_real_wellness as tool
 from transform import classify, clean, food_category, credit, homepage_url, hours_text, short, to_program
 
@@ -82,7 +82,8 @@ LISTS = {
     12: [kor("10", "새별오름", 12, "NA010100"), kor("11", "한라산", 12, "NA010100"),
          kor("12", "협재해수욕장", 12, "NA020900"), kor("13", "어느 테마파크", 12, "VE020100"),
          kor("14", "서귀포 치유의 숲", 12, "NA010200")],        # 웰니스 쪽과 같은 곳 → 한 번만
-    32: [kor("20", "숲속 힐링 스테이", 32, "AC030100"), kor("21", "그냥 모텔", 32, "AC040100")],
+    32: [kor("20", "숲속 힐링 스테이", 32, "AC030100"), kor("21", "그냥 모텔", 32, "AC040100"),
+         kor("22", "바다 스파앤풀빌라", 32, "AC030100")],
     39: [kor("30", "오설록 티하우스", 39, "FD050100"), kor("31", "보말죽집", 39, "FD010100"),
          kor("32", "그냥 고깃집", 39, "FD010100")],
 }
@@ -94,7 +95,10 @@ def fake_call(log: list):
         if op == "areaBasedList":
             return [{"contentId": "2660763", "contentTypeId": "12", "title": "서귀포 치유의 숲", "baseAddr": "서귀포시",
                      "mapX": "126.52", "mapY": "33.29", "orgImage": "https://tong.visitkorea.or.kr/w.jpg",
-                     "cpyrhtDivCd": "Type1", "wellnessThemaCd": "EX050600", "tel": ""}]
+                     "cpyrhtDivCd": "Type1", "wellnessThemaCd": "EX050600", "tel": ""},
+                    {"contentId": "128555", "contentTypeId": "12", "title": "제주 산방산탄산온천", "baseAddr": "안덕면",
+                     "mapX": "126.33", "mapY": "33.23", "orgImage": "https://tong.visitkorea.or.kr/s.jpg",
+                     "cpyrhtDivCd": "Type3", "wellnessThemaCd": "EX050100", "tel": ""}]
         if op == "areaBasedList2":
             return LISTS[params["contentTypeId"]] if params["pageNo"] == 1 else []
         if op.startswith("detailCommon"):
@@ -119,7 +123,7 @@ def test_fetch_picks_only_restful_places_and_matches_schemas():
         WellnessProgram(id=i, **p)
 
     stays = result["wellness_stays.json"]
-    assert [s["title"] for s in stays] == ["숲속 힐링 스테이"]
+    assert [s["title"] for s in stays] == ["숲속 힐링 스테이", "바다 스파앤풀빌라"]   # '그냥 모텔'은 뺌
     assert stays[0]["amenities"] == ["사우나"]
     assert stays[0]["program_ids"]                                 # 가까운 프로그램이 이어짐
     WellnessStay(id=1, **stays[0])
@@ -150,7 +154,7 @@ def test_real_seed_sql_replaces_samples_in_one_transaction():
     assert "where source = 'sample'" in sql
     assert "'tourapi'" in sql and "hours, homepage" in sql
     assert "'한국관광공사 (Type1)'" in sql
-    assert sql.count("insert into") == 3
+    assert sql.count("insert into") == 4
 
 
 def test_tidy_hours_splits_run_together_lists():
@@ -160,3 +164,19 @@ def test_tidy_hours_splits_run_together_lists():
     assert tidy_hours("[3월~9월]- 09:00~19:00[10월~2월]- 09:00~18:00") == "[3월~9월] 09:00~19:00\n[10월~2월] 09:00~18:00"
     assert tidy_hours("10:00 - 18:00") == "10:00 - 18:00"        # 숫자 사이 '-' 는 그대로
     assert tidy_hours("08:00 ~ 16:00 (라스트오더 15:30)") == "08:00 ~ 16:00 (라스트오더 15:30)"
+
+
+def test_fetch_beauty_is_real_spas_and_spa_stays():
+    result = tool.fetch(fake_call([]))
+    beauty = result["wellness_beauty.json"]
+    assert [(b["title"], b["kind"]) for b in beauty] == [("제주 산방산탄산온천", "spa"), ("바다 스파앤풀빌라", "stay")]
+    assert beauty[0]["menu"] == "온천 · 사우나 · 스파" and beauty[0]["price"] is None
+    assert "숲속 힐링 스테이" not in [b["title"] for b in beauty]       # '스파' 없는 숙소는 뷰티에 안 넣음
+    for i, b in enumerate(beauty, start=1):
+        WellnessBeauty(id=i, **b)
+
+
+def test_spa_tags_drop_shorter_duplicates():
+    from transform import spa_tags
+
+    assert spa_tags("산방산 탄산온천 노천탕") == ["탄산온천", "노천탕"]

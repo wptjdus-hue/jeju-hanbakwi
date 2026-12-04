@@ -85,11 +85,12 @@ def build_sql(items: list[dict], table: str = "wellness_programs", columns: list
 
 
 # ---------- 한국관광공사 실제 데이터 (api/data/real, tools/fetch_real_wellness.py 가 만듦) ----------
-# 샘플 프로그램 · 숙소 · 카페/식당을 지우고 실제 데이터로 바꿉니다. 뷰티 · 제품 · 상담센터는 그대로.
+# 샘플 프로그램 · 숙소 · 카페/식당 · 뷰티를 지우고 실제 데이터로 바꿉니다. 제품 · 상담센터는 그대로.
 REAL_TARGETS = [
     ("wellness_programs.json", "wellness_programs", COLUMNS),
     ("wellness_stays.json", "wellness_stays", STAY_COLUMNS),
     ("wellness_places.json", "wellness_places", PLACE_COLUMNS),
+    ("wellness_beauty.json", "wellness_beauty", BEAUTY_COLUMNS),
 ]
 REAL_SOURCE = "tourapi"
 REAL_OUT = "seed_real_wellness.sql"
@@ -100,8 +101,8 @@ def build_real_sql(data: dict[str, list[dict]], migration: str) -> str:
     begin/commit 으로 묶어, 중간에 틀리면 아무것도 바뀌지 않습니다. 여러 번 실행해도 결과가 같습니다."""
     parts = [
         f"-- {REAL_OUT} — 한국관광공사 TourAPI 실제 데이터로 바꾸기 (자동 생성: api/tools/make_wellness_seed.py --real)\n"
-        "-- Supabase SQL Editor 에 통째로 붙여 넣고 실행합니다. 프로그램 · 숙소 · 카페/식당의 샘플(source='sample')을 지우고\n"
-        "-- 실제 데이터(source='tourapi')를 넣습니다. 뷰티 · 제품 · 상담센터는 그대로 둡니다.\n\n",
+        "-- Supabase SQL Editor 에 통째로 붙여 넣고 실행합니다. 프로그램 · 숙소 · 카페/식당 · 뷰티의 샘플(source='sample')을 지우고\n"
+        "-- 실제 데이터(source='tourapi')를 넣습니다. 제품 · 상담센터는 그대로 둡니다.\n\n",
         "begin;\n\n-- 1) 109_real_data.sql\n" + migration.strip() + "\n",
     ]
     for name, table, columns in REAL_TARGETS:

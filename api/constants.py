@@ -63,4 +63,5 @@ CARE_KINDS = ["mental", "addiction", "youth"]  # 정신건강복지센터 · 중
 CARE_NOTICE = "이 서비스는 진단을 하지 않아요. 아래는 공공 상담 안내이며, 주소 · 운영 시간은 바뀔 수 있으니 방문 전에 전화로 확인하세요."
 
 # ---------- 뷰티 · 스파 (GET /wellness/beauty) ----------
-BEAUTY_KINDS = [{"id": "massage", "label": "마사지"}, {"id": "esthetic", "label": "에스테틱"}, {"id": "skincare", "label": "피부 관리"}]
+# 한국관광공사 데이터에 있는 실제 시설만: 온천 · 스파 · 족욕, 스파가 있는 숙소 (마사지 · 에스테틱 가게는 공공 데이터에 없음)
+BEAUTY_KINDS = [{"id": "spa", "label": "온천·스파"}, {"id": "stay", "label": "스파 숙소"}]

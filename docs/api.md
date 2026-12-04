@@ -78,7 +78,7 @@
 | GET | `/wellness/stays/{id}` | - | 숙소 하나 + 운영하는 프로그램 (없으면 404) |
 | GET | `/wellness/places` | - | 웰니스 카페 · 식당 목록 |
 | GET | `/wellness/products` | - | 집에서 이어 가는 웰니스 제품 |
-| GET | `/wellness/beauty` | - | 뷰티 · 스파 (마사지 · 에스테틱 · 피부 관리) |
+| GET | `/wellness/beauty` | - | 뷰티 · 스파 (온천 · 스파 · 스파 숙소) |
 | POST | `/wellness/needs` | - | 나에게 필요한 쉼 찾기 (저장 안 함) |
 | POST | `/wellness/course` | - | 컨디션 · 선호도로 하루 웰니스 코스 |
 | GET | `/care` | - | 마음 돌봄: 긴급 상담 전화 · 제주 공공 상담센터 |
@@ -200,7 +200,7 @@
 
 주제 **"제주 웰니스 체험 프로그램, 치유 관광"** 의 주소입니다. 모두 로그인 없이 쓸 수 있습니다.
 
-- 데이터는 학습용 **예시(더미) 데이터**에서 **한국관광공사 실제 데이터**(웰니스관광정보 · 국문 관광정보, `api/tools/fetch_real_wellness.py`)로 바꾸는 중입니다. 실제 데이터에는 요금 · 평점이 숫자로 없어 `null` 이 옵니다. 제품 · 뷰티(마사지 · 에스테틱 가게)는 공공 데이터가 없어 예시 데이터로 남습니다 (`api/data/*.json` → `supabase/seed_*.sql`, 칸 추가는 `109_real_data.sql`).
+- 데이터는 학습용 **예시(더미) 데이터**에서 **한국관광공사 실제 데이터**(웰니스관광정보 · 국문 관광정보, `api/tools/fetch_real_wellness.py`)로 바꾸는 중입니다. 실제 데이터에는 요금 · 평점이 숫자로 없어 `null` 이 옵니다. 뷰티는 실제 온천 · 스파 · 스파 숙소로 바꿉니다. 제품은 공공 데이터가 없어 예시 데이터로 남습니다 (`api/data/*.json` → `supabase/seed_*.sql`, 칸 추가는 `109_real_data.sql`).
 - 문장은 한국어로 오고, 화면이 다른 언어로 바꿀 수 있도록 **코드**가 함께 옵니다(`understood_codes`, `reason_code` + `reason_params`, `tip_codes`, `when_code`). 화면은 코드가 사전에 있으면 그 언어 문장을, 없으면 한국어 문장을 보여 줍니다.
 - 응답의 `notice`(학습용 · 의학적 진단 아님 안내)는 화면에 꼭 보여 줍니다.
 
@@ -262,24 +262,25 @@
 
 ### WellnessBeauty (뷰티 · 스파)
 
-뷰티도 웰니스입니다: 마사지 · 에스테틱 · 피부 관리 가게. 학습용 예시(더미) 데이터 10곳(`api/data/wellness_beauty.json` → `107_wellness_beauty.sql`). 의료 시술이 아닙니다.
+뷰티도 웰니스입니다: 몸을 풀어 주는 온천 · 스파와 스파가 있는 숙소. 실제 데이터는 한국관광공사 TourAPI 에서 가져옵니다(`api/data/real/wellness_beauty.json`). 한국관광공사 데이터에 마사지 · 에스테틱 가게는 없어 넣지 않았습니다. 테스트용 예시 데이터는 `api/data/wellness_beauty.json`. 의료 시술이 아닙니다.
 
 ```json
 {
-  "id": 1, "source_id": "JB001",
-  "kind": "massage", "kind_label": "마사지",
-  "category": "sea", "category_label": "바다",
-  "title": "바당 현무암 스톤 테라피",
-  "menu": "현무암 핫스톤 전신 마사지", "duration": "90분",
-  "address": "제주특별자치도 서귀포시 중문동", "lat": 33.2505, "lng": 126.4122,
-  "image_url": "https://images.unsplash.com/...", "image_credit": "Unsplash License",
-  "overview": "...", "price": 120000, "rating": 4.8,
-  "party": ["solo", "group"], "group_note": "커플룸 2실",
-  "tags": ["핫스톤", "전신"], "tel": "064-000-3001"
+  "id": 1, "source_id": "KT128555",
+  "kind": "spa", "kind_label": "온천·스파",
+  "category": "tea", "category_label": "차·온천·스파",
+  "title": "제주 산방산탄산온천",
+  "menu": "온천 · 사우나 · 스파", "duration": "",
+  "address": "제주특별자치도 서귀포시 안덕면 ...", "lat": 33.2369, "lng": 126.3393,
+  "image_url": "https://tong.visitkorea.or.kr/...", "image_credit": "한국관광공사 (Type3)",
+  "overview": "...", "price": null, "rating": null,
+  "party": ["solo", "group"], "group_note": "",
+  "tags": ["탄산온천", "노천탕"], "tel": "064-792-8300",
+  "hours": "...", "homepage": "http://tansanhot.com"
 }
 ```
 
-- `kind`: `massage` 마사지 · `esthetic` 에스테틱 · `skincare` 피부 관리. (실제 온천 · 스파는 프로그램의 `tea` 분류로 들어갑니다) `price` 는 대표 관리 1인 가격(원, 모르면 `null`), `duration` 은 `"60분"` 같은 글자. `hours`, `homepage` 도 있습니다.
+- `kind`: `spa` 온천 · 스파 · `stay` 스파 숙소. (온천 · 스파는 웰니스 프로그램의 `tea` 분류에도 나옵니다) `price` 는 대표 관리 1인 가격(원, 모르면 `null`), `duration` 은 `"60분"` 같은 글자. `hours`, `homepage` 도 있습니다.
 
 ### GET /wellness/meta
 
@@ -304,7 +305,7 @@
 | `GET /wellness/stays` | `category`, `party`, `page`, `size` |
 | `GET /wellness/places` | `kind`, `party`, `page`, `size` |
 | `GET /wellness/products` | `kind`, `benefit`, `page`, `size` |
-| `GET /wellness/beauty` | `kind`(`massage` 마사지 · `esthetic` 에스테틱 · `skincare` 피부 관리), `party`, `page`, `size` |
+| `GET /wellness/beauty` | `kind`(`spa` 온천 · 스파 · `stay` 스파 숙소), `party`, `page`, `size` |
 
 - `page` 는 1부터, `size` 는 1~50(기본 20). 응답은 관광지 목록과 같은 모양입니다: `{ "items": [ ... ], "total": 20, "page": 1, "size": 20 }`
 - 정해진 값이 아닌 쿼리(예: `category=mountain`)는 `422`.

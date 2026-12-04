@@ -1,15 +1,279 @@
 {
-  "notice": "학습용 샘플 더미 데이터입니다. 가게 이름은 지어낸 이름이며 실제 업체가 아닙니다. 관리 · 가격 · 평점 · 전화번호도 지어낸 값이고, 의료 시술이 아닙니다.",
+  "notice": "테스트 · 학습용 샘플 더미 데이터입니다. 가게 이름 · 관리 · 가격 · 평점 · 전화번호는 지어낸 값이며 의료 시술이 아닙니다. 실제 데이터는 api/data/real/wellness_beauty.json",
   "items": [
-    {"source_id": "JB001", "kind": "massage", "kind_label": "마사지", "category": "sea", "category_label": "바다", "title": "바당 현무암 스톤 테라피", "menu": "현무암 핫스톤 전신 마사지", "duration": "90분", "address": "제주특별자치도 서귀포시 중문동", "lat": 33.2505, "lng": 126.4122, "image_url": "https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License", "overview": "따뜻하게 데운 현무암을 등과 어깨에 올려 굳은 몸을 천천히 풀어 줍니다. 바다를 걸은 날 저녁에 좋아요.", "price": 120000, "rating": 4.8, "party": ["solo", "group"], "group_note": "커플룸 2실", "tags": ["핫스톤", "전신"], "tel": "064-000-3001"},
-    {"source_id": "JB002", "kind": "massage", "kind_label": "마사지", "category": "forest", "category_label": "숲", "title": "숲결 편백 아로마", "menu": "편백 · 삼나무 아로마 마사지", "duration": "60분", "address": "제주특별자치도 제주시 조천읍 교래리", "lat": 33.4302, "lng": 126.6631, "image_url": "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License", "overview": "제주 숲 향을 담은 편백 · 삼나무 오일로 하는 아로마 마사지. 숲길을 걸은 뒤 호흡이 깊어집니다.", "price": 90000, "rating": 4.7, "party": ["solo"], "group_note": "1인실 위주 · 조용한 공간", "tags": ["아로마", "숲 향"], "tel": "064-000-3002"},
-    {"source_id": "JB003", "kind": "massage", "kind_label": "마사지", "category": "oreum", "category_label": "오름", "title": "올레 발걸음 쉼터", "menu": "발 · 종아리 피로 회복 마사지", "duration": "40분", "address": "제주특별자치도 서귀포시 서귀동", "lat": 33.2493, "lng": 126.5639, "image_url": "https://images.unsplash.com/photo-1712638932314-e2b185ca0930?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License", "overview": "올레길 · 오름을 오른 뒤 뭉친 발과 종아리를 풀어 주는 짧은 관리. 여럿이 나란히 받을 수 있어요.", "price": 35000, "rating": 4.6, "party": ["solo", "group"], "group_note": "나란히 6석 · 단체 예약 가능", "tags": ["발 마사지", "짧게"], "tel": "064-000-3003"},
-    {"source_id": "JB004", "kind": "massage", "kind_label": "마사지", "category": "sea", "category_label": "바다", "title": "하도 해녀 바다 스파", "menu": "해수 족욕 + 등 · 어깨 마사지", "duration": "70분", "address": "제주특별자치도 제주시 구좌읍 하도리", "lat": 33.5113, "lng": 126.8907, "image_url": "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License", "overview": "따뜻한 바닷물 족욕으로 몸을 데운 뒤 등과 어깨를 풀어 줍니다. 해녀 마을의 느린 오후처럼.", "price": 85000, "rating": 4.7, "party": ["solo", "group"], "group_note": "단체 10명까지", "tags": ["해수 족욕", "등 · 어깨"], "tel": "064-000-3004"},
-    {"source_id": "JB005", "kind": "esthetic", "kind_label": "에스테틱", "category": "tea", "category_label": "차·온천·스파", "title": "감귤 비타 에스테틱", "menu": "감귤 비타민 진정 관리", "duration": "70분", "address": "제주특별자치도 서귀포시 남원읍 위미리", "lat": 33.2735, "lng": 126.6619, "image_url": "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License", "overview": "햇볕과 바람에 지친 피부를 감귤 껍질 성분 팩으로 촉촉하게 진정시키는 관리.", "price": 85000, "rating": 4.8, "party": ["solo"], "group_note": "1인 관리실", "tags": ["진정", "보습"], "tel": "064-000-3005"},
-    {"source_id": "JB006", "kind": "esthetic", "kind_label": "에스테틱", "category": "tea", "category_label": "차·온천·스파", "title": "녹차 결 클렌징 살롱", "menu": "녹차 클렌징 · 각질 정리", "duration": "60분", "address": "제주특별자치도 서귀포시 안덕면 서광리", "lat": 33.3059, "lng": 126.2894, "image_url": "https://images.unsplash.com/photo-1620733723572-11c53f73a416?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License", "overview": "차밭 옆 작은 살롱. 녹차 거품으로 부드럽게 씻어 내고 따뜻한 차 한 잔으로 마무리합니다.", "price": 70000, "rating": 4.6, "party": ["solo", "group"], "group_note": "친구 2~3명 함께", "tags": ["클렌징", "녹차"], "tel": "064-000-3006"},
-    {"source_id": "JB007", "kind": "esthetic", "kind_label": "에스테틱", "category": "oreum", "category_label": "오름", "title": "송이 디톡스 스튜디오", "menu": "화산송이 팩 모공 관리", "duration": "60분", "address": "제주특별자치도 제주시 애월읍 애월리", "lat": 33.4627, "lng": 126.3313, "image_url": "https://images.unsplash.com/photo-1600334129128-685c5582fd35?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License", "overview": "오름의 붉은 화산송이를 곱게 간 팩으로 모공을 정리하고, 따뜻한 돌로 얼굴 근육을 풀어 줍니다.", "price": 75000, "rating": 4.5, "party": ["solo"], "group_note": "1인 관리실", "tags": ["화산송이", "모공"], "tel": "064-000-3007"},
-    {"source_id": "JB008", "kind": "skincare", "kind_label": "피부 관리", "category": "sea", "category_label": "바다", "title": "용암해수 스킨랩", "menu": "용암해수 보습 관리", "duration": "80분", "address": "제주특별자치도 제주시 구좌읍 세화리", "lat": 33.5245, "lng": 126.8573, "image_url": "https://images.unsplash.com/photo-1706795033728-9232ef548a16?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License", "overview": "바닷바람에 건조해진 피부를 미네랄 해수 미스트와 보습 마사지로 채워 주는 관리.", "price": 98000, "rating": 4.7, "party": ["solo"], "group_note": "1인 관리실", "tags": ["보습", "해수"], "tel": "064-000-3008"},
-    {"source_id": "JB009", "kind": "skincare", "kind_label": "피부 관리", "category": "forest", "category_label": "숲", "title": "동백 오일 페이셜", "menu": "동백 오일 페이셜 마사지", "duration": "50분", "address": "제주특별자치도 제주시 노형동", "lat": 33.4846, "lng": 126.4801, "image_url": "https://images.unsplash.com/photo-1598901986949-f593ff2a31a6?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License", "overview": "제주 동백 씨앗 오일로 얼굴과 목을 천천히 마사지해 긴장을 풀고 윤기를 더합니다.", "price": 65000, "rating": 4.6, "party": ["solo"], "group_note": "1인 관리실", "tags": ["페이셜", "동백"], "tel": "064-000-3009"},
-    {"source_id": "JB010", "kind": "skincare", "kind_label": "피부 관리", "category": "sea", "category_label": "바다", "title": "하루 커플 웰니스 스파", "menu": "커플 마사지 + 페이셜", "duration": "120분", "address": "제주특별자치도 서귀포시 색달동", "lat": 33.2471, "lng": 126.4085, "image_url": "https://images.unsplash.com/photo-1639162906614-0603b0ae95fd?w=800&q=80&auto=format&fit=crop", "image_credit": "Unsplash License", "overview": "둘이 나란히 받는 전신 마사지와 페이셜. 바다가 보이는 휴식 공간에서 차를 마시며 마무리합니다.", "price": 230000, "rating": 4.9, "party": ["group"], "group_note": "2인 커플룸 · 4인 가족룸", "tags": ["커플", "전신 + 페이셜"], "tel": "064-000-3010"}
+    {
+      "source_id": "JB001",
+      "kind": "spa",
+      "kind_label": "온천·스파",
+      "category": "sea",
+      "category_label": "바다",
+      "title": "바당 현무암 스톤 테라피",
+      "menu": "현무암 핫스톤 전신 마사지",
+      "duration": "90분",
+      "address": "제주특별자치도 서귀포시 중문동",
+      "lat": 33.2505,
+      "lng": 126.4122,
+      "image_url": "https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?w=800&q=80&auto=format&fit=crop",
+      "image_credit": "Unsplash License",
+      "overview": "따뜻하게 데운 현무암을 등과 어깨에 올려 굳은 몸을 천천히 풀어 줍니다. 바다를 걸은 날 저녁에 좋아요.",
+      "price": 120000,
+      "rating": 4.8,
+      "party": [
+        "solo",
+        "group"
+      ],
+      "group_note": "커플룸 2실",
+      "tags": [
+        "핫스톤",
+        "전신"
+      ],
+      "tel": "064-000-3001"
+    },
+    {
+      "source_id": "JB002",
+      "kind": "spa",
+      "kind_label": "온천·스파",
+      "category": "forest",
+      "category_label": "숲",
+      "title": "숲결 편백 아로마",
+      "menu": "편백 · 삼나무 아로마 마사지",
+      "duration": "60분",
+      "address": "제주특별자치도 제주시 조천읍 교래리",
+      "lat": 33.4302,
+      "lng": 126.6631,
+      "image_url": "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=800&q=80&auto=format&fit=crop",
+      "image_credit": "Unsplash License",
+      "overview": "제주 숲 향을 담은 편백 · 삼나무 오일로 하는 아로마 마사지. 숲길을 걸은 뒤 호흡이 깊어집니다.",
+      "price": 90000,
+      "rating": 4.7,
+      "party": [
+        "solo"
+      ],
+      "group_note": "1인실 위주 · 조용한 공간",
+      "tags": [
+        "아로마",
+        "숲 향"
+      ],
+      "tel": "064-000-3002"
+    },
+    {
+      "source_id": "JB003",
+      "kind": "spa",
+      "kind_label": "온천·스파",
+      "category": "oreum",
+      "category_label": "오름",
+      "title": "올레 발걸음 쉼터",
+      "menu": "발 · 종아리 피로 회복 마사지",
+      "duration": "40분",
+      "address": "제주특별자치도 서귀포시 서귀동",
+      "lat": 33.2493,
+      "lng": 126.5639,
+      "image_url": "https://images.unsplash.com/photo-1712638932314-e2b185ca0930?w=800&q=80&auto=format&fit=crop",
+      "image_credit": "Unsplash License",
+      "overview": "올레길 · 오름을 오른 뒤 뭉친 발과 종아리를 풀어 주는 짧은 관리. 여럿이 나란히 받을 수 있어요.",
+      "price": 35000,
+      "rating": 4.6,
+      "party": [
+        "solo",
+        "group"
+      ],
+      "group_note": "나란히 6석 · 단체 예약 가능",
+      "tags": [
+        "발 마사지",
+        "짧게"
+      ],
+      "tel": "064-000-3003"
+    },
+    {
+      "source_id": "JB004",
+      "kind": "spa",
+      "kind_label": "온천·스파",
+      "category": "sea",
+      "category_label": "바다",
+      "title": "하도 해녀 바다 스파",
+      "menu": "해수 족욕 + 등 · 어깨 마사지",
+      "duration": "70분",
+      "address": "제주특별자치도 제주시 구좌읍 하도리",
+      "lat": 33.5113,
+      "lng": 126.8907,
+      "image_url": "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800&q=80&auto=format&fit=crop",
+      "image_credit": "Unsplash License",
+      "overview": "따뜻한 바닷물 족욕으로 몸을 데운 뒤 등과 어깨를 풀어 줍니다. 해녀 마을의 느린 오후처럼.",
+      "price": 85000,
+      "rating": 4.7,
+      "party": [
+        "solo",
+        "group"
+      ],
+      "group_note": "단체 10명까지",
+      "tags": [
+        "해수 족욕",
+        "등 · 어깨"
+      ],
+      "tel": "064-000-3004"
+    },
+    {
+      "source_id": "JB005",
+      "kind": "spa",
+      "kind_label": "온천·스파",
+      "category": "tea",
+      "category_label": "차·온천·스파",
+      "title": "감귤 비타 에스테틱",
+      "menu": "감귤 비타민 진정 관리",
+      "duration": "70분",
+      "address": "제주특별자치도 서귀포시 남원읍 위미리",
+      "lat": 33.2735,
+      "lng": 126.6619,
+      "image_url": "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&q=80&auto=format&fit=crop",
+      "image_credit": "Unsplash License",
+      "overview": "햇볕과 바람에 지친 피부를 감귤 껍질 성분 팩으로 촉촉하게 진정시키는 관리.",
+      "price": 85000,
+      "rating": 4.8,
+      "party": [
+        "solo"
+      ],
+      "group_note": "1인 관리실",
+      "tags": [
+        "진정",
+        "보습"
+      ],
+      "tel": "064-000-3005"
+    },
+    {
+      "source_id": "JB006",
+      "kind": "spa",
+      "kind_label": "온천·스파",
+      "category": "tea",
+      "category_label": "차·온천·스파",
+      "title": "녹차 결 클렌징 살롱",
+      "menu": "녹차 클렌징 · 각질 정리",
+      "duration": "60분",
+      "address": "제주특별자치도 서귀포시 안덕면 서광리",
+      "lat": 33.3059,
+      "lng": 126.2894,
+      "image_url": "https://images.unsplash.com/photo-1620733723572-11c53f73a416?w=800&q=80&auto=format&fit=crop",
+      "image_credit": "Unsplash License",
+      "overview": "차밭 옆 작은 살롱. 녹차 거품으로 부드럽게 씻어 내고 따뜻한 차 한 잔으로 마무리합니다.",
+      "price": 70000,
+      "rating": 4.6,
+      "party": [
+        "solo",
+        "group"
+      ],
+      "group_note": "친구 2~3명 함께",
+      "tags": [
+        "클렌징",
+        "녹차"
+      ],
+      "tel": "064-000-3006"
+    },
+    {
+      "source_id": "JB007",
+      "kind": "spa",
+      "kind_label": "온천·스파",
+      "category": "oreum",
+      "category_label": "오름",
+      "title": "송이 디톡스 스튜디오",
+      "menu": "화산송이 팩 모공 관리",
+      "duration": "60분",
+      "address": "제주특별자치도 제주시 애월읍 애월리",
+      "lat": 33.4627,
+      "lng": 126.3313,
+      "image_url": "https://images.unsplash.com/photo-1600334129128-685c5582fd35?w=800&q=80&auto=format&fit=crop",
+      "image_credit": "Unsplash License",
+      "overview": "오름의 붉은 화산송이를 곱게 간 팩으로 모공을 정리하고, 따뜻한 돌로 얼굴 근육을 풀어 줍니다.",
+      "price": 75000,
+      "rating": 4.5,
+      "party": [
+        "solo"
+      ],
+      "group_note": "1인 관리실",
+      "tags": [
+        "화산송이",
+        "모공"
+      ],
+      "tel": "064-000-3007"
+    },
+    {
+      "source_id": "JB008",
+      "kind": "spa",
+      "kind_label": "온천·스파",
+      "category": "sea",
+      "category_label": "바다",
+      "title": "용암해수 스킨랩",
+      "menu": "용암해수 보습 관리",
+      "duration": "80분",
+      "address": "제주특별자치도 제주시 구좌읍 세화리",
+      "lat": 33.5245,
+      "lng": 126.8573,
+      "image_url": "https://images.unsplash.com/photo-1706795033728-9232ef548a16?w=800&q=80&auto=format&fit=crop",
+      "image_credit": "Unsplash License",
+      "overview": "바닷바람에 건조해진 피부를 미네랄 해수 미스트와 보습 마사지로 채워 주는 관리.",
+      "price": 98000,
+      "rating": 4.7,
+      "party": [
+        "solo"
+      ],
+      "group_note": "1인 관리실",
+      "tags": [
+        "보습",
+        "해수"
+      ],
+      "tel": "064-000-3008"
+    },
+    {
+      "source_id": "JB009",
+      "kind": "spa",
+      "kind_label": "온천·스파",
+      "category": "forest",
+      "category_label": "숲",
+      "title": "동백 오일 페이셜",
+      "menu": "동백 오일 페이셜 마사지",
+      "duration": "50분",
+      "address": "제주특별자치도 제주시 노형동",
+      "lat": 33.4846,
+      "lng": 126.4801,
+      "image_url": "https://images.unsplash.com/photo-1598901986949-f593ff2a31a6?w=800&q=80&auto=format&fit=crop",
+      "image_credit": "Unsplash License",
+      "overview": "제주 동백 씨앗 오일로 얼굴과 목을 천천히 마사지해 긴장을 풀고 윤기를 더합니다.",
+      "price": 65000,
+      "rating": 4.6,
+      "party": [
+        "solo"
+      ],
+      "group_note": "1인 관리실",
+      "tags": [
+        "페이셜",
+        "동백"
+      ],
+      "tel": "064-000-3009"
+    },
+    {
+      "source_id": "JB010",
+      "kind": "spa",
+      "kind_label": "온천·스파",
+      "category": "sea",
+      "category_label": "바다",
+      "title": "하루 커플 웰니스 스파",
+      "menu": "커플 마사지 + 페이셜",
+      "duration": "120분",
+      "address": "제주특별자치도 서귀포시 색달동",
+      "lat": 33.2471,
+      "lng": 126.4085,
+      "image_url": "https://images.unsplash.com/photo-1639162906614-0603b0ae95fd?w=800&q=80&auto=format&fit=crop",
+      "image_credit": "Unsplash License",
+      "overview": "둘이 나란히 받는 전신 마사지와 페이셜. 바다가 보이는 휴식 공간에서 차를 마시며 마무리합니다.",
+      "price": 230000,
+      "rating": 4.9,
+      "party": [
+        "group"
+      ],
+      "group_note": "2인 커플룸 · 4인 가족룸",
+      "tags": [
+        "커플",
+        "전신 + 페이셜"
+      ],
+      "tel": "064-000-3010"
+    }
   ]
 }
