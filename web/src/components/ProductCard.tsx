@@ -1,8 +1,8 @@
 "use client";
 
-// 집에서 이어 가는 웰니스 제품 카드. 종류 · 효과 · 쓰는 방법 · 가격을 보여 줍니다. (학습용 샘플 · 구매 링크 없음)
-import { Home, Sparkles, Star } from "lucide-react";
-import type { WellnessProduct } from "@/lib/wellness";
+// 집에서 이어 가는 웰니스 제품 카드. 종류 · 효과 · 쓰는 방법 · 가격을 보여 줍니다. 실제 제품은 판매 업체와 공식몰 링크도 (결제는 공식몰에서)
+import { ExternalLink, Home, Sparkles, Star } from "lucide-react";
+import { safeMallUrl, type WellnessProduct } from "@/lib/wellness";
 import { useI18n } from "./I18nProvider";
 import { AddToCartButton } from "./AddToCartButton";
 import { SpotImage } from "./SpotImage";
@@ -13,6 +13,7 @@ export function ProductCard({ product, reason, className = "" }: { product: Well
   const title = c?.title ?? product.title;
   const howTo = c?.sub ?? product.how_to;
   const overview = c?.overview ?? product.overview;
+  const buyUrl = safeMallUrl(product.buy_url);
 
   return (
     <article className={`overflow-hidden rounded-card border border-line bg-surface ${className}`}>
@@ -31,6 +32,7 @@ export function ProductCard({ product, reason, className = "" }: { product: Well
           )}
         </div>
         <h3 className="font-bold">{title}</h3>
+        {product.brand && <p className="text-xs text-muted">{product.brand}</p>}
         {reason && <p className="text-sm text-plum">💜 {reason}</p>}
         <p className="line-clamp-1 text-sm text-muted">{overview}</p>
         <p className="flex items-start gap-1 text-xs text-muted">
@@ -39,6 +41,15 @@ export function ProductCard({ product, reason, className = "" }: { product: Well
             <b className="font-semibold text-ink">{t("products.how_to")}</b> · {howTo}
           </span>
         </p>
+        {buyUrl && (
+          <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
+            <a href={buyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-secondary underline-offset-2 hover:underline">
+              {t("products.buy")}
+              <ExternalLink size={12} aria-hidden="true" />
+            </a>
+            {product.checked_at && <span>{t("products.checked", { date: product.checked_at })}</span>}
+          </p>
+        )}
         <div className="flex items-center justify-between gap-2 pt-1">
           <AddToCartButton id={product.source_id} title={title} />
           <span className="font-bold">{price(product.price)}</span>

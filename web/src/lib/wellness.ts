@@ -398,7 +398,21 @@ export type WellnessProduct = {
   rating: number | null;
   image_url: string | null;
   image_credit: string | null;
+  brand?: string | null; // 판매 업체 (실제 제품)
+  buy_url?: string | null; // 공식몰 상세 주소 (결제는 그곳에서)
+  checked_at?: string | null; // 이름 · 가격을 확인한 날
 };
+
+/** 이제주몰(제주 공식 쇼핑몰) 주소만 링크로 씁니다 (다른 주소나 javascript: 는 버림) */
+export function safeMallUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && u.hostname === "mall.ejeju.net" ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
 
 export type WellnessProductList = { items: WellnessProduct[]; total: number; page: number; size: number };
 
