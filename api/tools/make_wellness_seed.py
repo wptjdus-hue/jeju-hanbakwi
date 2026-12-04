@@ -115,9 +115,15 @@ def build_real_sql(data: dict[str, list[dict]], migration: str) -> str:
         items = [{"source": REAL_SOURCE, **item} for item in data[name]]
         rows = ",\n".join("  (" + ", ".join(sql_value(item.get(c)) for c in cols) + ")" for item in items)
         updates = ",\n  ".join(f"{c} = excluded.{c}" for c in cols if c not in ("source", "source_id"))
+        # 제품은 json 이 전부이므로, 빠진(합치거나 지운) 제품이 DB 에 남지 않게 함께 지웁니다
+        stale = ""
+        if table == "wellness_products":
+            keep = ", ".join(sql_value(x["source_id"]) for x in items)
+            stale = f"delete from public.{table} where source in ('manual', 'ejeju') and source_id not in ({keep});\n"
         parts.append(
             f"\n-- {table}: 샘플 지우고 실제 {len(items)}곳\n"
             f"delete from public.{table} where source = 'sample';\n"
+            f"{stale}"
             f"insert into public.{table} ({', '.join(cols)}) values\n{rows}\n"
             f"on conflict (source, source_id) do update set\n  {updates},\n  updated_at = now();\n"
         )

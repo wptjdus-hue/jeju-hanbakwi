@@ -221,6 +221,19 @@ def test_real_seed_sql_product_columns_have_no_hours():
     assert "brand, buy_url, checked_at" in block and "hours" not in block and "'ejeju'" in block
 
 
+def test_real_seed_sql_deletes_products_missing_from_json():
+    """합치거나 지운 제품이 DB 에 남지 않도록, json 에 없는 manual · ejeju 제품을 함께 지운다"""
+    from tools.make_wellness_seed import build_real_sql
+
+    data = {name: [] for name, _, _ in __import__("tools.make_wellness_seed", fromlist=["x"]).REAL_TARGETS}
+    items = json.loads(real_products_path.read_text(encoding="utf-8"))["items"]
+    data["wellness_products.json"] = items
+    sql = build_real_sql(data, "-- m")
+    stale = [l for l in sql.splitlines() if "source_id not in (" in l]
+    assert len(stale) == 1 and "'manual', 'ejeju'" in stale[0]
+    assert all(f"'{i['source_id']}'" in stale[0] for i in items)
+
+
 # ---------- 사람이 확인해 더한 곳 (data/manual) ----------
 manual_dir = Path(__file__).parent.parent / "data" / "manual"
 

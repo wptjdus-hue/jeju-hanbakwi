@@ -270,27 +270,6 @@
     },
     {
       "source": "manual",
-      "kind": "tea",
-      "brand": "글로시말차",
-      "rating": null,
-      "image_url": "https://jeju-hanbakwi-wellness.vercel.app/products/glossymatcha.png",
-      "image_credit": "사용자가 알려 준 제품 사진 (2026-12-04)",
-      "intensity": "static",
-      "social": "both",
-      "checked_at": "2026-12-04",
-      "source_id": "MN-GLOSSY-MATCHA",
-      "title": "글로시말차 유기농 제주 말차가루 500g",
-      "overview": "제주에서 난 유기농 말차 100% 가루(500g, 국내산). 식봄 판매가이고 신규가입 쿠폰 등 할인은 뺀 값이에요. 대용량이라 가게나 여럿이 쓰기에 알맞아요.",
-      "how_to": "포장 안내에 따라 물이나 우유에 풀어 마시기",
-      "benefits": [
-        "마음 안정",
-        "기분 전환"
-      ],
-      "price": 97200,
-      "buy_url": "https://www.foodspring.co.kr/goods/detail/1165513"
-    },
-    {
-      "source": "manual",
       "rating": null,
       "image_url": "https://cdn-optimized.imweb.me/upload/S20250718f9f619694d0cb/74fcf1a7ec276.png?w=750",
       "image_credit": "소농로드 공식몰 판매 페이지 (2026-12-04 확인)",
@@ -560,15 +539,18 @@
       "image_credit": "사용자가 알려 준 제품 사진 (2026-12-04)",
       "intensity": "static",
       "social": "both",
-      "benefits": [],
-      "how_to": "",
-      "price": null,
+      "benefits": [
+        "마음 안정",
+        "기분 전환"
+      ],
+      "how_to": "포장 안내에 따라 물이나 우유에 풀어 마시기",
+      "price": 38000,
       "checked_at": "2026-12-04",
       "kind": "tea",
       "brand": "글로시말차",
       "source_id": "MN-LINK-GLOSSY-NAVER",
-      "title": "글로시말차 (네이버 스토어)",
-      "overview": "사용자가 알려 준 글로시말차 네이버 스토어의 제품 페이지예요. 제품 이름 · 가격은 확인하지 못해서 비워 뒀어요. 판매 페이지에서 확인하세요.",
+      "title": "글로시말차 틴케이스 세트 (제주 유기농 말차 50g, 선물 포장)",
+      "overview": "제주 유기농 말차 100%(50g, 국내산)를 틴케이스에 담은 선물 포장 세트. 네이버 스토어 판매가 38,000원(정가 48,000원에서 20% 할인, 무료배송)이에요. 할인은 바뀔 수 있어요. 사용자가 알려 준 판매 페이지 값이에요.",
       "buy_url": "https://smartstore.naver.com/glossymatcha/products/11348639792"
     },
     {
