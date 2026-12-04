@@ -1,0 +1,96 @@
+{
+  "notice": "수작업으로 확인해 더한 곳입니다. 출처 · 확인한 날은 각 소개에 적었고, 좌표 · 요금처럼 확인하지 못한 값은 비워 두었습니다.",
+  "items": [
+    {
+      "kind": "spa",
+      "kind_label": "온천·스파",
+      "category": "tea",
+      "category_label": "차·온천·스파",
+      "duration": "",
+      "lat": null,
+      "lng": null,
+      "image_url": null,
+      "image_credit": null,
+      "rating": null,
+      "party": [
+        "solo",
+        "group"
+      ],
+      "group_note": "",
+      "homepage": null,
+      "source": "manual",
+      "source_id": "MN-HAEMIAN",
+      "title": "해미안 녹차해수사우나",
+      "menu": "녹차 해수 사우나",
+      "address": "제주특별자치도 제주시 일주서로 7353",
+      "overview": "녹차와 해수를 쓴 사우나. 외도동에 있어요. 요금 · 운영 시간은 확인하지 못했어요. 가기 전에 전화로 확인하세요. (주소 출처: 블로그형 장소 안내, 2026-12-04 확인)",
+      "price": null,
+      "tags": [
+        "사우나"
+      ],
+      "tel": "",
+      "hours": ""
+    },
+    {
+      "kind": "spa",
+      "kind_label": "온천·스파",
+      "category": "tea",
+      "category_label": "차·온천·스파",
+      "duration": "",
+      "lat": null,
+      "lng": null,
+      "image_url": null,
+      "image_credit": null,
+      "rating": null,
+      "party": [
+        "solo",
+        "group"
+      ],
+      "group_note": "",
+      "homepage": null,
+      "source": "manual",
+      "source_id": "MN-SANBANGSAN",
+      "title": "산방산 탄산온천",
+      "menu": "실내 탄산온천 · 노천탕 · 찜질",
+      "address": "제주특별자치도 서귀포시 안덕면 사계북로41번길 192",
+      "overview": "탄산온천수로 즐기는 실내온천과 노천탕, 찜질방. 노천탕은 수영복을 입고 들어가요. 요금은 자료마다 달라 실내온천 성인 14,000원(추가 시설 별도)을 표시했어요. (출처: 여행 정보 사이트, 2026-12-04 확인)",
+      "price": 14000,
+      "tags": [
+        "온천",
+        "탄산온천"
+      ],
+      "tel": "064-792-8300",
+      "hours": "실내온천 06:00~23:00\n찜질방 06:00~22:00\n노천탕 10:00~22:00"
+    },
+    {
+      "kind": "spa",
+      "kind_label": "온천·스파",
+      "category": "tea",
+      "category_label": "차·온천·스파",
+      "duration": "",
+      "lat": null,
+      "lng": null,
+      "image_url": null,
+      "image_credit": null,
+      "rating": null,
+      "party": [
+        "solo",
+        "group"
+      ],
+      "group_note": "",
+      "homepage": null,
+      "source": "manual",
+      "source_id": "MN-HAEDODI",
+      "title": "해돋이 힐링센터",
+      "menu": "사우나",
+      "address": "제주특별자치도 제주시 구좌읍 조천우회로 982-72",
+      "overview": "비자림 근처의 사우나형 힐링센터. 주소는 사용자가 알려 준 값이고, 요금 · 운영 시간은 확인하지 못했어요. 가기 전에 확인하세요.",
+      "price": null,
+      "tags": [
+        "사우나"
+      ],
+      "tel": "",
+      "hours": ""
+    }
+  ]
+}

@@ -216,3 +216,34 @@ def test_real_seed_sql_product_columns_have_no_hours():
     block = sql[sql.index("insert into public.wellness_products"):]
     block = block[: block.index("updated_at = now();")]
     assert "brand, buy_url, checked_at" in block and "hours" not in block and "'ejeju'" in block
+
+
+# ---------- 사람이 확인해 더한 곳 (data/manual) ----------
+manual_dir = Path(__file__).parent.parent / "data" / "manual"
+
+
+def test_manual_items_are_valid_and_never_invent_missing_values():
+    for name, model in (("wellness_stays.json", WellnessStay), ("wellness_beauty.json", WellnessBeauty)):
+        items = json.loads((manual_dir / name).read_text(encoding="utf-8"))["items"]
+        assert items
+        for i, item in enumerate(items, start=1):
+            m = model(id=i, **{k: v for k, v in item.items() if k != "source"})
+            assert item["source"] == "manual" and item["source_id"].startswith("MN-")
+            assert m.lat is None and m.lng is None   # 좌표는 공식 자료가 없어 비움 (지도 핀 · 일정 계산에서는 빠짐)
+
+
+def test_with_manual_appends_once_and_survives_refetch(tmp_path):
+    items = [{"source_id": "KT1"}]
+    merged = tool.with_manual("wellness_stays.json", items)
+    assert merged[0] == {"source_id": "KT1"} and any(i["source_id"].startswith("MN-") for i in merged[1:])
+    assert tool.with_manual("wellness_stays.json", merged) == merged           # 두 번 합쳐도 그대로
+    assert tool.with_manual("wellness_stays.json", items, tmp_path) == items    # 수작업 파일이 없으면 그대로
+    tool.write({"wellness_stays.json": items}, tmp_path / "out", manual_dir)
+    saved = json.loads((tmp_path / "out" / "wellness_stays.json").read_text(encoding="utf-8"))["items"]
+    assert len(saved) == len(merged)
+
+
+def test_real_mode_lists_manual_stays_and_spas():
+    repo = SampleRepo(mode="real")
+    assert {"MN-EGATTOC", "MN-CHUIDASUN", "MN-SURANJAE"} <= {s["source_id"] for s in repo.stays}
+    assert {"MN-HAEMIAN", "MN-SANBANGSAN", "MN-HAEDODI"} <= {b["source_id"] for b in repo.beauty}

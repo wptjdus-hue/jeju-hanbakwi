@@ -218,6 +218,99 @@
       "tel": "064-754-9000",
       "hours": "체크인 14:00 · 체크아웃 12:00",
       "homepage": null
+    },
+    {
+      "source": "manual",
+      "source_id": "MN-EGATTOC",
+      "category": "forest",
+      "category_label": "숲",
+      "stay_type": "캐빈",
+      "title": "에가톳 캐빈",
+      "address": "제주특별자치도 서귀포시 안덕면 병악로 266",
+      "lat": null,
+      "lng": null,
+      "image_url": null,
+      "image_credit": null,
+      "overview": "한라산 숲속의 웰니스 마을. 11개 단독 캐빈에서 요가 · 명상 프로그램과 휴식을 즐겨요. 약 1km 편백나무 숲길이 있어요. 1박 요금은 1인 공간 220,000원부터 표시돼요. (출처: 스테이폴리오, 2026-12-04 확인. 1박 요금은 날짜에 따라 달라요)",
+      "price_per_night": 220000,
+      "rating": null,
+      "amenities": [
+        "요가 · 사운드 힐링(유료)",
+        "핫텁(유료)",
+        "편백나무 숲길",
+        "라이브러리",
+        "조식(유료)"
+      ],
+      "program_ids": [],
+      "party": [
+        "solo",
+        "group"
+      ],
+      "tel": "064-792-1180",
+      "hours": "",
+      "homepage": "http://instagram.com/egattoc_wellness"
+    },
+    {
+      "source": "manual",
+      "source_id": "MN-CHUIDASUN",
+      "category": "tea",
+      "category_label": "차·온천·스파",
+      "stay_type": "리조트",
+      "title": "취다선 리조트",
+      "address": "제주특별자치도 서귀포시 성산읍 해맞이해안로 2688",
+      "lat": null,
+      "lng": null,
+      "image_url": null,
+      "image_credit": null,
+      "overview": "차와 명상, 요가가 함께하는 리트릿 리조트. 우도 바다가 보이는 객실이 있고 조용한 분위기를 가장 먼저 생각해요. 1박 요금은 싱글룸 200,000원부터 표시돼요. (출처: 스테이폴리오, 2026-12-04 확인. 1박 요금은 날짜에 따라 달라요)",
+      "price_per_night": 200000,
+      "rating": null,
+      "amenities": [
+        "요가 · 명상 프로그램",
+        "프라이빗 다도",
+        "조식",
+        "피트니스 센터",
+        "Wi-Fi"
+      ],
+      "program_ids": [],
+      "party": [
+        "solo",
+        "group"
+      ],
+      "tel": "",
+      "hours": "",
+      "homepage": "http://instagram.com/chuidasun"
+    },
+    {
+      "source": "manual",
+      "source_id": "MN-SURANJAE",
+      "category": "tea",
+      "category_label": "차·온천·스파",
+      "stay_type": "독채",
+      "title": "수란재",
+      "address": "제주특별자치도 서귀포시 남원읍 하례학림로 39",
+      "lat": null,
+      "lng": null,
+      "image_url": null,
+      "image_credit": null,
+      "overview": "제주 돌담과 원목으로 꾸민 별장 같은 독채. 거실 · 주방 · 침실 · 티룸이 있고 정원과 귤밭, 텃밭, 불멍을 즐길 수 있어요. 기준 4명, 최대 6명. 요금은 안내가 서로 달라 비워 뒀어요. (출처: 스테이폴리오, 2026-12-04 확인. 1박 요금은 날짜에 따라 달라요)",
+      "price_per_night": null,
+      "rating": null,
+      "amenities": [
+        "반신욕",
+        "취사",
+        "정원 · 텃밭",
+        "불멍",
+        "전용 주차장"
+      ],
+      "program_ids": [],
+      "party": [
+        "solo",
+        "group"
+      ],
+      "tel": "010-5260-1033",
+      "hours": "체크인 16:00 · 체크아웃 12:00",
+      "homepage": "http://instagram.com/suran_jae"
     }
   ]
 }

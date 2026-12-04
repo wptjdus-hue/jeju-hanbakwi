@@ -174,9 +174,24 @@ NOTICE = ("한국관광공사 TourAPI(웰니스관광정보 · 국문 관광정�
           "요금 · 평점은 공식 정보가 없어 비워 두었습니다. 가기 전에 공식 안내를 확인하세요.")
 
 
-def write(result: dict[str, list[dict]], out_dir: Path = OUT_DIR) -> None:
+MANUAL_DIR = Path(__file__).parent.parent / "data" / "manual"
+
+
+def with_manual(name: str, items: list[dict], manual_dir: Path = MANUAL_DIR) -> list[dict]:
+    """사람이 확인해 더한 곳(data/manual)을 뒤에 붙입니다. TourAPI 를 다시 받아도 사라지지 않고,
+    같은 source_id 는 한 번만 넣습니다."""
+    path = manual_dir / name
+    if not path.exists():
+        return items
+    seen = {i["source_id"] for i in items}
+    extra = [i for i in json.loads(path.read_text(encoding="utf-8"))["items"] if i["source_id"] not in seen]
+    return [*items, *extra]
+
+
+def write(result: dict[str, list[dict]], out_dir: Path = OUT_DIR, manual_dir: Path = MANUAL_DIR) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, items in result.items():
+        items = with_manual(name, items, manual_dir)
         (out_dir / name).write_text(json.dumps({"notice": NOTICE, "items": items}, ensure_ascii=False, indent=2) + "\n",
                                     encoding="utf-8")
 
