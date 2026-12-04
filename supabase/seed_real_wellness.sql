@@ -298,7 +298,7 @@ on conflict (source, source_id) do update set
   homepage = excluded.homepage,
   updated_at = now();
 
--- wellness_products: 샘플 지우고 실제 14곳
+-- wellness_products: 샘플 지우고 실제 17곳
 delete from public.wellness_products where source = 'sample';
 insert into public.wellness_products (source, source_id, kind, title, overview, how_to, benefits, intensity, social, price, rating, image_url, image_credit, brand, buy_url, checked_at) values
   ('ejeju', 'EJ5188', 'tea', '제주 유기농 녹차 골라담기', '제주 수망다원의 유기농 잎차. 향을 맡으며 천천히 우려 마셔요.', '뜨거운 물에 잎을 넣고 우려 마시기 (포장 안내 따름)', array['마음 안정', '기분 전환']::text[], 'static', 'both', 18000, null, null, null, '수망다원', 'https://mall.ejeju.net/goods/5188', '2026-12-04'),
@@ -314,7 +314,10 @@ insert into public.wellness_products (source, source_id, kind, title, overview, 
   ('ejeju', 'EJ8221', 'care', '헤보니 마유 바디로션 500g', '샤워 뒤 온몸에 바르는 마유 바디로션. 몸을 천천히 쓰다듬으며 풀어 줘요.', '샤워 뒤 몸에 덜어 부드럽게 펴 바르기', array['몸 이완', '수면']::text[], 'static', 'solo', 25000, null, null, null, '리코리스', 'https://mall.ejeju.net/goods/8221', '2026-12-04'),
   ('ejeju', 'EJ5564', 'care', '데일리시 마유 풋크림', '하루 끝, 발을 주물러 주며 쉬는 시간을 위한 마유 풋크림.', '자기 전 발에 바르며 주물러 주기', array['몸 이완', '수면']::text[], 'static', 'solo', 12500, null, null, null, '유앤아이', 'https://mall.ejeju.net/goods/5564', '2026-12-04'),
   ('manual', 'MN-GLOSSY-POT', 'tea', '글로시말차 티포트 세트 (티포트 1 + 잔 4)', '내열 유리 티포트 1개와 잔 4개 세트. 말차를 우려 함께 나누기 좋아요. 29CM 할인가이며 정가는 42,000원, 배송비 3,000원(5만원 이상 무료)이에요.', '티포트에 차를 우려 잔에 나눠 마시기', array['기분 전환', '관계·소속감']::text[], 'static', 'together', 35000, null, null, null, '글로시말차', 'https://www.29cm.co.kr/products/4377601', '2026-12-04'),
-  ('manual', 'MN-GLOSSY-MATCHA', 'tea', '글로시말차 유기농 제주 말차가루 500g', '제주에서 난 유기농 말차 100% 가루(500g, 국내산). 식봄 판매가이고 신규가입 쿠폰 등 할인은 뺀 값이에요. 대용량이라 가게나 여럿이 쓰기에 알맞아요.', '포장 안내에 따라 물이나 우유에 풀어 마시기', array['마음 안정', '기분 전환']::text[], 'static', 'both', 97200, null, null, null, '글로시말차', 'https://www.foodspring.co.kr/goods/detail/1165513', '2026-12-04')
+  ('manual', 'MN-GLOSSY-MATCHA', 'tea', '글로시말차 유기농 제주 말차가루 500g', '제주에서 난 유기농 말차 100% 가루(500g, 국내산). 식봄 판매가이고 신규가입 쿠폰 등 할인은 뺀 값이에요. 대용량이라 가게나 여럿이 쓰기에 알맞아요.', '포장 안내에 따라 물이나 우유에 풀어 마시기', array['마음 안정', '기분 전환']::text[], 'static', 'both', 97200, null, null, null, '글로시말차', 'https://www.foodspring.co.kr/goods/detail/1165513', '2026-12-04'),
+  ('manual', 'MN-SONONG-CARROT', 'tea', '소농로드 제주 당근칩', '제주 무농약 당근 100%로 만든 건조칩이에요. 6,500원(배송비 4,500원, 10만원 이상 무료). 소농로드 공식몰 값이에요.', '간식으로 그대로 먹기', array['기분 전환']::text[], 'static', 'both', 6500, null, null, null, '소농로드', 'https://www.sonongroad.com/38/?idx=41', '2026-12-04'),
+  ('manual', 'MN-KOKOHA-CARAMEL', 'tea', '코코하 수제 카라멜 (KOKOHAA Caramel)', '48시간 맷돌에 갈아 만든 수제 카라멜이에요. 정가 12,000원이며 공식몰에서 타임세일 중이라 할인가는 바뀔 수 있어요. 배송비 3,000원(5만원 이상 무료).', '차나 커피와 함께 한 알씩 먹기', array['기분 전환']::text[], 'static', 'both', 12000, null, null, null, '코코하', 'https://kokohaa.kr/361/?idx=148', '2026-12-04'),
+  ('manual', 'MN-LEESCENT-SAN', 'aroma', '리센트 SAN FRAGRANCE 50ml', '비 갠 새벽, 젖은 솔잎 사이를 걷는 듯한 포레스트 우디 향(파인 · 가이악 우드 · 패촐리). 45,000원이며 공식몰에 타임세일 표시가 있어요. 45,000원 이상 구매 시 무료배송.', '손목이나 옷깃에 뿌려 향을 맡기', array['마음 안정']::text[], 'static', 'solo', 45000, null, null, null, '리센트', 'https://www.leescent.com/shop_view/?idx=47', '2026-12-04')
 on conflict (source, source_id) do update set
   kind = excluded.kind,
   title = excluded.title,

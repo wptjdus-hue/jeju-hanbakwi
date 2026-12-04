@@ -288,6 +288,66 @@
       ],
       "price": 97200,
       "buy_url": "https://www.foodspring.co.kr/goods/detail/1165513"
+    },
+    {
+      "source": "manual",
+      "rating": null,
+      "image_url": null,
+      "image_credit": null,
+      "intensity": "static",
+      "social": "both",
+      "checked_at": "2026-12-04",
+      "kind": "tea",
+      "brand": "소농로드",
+      "source_id": "MN-SONONG-CARROT",
+      "title": "소농로드 제주 당근칩",
+      "overview": "제주 무농약 당근 100%로 만든 건조칩이에요. 6,500원(배송비 4,500원, 10만원 이상 무료). 소농로드 공식몰 값이에요.",
+      "how_to": "간식으로 그대로 먹기",
+      "benefits": [
+        "기분 전환"
+      ],
+      "price": 6500,
+      "buy_url": "https://www.sonongroad.com/38/?idx=41"
+    },
+    {
+      "source": "manual",
+      "rating": null,
+      "image_url": null,
+      "image_credit": null,
+      "intensity": "static",
+      "social": "both",
+      "checked_at": "2026-12-04",
+      "kind": "tea",
+      "brand": "코코하",
+      "source_id": "MN-KOKOHA-CARAMEL",
+      "title": "코코하 수제 카라멜 (KOKOHAA Caramel)",
+      "overview": "48시간 맷돌에 갈아 만든 수제 카라멜이에요. 정가 12,000원이며 공식몰에서 타임세일 중이라 할인가는 바뀔 수 있어요. 배송비 3,000원(5만원 이상 무료).",
+      "how_to": "차나 커피와 함께 한 알씩 먹기",
+      "benefits": [
+        "기분 전환"
+      ],
+      "price": 12000,
+      "buy_url": "https://kokohaa.kr/361/?idx=148"
+    },
+    {
+      "source": "manual",
+      "rating": null,
+      "image_url": null,
+      "image_credit": null,
+      "intensity": "static",
+      "social": "solo",
+      "checked_at": "2026-12-04",
+      "kind": "aroma",
+      "brand": "리센트",
+      "source_id": "MN-LEESCENT-SAN",
+      "title": "리센트 SAN FRAGRANCE 50ml",
+      "overview": "비 갠 새벽, 젖은 솔잎 사이를 걷는 듯한 포레스트 우디 향(파인 · 가이악 우드 · 패촐리). 45,000원이며 공식몰에 타임세일 표시가 있어요. 45,000원 이상 구매 시 무료배송.",
+      "how_to": "손목이나 옷깃에 뿌려 향을 맡기",
+      "benefits": [
+        "마음 안정"
+      ],
+      "price": 45000,
+      "buy_url": "https://www.leescent.com/shop_view/?idx=47"
     }
   ]
 }
