@@ -91,3 +91,10 @@ List<LivePlace> mergePlaces(List<LivePlace> current, List<LivePlace> next) {
   final seen = {for (final p in current) p.placeId};
   return [...current, for (final p in next) if (!seen.contains(p.placeId)) p];
 }
+
+/// 이제주몰(제주 공식 쇼핑몰) https 주소만 링크로 씁니다 (다른 주소는 버림). 웹 safeMallUrl 과 같은 규칙.
+String? safeMallUrl(String? url) {
+  if (url == null || url.isEmpty) return null;
+  final uri = Uri.tryParse(url);
+  return uri != null && uri.scheme == 'https' && uri.host == 'mall.ejeju.net' ? uri.toString() : null;
+}

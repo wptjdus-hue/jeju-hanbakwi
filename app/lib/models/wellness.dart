@@ -233,6 +233,7 @@ class WellnessProduct {
   final int price;
   final double? rating;
   final String? imageUrl, imageCredit;
+  final String? brand, buyUrl, checkedAt; // 실제 제품: 판매 업체 · 공식몰 주소 · 확인한 날
 
   WellnessProduct.fromJson(Map<String, dynamic> j)
       : id = _int(j, 'id'),
@@ -247,7 +248,10 @@ class WellnessProduct {
         price = _int(j, 'price'),
         rating = _num(j, 'rating'),
         imageUrl = j['image_url'] as String?,
-        imageCredit = j['image_credit'] as String?;
+        imageCredit = j['image_credit'] as String?,
+        brand = j['brand'] as String?,
+        buyUrl = j['buy_url'] as String?,
+        checkedAt = j['checked_at'] as String?;
 }
 
 /// GET /wellness/meta 에서 화면이 쓰는 것: 공식 출처 주소와 학습용 안내.

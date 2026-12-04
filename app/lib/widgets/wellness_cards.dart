@@ -299,6 +299,7 @@ class ProductCard extends StatelessWidget {
           rating: p.rating,
         ),
         Text(c?.title ?? p.title, style: _title),
+        if (p.brand != null) Text(p.brand!, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
         if (reason != null) Text('💜 $reason', style: const TextStyle(fontSize: 13, color: AppColors.fuchsia)),
         Text(c?.overview ?? p.overview, maxLines: 1, overflow: TextOverflow.ellipsis, style: _muted),
         Text.rich(
@@ -308,6 +309,14 @@ class ProductCard extends StatelessWidget {
           ]),
           style: const TextStyle(fontSize: 12, color: AppColors.muted),
         ),
+        if (safeMallUrl(p.buyUrl) != null)
+          Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            InkWell(
+              onTap: () => openLink(safeMallUrl(p.buyUrl)!),
+              child: Text(s.t('products.buy'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+            ),
+            if (p.checkedAt != null) Text(s.t('products.checked', {'date': p.checkedAt!}), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          ]),
         Row(
           children: [
             AddToCartButton(id: p.sourceId, title: c?.title ?? p.title),
