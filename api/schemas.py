@@ -52,7 +52,7 @@ class WellnessProgram(BaseModel):
     overview: str = ""
     duration: str = ""
     level: str = ""
-    price: int = 0
+    price: int | None = None      # 원. 모르면 None (0 은 '무료')
     rating: float | None = None
     seasons: list[str] = []
     party: list[str] = ["solo", "group"]   # solo 혼자 · group 단체 (누구와 여행 가는지)
@@ -60,6 +60,8 @@ class WellnessProgram(BaseModel):
     social: str = "both"                   # solo 혼자 하는 · together 함께 하는 · both 둘 다 (프로그램 안에서 어울리는지)
     benefits: list[str] = []               # 마음 안정 · 수면 · 몸 이완 · 활력 · 기분 전환 · 관계·소속감
     tel: str = ""
+    hours: str = ""                        # 운영 시간 · 쉬는 날 (실제 데이터)
+    homepage: str | None = None
 
 
 class WellnessList(BaseModel):
@@ -83,12 +85,14 @@ class WellnessStay(BaseModel):
     image_url: str | None = None
     image_credit: str | None = None
     overview: str = ""
-    price_per_night: int = 0
+    price_per_night: int | None = None   # 모르면 None
     rating: float | None = None
     amenities: list[str] = []
     program_ids: list[str] = []   # 함께 운영하는 프로그램의 source_id
     party: list[str] = ["solo", "group"]
     tel: str = ""
+    hours: str = ""
+    homepage: str | None = None
 
 
 class WellnessStayList(BaseModel):
@@ -118,12 +122,14 @@ class WellnessPlace(BaseModel):
     image_url: str | None = None
     image_credit: str | None = None
     overview: str = ""
-    avg_price: int = 0            # 1인 평균(원)
+    avg_price: int | None = None  # 1인 평균(원), 모르면 None
     rating: float | None = None
     party: list[str] = ["solo", "group"]
     group_note: str = ""          # 예: 단체석 40석 · 예약 가능
     tags: list[str] = []
     tel: str = ""
+    hours: str = ""
+    homepage: str | None = None
 
 
 class WellnessPlaceList(BaseModel):
@@ -204,6 +210,7 @@ class WellnessCourse(BaseModel):
     steps: list[WellnessCourseStep]
     meals: list[WellnessMealPick] = []   # 코스 근처 웰니스 식당 · 카페
     total_price: int
+    price_unknown: int = 0         # 요금을 모르는 곳의 수 (total_price 에 빠짐)
     total_move_km: float
     tips: list[str]
     tip_codes: list[str] = []
@@ -369,12 +376,14 @@ class WellnessBeauty(BaseModel):
     image_url: str | None = None
     image_credit: str | None = None
     overview: str = ""
-    price: int = 0                 # 대표 관리 1인(원)
+    price: int | None = None       # 대표 관리 1인(원), 모르면 None
     rating: float | None = None
     party: list[str] = []
     group_note: str = ""
     tags: list[str] = []
     tel: str = ""
+    hours: str = ""
+    homepage: str | None = None
 
 
 class WellnessBeautyList(BaseModel):

@@ -79,6 +79,7 @@ MESSAGES = {
     "needs.balanced": "몸과 마음이 무난해요 → 정적인 쉼과 가벼운 활동을 고루 골랐어요.",
     "pick.benefit": "'{benefit}'에 좋은 {intensity} 프로그램이에요.",
     "pick.rating": "평점 {rating}점의 {intensity} 프로그램이에요.",
+    "pick.fit": "지금 상태에 무리 없는 {intensity} 쉼이에요.",
 }
 
 
@@ -127,6 +128,8 @@ def score(program: dict, r, type_id: str) -> tuple[float, tuple[str, dict]]:
     # 값에는 화면이 다시 번역할 수 있도록 '코드'를 넣습니다: benefit 은 효과 이름, intensity 는 static · light · active.
     if matched:
         return points, ("pick.benefit", {"benefit": matched[0], "intensity": intensity})
+    if program.get("rating") is None:   # 실제 데이터는 평점이 없음
+        return points, ("pick.fit", {"intensity": intensity})
     return points, ("pick.rating", {"rating": str(program.get("rating")), "intensity": intensity})
 
 

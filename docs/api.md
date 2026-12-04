@@ -200,7 +200,7 @@
 
 주제 **"제주 웰니스 체험 프로그램, 치유 관광"** 의 주소입니다. 모두 로그인 없이 쓸 수 있습니다.
 
-- 데이터는 학습용 **예시(더미) 데이터**입니다. 프로그램 20 · 숙소 8 · 카페/식당 10 · 제품 14건 (`api/data/*.json` → `supabase/migrations/100~104`).
+- 데이터는 학습용 **예시(더미) 데이터**에서 **한국관광공사 실제 데이터**(웰니스관광정보 · 국문 관광정보, `api/tools/fetch_real_wellness.py`)로 바꾸는 중입니다. 실제 데이터에는 요금 · 평점이 숫자로 없어 `null` 이 옵니다. 제품 · 뷰티(마사지 · 에스테틱 가게)는 공공 데이터가 없어 예시 데이터로 남습니다 (`api/data/*.json` → `supabase/seed_*.sql`, 칸 추가는 `109_real_data.sql`).
 - 문장은 한국어로 오고, 화면이 다른 언어로 바꿀 수 있도록 **코드**가 함께 옵니다(`understood_codes`, `reason_code` + `reason_params`, `tip_codes`, `when_code`). 화면은 코드가 사전에 있으면 그 언어 문장을, 없으면 한국어 문장을 보여 줍니다.
 - 응답의 `notice`(학습용 · 의학적 진단 아님 안내)는 화면에 꼭 보여 줍니다.
 
@@ -246,15 +246,18 @@
 }
 ```
 
-- `source_id` 는 데이터 파일의 번호입니다. 화면은 이 값으로 번역(`content.*.ts`)을 찾습니다.
-- `duration` 은 `"2시간"`, `"1.5시간"`, `"1박"` 같은 글자입니다.
+- `source_id` 는 데이터 파일의 번호입니다. 화면은 이 값으로 번역(`content.*.ts`)을 찾습니다. 실제 데이터(한국관광공사)는 `KT` + 콘텐츠 번호(예: `KT2660763`)입니다.
+- `duration` 은 `"2시간"`, `"1.5시간"`, `"1박"` 같은 글자입니다. 모르면 `""`.
+- `price` 는 **모르면 `null`** 입니다(실제 데이터에는 요금이 숫자로 없습니다). 화면은 `null` 이면 "요금은 현장 · 홈페이지 확인"처럼 보여 주고, `0` 일 때만 "무료"라고 합니다. `rating` 도 모르면 `null`.
+- `hours`: 운영 시간 · 쉬는 날 글자(없으면 `""`). `homepage`: 공식 누리집 주소(없으면 `null`). 숙소 · 카페/식당 · 뷰티도 같은 두 칸을 가집니다.
+- 실제 데이터의 `image_credit` 은 `"한국관광공사"` 로 시작합니다. 사진과 설명의 출처이므로 상세 화면에 꼭 보여 줍니다.
 
 ### WellnessStay (숙소) · WellnessPlace (카페 · 식당) · WellnessProduct (제품)
 
 프로그램과 같은 칸(`id`, `source_id`, `category`, `category_label`, `title`, `address`, `lat`, `lng`, `image_url`, `image_credit`, `overview`, `rating`, `tel`)에 아래가 더해집니다.
 
-- 숙소: `stay_type`(예: "숲속 스테이"), `price_per_night`, `amenities`(편의시설 글자 목록), `program_ids`(운영하는 프로그램의 `source_id`), `party`
-- 카페 · 식당: `kind`, `kind_label`, `menu`, `avg_price`, `party`, `group_note`(단체 안내, 없으면 `null`), `tags`
+- 숙소: `stay_type`(예: "숲속 스테이"), `price_per_night`(모르면 `null`), `amenities`(편의시설 글자 목록), `program_ids`(운영하는 프로그램의 `source_id`), `party`, `hours`, `homepage`
+- 카페 · 식당: `kind`, `kind_label`, `menu`, `avg_price`(모르면 `null`), `party`, `group_note`(단체 안내, 없으면 `null`), `tags`, `hours`, `homepage`
 - 제품: 주소 · 좌표 · 분류 · 전화 없이 `id`, `source_id`, `kind`, `title`, `overview`, `how_to`(쓰는 법), `benefits`, `intensity`, `social`, `price`, `rating`, `image_url`, `image_credit`
 
 ### WellnessBeauty (뷰티 · 스파)
@@ -276,7 +279,7 @@
 }
 ```
 
-- `kind`: `massage` 마사지 · `esthetic` 에스테틱 · `skincare` 피부 관리. `price` 는 대표 관리 1인 가격(원), `duration` 은 `"60분"` 같은 글자.
+- `kind`: `massage` 마사지 · `esthetic` 에스테틱 · `skincare` 피부 관리. (실제 온천 · 스파는 프로그램의 `tea` 분류로 들어갑니다) `price` 는 대표 관리 1인 가격(원, 모르면 `null`), `duration` 은 `"60분"` 같은 글자. `hours`, `homepage` 도 있습니다.
 
 ### GET /wellness/meta
 
@@ -379,6 +382,7 @@
     { "when": "점심", "when_code": "meal.lunch", "reason": "코스 중간에 들르기 좋은 웰니스 식당이에요. ...", "reason_code": "meal.lunch", "move_km": 13.9, "place": WellnessPlace }
   ],
   "total_price": 90000,
+  "price_unknown": 1,
   "total_move_km": 10.2,
   "tips": ["운영 시간 · 요금은 바뀔 수 있어요. ..."],
   "tip_codes": ["tip.official"],
@@ -387,6 +391,8 @@
 ```
 
 - `slot`: `아침` · `낮` · `저녁`. `move_km` 는 앞 장소에서의 직선거리입니다.
+- `total_price` 는 요금을 아는 곳만 더한 값이고, `price_unknown` 은 요금을 모르는 곳(`price: null`)의 수입니다. 1 이상이면 화면은 "요금을 모르는 곳 N곳 제외"를 함께 보여 줍니다. 예산(`budget`)을 넘는지 볼 때도 요금을 아는 곳만 셉니다.
+- 평점이 없는 곳이 이유 없이 뽑히면 `reason_code` 는 `reason.fit`(오늘 컨디션에 무난한 곳) 입니다. `POST /wellness/needs` 의 같은 경우는 `pick.fit` 입니다.
 - 코스에는 DB 에 있는 프로그램만 들어갑니다. `meals` 는 코스 근처의 웰니스 카페 · 식당입니다.
 
 ## 마음 돌봄 (상담 전화 · 상담센터)

@@ -40,6 +40,13 @@ def crisis_reply(lang: str) -> dict:
     return {"answer": CRISIS_MESSAGE.get(lang, CRISIS_MESSAGE["ko"]), "picks": [], "hotlines": CARE_HOTLINES, "source": "care"}
 
 
+def _won(price) -> str:
+    # 실제 데이터는 요금을 모르면 None. '0원' 이라 쓰면 AI 가 무료로 오해하므로 따로 적습니다
+    if price is None:
+        return "요금 모름"
+    return f"{price}원"
+
+
 def catalog(programs, stays, places, beauty) -> tuple[str, dict]:
     """AI 에게 줄 짧은 목록과, 나중에 검사할 때 쓸 {(종류, id): 원래 항목}"""
     lines, index = [], {}
@@ -49,13 +56,13 @@ def catalog(programs, stays, places, beauty) -> tuple[str, dict]:
         lines.append(f"{kind}:{item['id']} | {item['title']} | {detail}")
 
     for p in programs:
-        add("program", p, f"{p.get('category_label','')} · {p.get('intensity','')} · {', '.join(p.get('benefits') or [])} · {p.get('duration','')} · {p.get('price',0)}원 · {'/'.join(p.get('party') or [])}")
+        add("program", p, f"{p.get('category_label','')} · {p.get('intensity','')} · {', '.join(p.get('benefits') or [])} · {p.get('duration','')} · {_won(p.get('price'))} · {'/'.join(p.get('party') or [])}")
     for s in stays:
-        add("stay", s, f"{s.get('stay_type','')} · {s.get('category_label','')} · 1박 {s.get('price_per_night',0)}원 · {'/'.join(s.get('party') or [])}")
+        add("stay", s, f"{s.get('stay_type','')} · {s.get('category_label','')} · 1박 {_won(s.get('price_per_night'))} · {'/'.join(s.get('party') or [])}")
     for c in places:
-        add("place", c, f"{c.get('kind_label','')} · {c.get('menu','')} · {c.get('avg_price',0)}원 · {'/'.join(c.get('party') or [])}")
+        add("place", c, f"{c.get('kind_label','')} · {c.get('menu','')} · {_won(c.get('avg_price'))} · {'/'.join(c.get('party') or [])}")
     for b in beauty:
-        add("beauty", b, f"{b.get('kind_label','')} · {b.get('menu','')} · {b.get('duration','')} · {b.get('price',0)}원 · {'/'.join(b.get('party') or [])}")
+        add("beauty", b, f"{b.get('kind_label','')} · {b.get('menu','')} · {b.get('duration','')} · {_won(b.get('price'))} · {'/'.join(b.get('party') or [])}")
     return "\n".join(lines), index
 
 

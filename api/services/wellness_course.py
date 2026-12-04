@@ -55,6 +55,7 @@ MESSAGES = {
     "reason.nature": "자연 소리에 집중하며 긴장을 푸는 데 좋아요.",
     "reason.sleep": "몸을 풀어 깊은 잠에 드는 데 도움이 되는 휴식이에요.",
     "reason.rating": "평점 {rating}점으로 만족도가 높은 프로그램이에요.",
+    "reason.fit": "오늘 컨디션에 무난하게 어울리는 곳이에요.",
     "tip.official": "운영 시간 · 요금은 바뀔 수 있어요. 가기 전에 공식 안내를 꼭 확인하세요.",
     "tip.long_move": "이동 거리가 길어요. 차 없이 간다면 코스 길이를 줄여 보세요.",
     "tip.short": "조건에 맞는 프로그램이 부족해 코스가 짧아졌어요. 예산이나 피하는 분류를 조금 풀어 보세요.",
@@ -136,7 +137,11 @@ def score(program: dict, req) -> tuple[float, list[tuple[str, dict]]] | None:
         reasons.append(("reason.sleep", {}))
 
     if not reasons:
-        reasons.append(("reason.rating", {"rating": str(program.get("rating"))}))
+        # 실제 데이터는 평점이 없어 '평점 None점' 이 되지 않게 다른 이유를 씁니다
+        if program.get("rating") is None:
+            reasons.append(("reason.fit", {}))
+        else:
+            reasons.append(("reason.rating", {"rating": str(program.get("rating"))}))
     return points, reasons
 
 
@@ -156,7 +161,8 @@ def make_course(programs: list[dict], req) -> dict:
         for p, points, reasons in scored:
             if any(p["id"] == q["id"] for q, _ in picked):
                 continue
-            if req.budget is not None and total + p["price"] > req.budget:
+            # 요금을 모르는 곳(None)은 예산 계산에서 빼고 고를 수 있게 둡니다
+            if req.budget is not None and total + (p.get("price") or 0) > req.budget:
                 continue
             adjusted = points
             if any(p["category"] == q["category"] for q, _ in picked):
@@ -168,7 +174,7 @@ def make_course(programs: list[dict], req) -> dict:
         if best is None:
             break
         picked.append(best)
-        total += best[0]["price"]
+        total += best[0].get("price") or 0
 
     picked.sort(key=lambda x: SLOT_ORDER.index(time_slot(x[0])))
     steps, moved = [], 0.0
@@ -191,6 +197,7 @@ def make_course(programs: list[dict], req) -> dict:
         "understood_codes": understood_codes,
         "steps": steps,
         "total_price": total,
+        "price_unknown": sum(1 for s in steps if s["program"].get("price") is None),
         "total_move_km": round(moved, 1),
         "tips": [say(c) for c in tip_codes],
         "tip_codes": tip_codes,
