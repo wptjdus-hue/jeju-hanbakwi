@@ -466,8 +466,8 @@
     {
       "source": "manual",
       "rating": null,
-      "image_url": null,
-      "image_credit": null,
+      "image_url": "https://jeju-hanbakwi-wellness.vercel.app/products/osotrue.png",
+      "image_credit": "사용자가 알려 준 제품 사진 (2026-12-04)",
       "intensity": "static",
       "social": "both",
       "benefits": [],
@@ -478,7 +478,7 @@
       "brand": "오쏘트루",
       "source_id": "MN-LINK-OSOTRUE",
       "title": "오쏘트루",
-      "overview": "사용자가 알려 준 판매 페이지예요. 제품 이름 · 가격 · 사진은 확인하지 못해서 비워 뒀어요. 판매 페이지에서 확인하세요.",
+      "overview": "사용자가 알려 준 판매 페이지예요. 제품 이름 · 가격 · 사진은 확인하지 못해서 비워 뒀어요. 판매 페이지에서 확인하세요. 사용자가 준 사진 속 제품은 강아지용 간식(오쏘트루 제주 브로콜리 바이트)이에요.",
       "buy_url": "https://smartstore.naver.com/osotrue/products/13201501435"
     },
     {
