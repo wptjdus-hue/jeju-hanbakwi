@@ -151,3 +151,12 @@ def test_real_seed_sql_replaces_samples_in_one_transaction():
     assert "'tourapi'" in sql and "hours, homepage" in sql
     assert "'한국관광공사 (Type1)'" in sql
     assert sql.count("insert into") == 3
+
+
+def test_tidy_hours_splits_run_together_lists():
+    from transform import tidy_hours
+
+    assert tidy_hours("- 하절기 08:00~16:00- 동절기 09:00~16:00※ 사전 예약") == "하절기 08:00~16:00\n동절기 09:00~16:00\n※ 사전 예약"
+    assert tidy_hours("[3월~9월]- 09:00~19:00[10월~2월]- 09:00~18:00") == "[3월~9월] 09:00~19:00\n[10월~2월] 09:00~18:00"
+    assert tidy_hours("10:00 - 18:00") == "10:00 - 18:00"        # 숫자 사이 '-' 는 그대로
+    assert tidy_hours("08:00 ~ 16:00 (라스트오더 15:30)") == "08:00 ~ 16:00 (라스트오더 15:30)"

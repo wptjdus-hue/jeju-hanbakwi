@@ -102,11 +102,22 @@ def credit(cpyrht: str | None) -> str:
     return f"한국관광공사 ({cpyrht})" if cpyrht else "한국관광공사"
 
 
+def tidy_hours(text: str) -> str:
+    """원본 운영 시간은 '- 하절기 08:00~16:00- 동절기 …※ 예약' 처럼 목록이 한 줄로 붙어 옵니다.
+    [계절] 머리 · '- ' 항목 · ※ 안내를 각각 한 줄로 나눕니다. ('10:00 - 18:00' 처럼 숫자 사이 '-' 는 그대로)"""
+    text = re.sub(r"(?<=\S)\s*(※|\[)", "\n\\1", text)      # ※ 안내 · [머리] 앞에서 줄바꿈
+    text = re.sub(r"\]\s*-?\s*", "] ", text)                # '[3월~9월]- 09:00' → '[3월~9월] 09:00'
+    text = re.sub(r"\s*-\s+(?=[^\d\s])", "\n", text)        # '16:00- 동절기' → 줄바꿈
+    text = re.sub(r"(?<=\d)-\s+(?=\d)", "\n", text)         # '19:00- 09:00' 처럼 숫자끼리 붙은 항목
+    lines = [re.sub(r"^-\s*", "", line).strip() for line in text.splitlines()]
+    return "\n".join(line for line in lines if line)
+
+
 def hours_text(*parts: tuple[str, str | None]) -> str:
     """('', '09:00~18:00'), ('쉬는 날', '월요일') → 두 줄. 빈 값은 뺍니다."""
     lines = []
     for label, value in parts:
-        value = clean(value)
+        value = tidy_hours(clean(value))
         if value:
             lines.append(f"{label}: {value}" if label else value)
     return "\n".join(lines)
