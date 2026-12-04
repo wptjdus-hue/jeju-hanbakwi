@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'api/api_client.dart';
+import 'controllers/cart_controller.dart';
 import 'controllers/course_controller.dart';
 import 'controllers/explore_controller.dart';
 import 'controllers/favorites_controller.dart';
@@ -20,12 +21,14 @@ class ShellController extends ChangeNotifier {
           (f) => api.listWellness(category: f['category'], season: f['season'], party: f['party'], intensity: f['intensity']),
         ),
         course = CourseController(api),
-        favorites = FavoritesController()..load();
+        favorites = FavoritesController()..load(),
+        cart = CartController()..load();
 
   final ExploreController explore;
   final FilteredListController<WellnessProgram> wellness;
   final CourseController course;
   final FavoritesController favorites; // 찜 (이 기기에만 저장)
+  final CartController cart; // 장바구니 (이 기기에만 저장)
   AppTab tab = AppTab.home;
 
   void go(AppTab next) {
@@ -51,6 +54,7 @@ class ShellController extends ChangeNotifier {
     wellness.dispose();
     course.dispose();
     favorites.dispose();
+    cart.dispose();
     super.dispose();
   }
 }

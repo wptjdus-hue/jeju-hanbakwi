@@ -13,6 +13,7 @@ import '../models/wellness.dart';
 import '../screens/stay_detail_screen.dart';
 import '../screens/wellness_detail_screen.dart';
 import '../theme.dart';
+import 'add_to_cart_button.dart';
 import 'badges.dart';
 import 'favorite_button.dart';
 import 'motion.dart';
@@ -307,9 +308,19 @@ class ProductCard extends StatelessWidget {
           ]),
           style: const TextStyle(fontSize: 12, color: AppColors.muted),
         ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: Text(s.price(p.price), style: const TextStyle(fontWeight: FontWeight.w700)),
+        Row(
+          children: [
+            AddToCartButton(id: p.sourceId, title: c?.title ?? p.title),
+            const SizedBox(width: 8),
+            // 좁은 카드 · 긴 언어에서도 넘치지 않게 가격이 먼저 줄어듭니다
+            Expanded(
+              child: Text(s.price(p.price),
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w700)),
+            ),
+          ],
         ),
       ],
     );

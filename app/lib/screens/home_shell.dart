@@ -4,6 +4,7 @@ import '../app_scope.dart';
 import '../i18n/i18n.dart';
 import '../theme.dart';
 import '../widgets/gyul_logo.dart';
+import 'cart_screen.dart';
 import 'favorites_screen.dart';
 import '../widgets/language_menu.dart';
 import '../widgets/motion.dart';
@@ -54,6 +55,21 @@ class HomeShell extends StatelessWidget {
           // 로고(멍하니 쉬는 귤) + 이름 — 웹 머리글과 같은 모양
           title: const GyulWordmark(),
           actions: [
+            ListenableBuilder(
+              listenable: AppScope.of(context).shell.cart,
+              builder: (context, _) {
+                final n = AppScope.of(context).shell.cart.count;
+                return IconButton(
+                  tooltip: n > 0 ? '${s.t('cart.open')} ($n)' : s.t('cart.open'),
+                  icon: Badge(
+                    isLabelVisible: n > 0,
+                    label: Text(n > 99 ? '99+' : '$n'),
+                    child: const Icon(Icons.shopping_basket_outlined),
+                  ),
+                  onPressed: () => CartScreen.open(context),
+                );
+              },
+            ),
             IconButton(
               tooltip: s.t('fav.open'),
               icon: const Icon(Icons.favorite_border),
