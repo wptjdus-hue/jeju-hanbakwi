@@ -18,3 +18,7 @@ Thumbs.db
 # 도구가 만드는 작업 폴더
 .omc/
 .claude/
+
+# 로컬에 내려받은 도구 · 미리 듣기 파일 (올리지 않음)
+dev/flutter/
+dev/sound-preview/
