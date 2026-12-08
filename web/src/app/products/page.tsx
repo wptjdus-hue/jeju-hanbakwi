@@ -9,10 +9,11 @@ import { useI18n } from "@/components/I18nProvider";
 import { ProductCard } from "@/components/ProductCard";
 import { Empty, Loading } from "@/components/States";
 import { TopicHeader } from "@/components/TopicHeader";
-import { btnPrimary, chip } from "@/components/ui";
-import { errorMessage, getWellnessMeta, listProducts } from "@/lib/api";
+import { btnOutline, btnPrimary, chip } from "@/components/ui";
+import { useProductPages } from "@/hooks/useProductPages";
+import { errorMessage, getWellnessMeta } from "@/lib/api";
 import { buildQuery } from "@/lib/format";
-import { BENEFITS, parseBenefit, type WellnessMeta, type WellnessProductList } from "@/lib/wellness";
+import { BENEFITS, parseBenefit, type WellnessMeta } from "@/lib/wellness";
 
 export default function ProductsPage() {
   return (
@@ -22,31 +23,19 @@ export default function ProductsPage() {
   );
 }
 
-type Result = { key: string; list?: WellnessProductList; error?: unknown };
-
 function ProductsBrowse() {
   const router = useRouter();
   const pathname = usePathname();
   const benefit = parseBenefit(useSearchParams().get("benefit"));
-  const key = benefit ?? "";
   const { t, label } = useI18n();
 
   const [meta, setMeta] = useState<WellnessMeta | null>(null);
-  const [result, setResult] = useState<Result | null>(null);
+  // 커서 페이지네이션: 처음 12개, '더 보기'로 next_cursor 다음부터 이어 받음
+  const pages = useProductPages({ benefit }, 12);
 
   useEffect(() => {
     getWellnessMeta().then(setMeta).catch(() => setMeta(null));
   }, []);
-
-  useEffect(() => {
-    let alive = true;
-    listProducts({ benefit })
-      .then((list) => alive && setResult({ key, list }))
-      .catch((e) => alive && setResult({ key, error: e ?? new Error() }));
-    return () => {
-      alive = false;
-    };
-  }, [benefit, key]);
 
   return (
     <div className="space-y-6">
@@ -75,23 +64,33 @@ function ProductsBrowse() {
         ))}
       </div>
 
-      {result?.key !== key ? (
+      {pages.loading ? (
         <Loading text={t("products.loading")} />
-      ) : result.error ? (
+      ) : pages.error ? (
         <p role="alert" className="flex items-start gap-2 rounded-card border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-          {errorMessage(result.error, t)}
+          {errorMessage(pages.error, t)}
         </p>
-      ) : !result.list?.items.length ? (
+      ) : !pages.items.length ? (
         <Empty title={t("products.empty")} hint={t("products.empty_hint")} />
       ) : (
         <>
-          <p className="text-sm text-muted">{t("products.total", { n: result.list.total })}</p>
+          <p className="text-sm text-muted">{t("products.shown", { n: pages.items.length })}</p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {result.list.items.map((product) => (
+            {pages.items.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
+          {pages.moreError ? (
+            <p role="alert" className="text-center text-sm text-red-700">{errorMessage(pages.moreError, t)}</p>
+          ) : null}
+          {pages.hasMore ? (
+            <div className="flex justify-center">
+              <button type="button" onClick={pages.loadMore} disabled={pages.loadingMore} className={btnOutline}>
+                {pages.loadingMore ? t("products.loading") : t("products.more")}
+              </button>
+            </div>
+          ) : null}
         </>
       )}
     </div>

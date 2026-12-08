@@ -4,10 +4,12 @@ import { buildQuery } from "./format";
 import type { BeautyKind, LivePlaceList, WellnessBeautyList } from "./beauty";
 import type { CareInfo, CareKind } from "./care";
 import type { ChatReply, ChatRequest, ChatUsage } from "./chat";
+import type { ProductInput } from "./admin";
 import type { Spot } from "./types";
 import type {
   Benefit,
   ProductKind,
+  WellnessProduct,
   WellnessProductList,
   Course,
   CourseRequest,
@@ -69,6 +71,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const code = typeof detail?.code === "string" ? detail.code : undefined;
     throw new ApiError(response.status, `요청을 처리하지 못했어요. (오류 ${response.status})`, code);
   }
+  if (response.status === 204) return undefined as T; // 지우기처럼 본문이 없는 응답
   return (await response.json()) as T;
 }
 
@@ -109,9 +112,34 @@ export function getStay(id: number | string): Promise<WellnessStayDetail> {
   return request<WellnessStayDetail>(`/wellness/stays/${encodeURIComponent(String(id))}`);
 }
 
-/** 집에서 이어 가는 웰니스 제품 (효과 · 종류로 거르기) */
-export function listProducts(params: { benefit?: Benefit | null; kind?: ProductKind | null } = {}): Promise<WellnessProductList> {
-  return request<WellnessProductList>(`/wellness/products${buildQuery({ ...params, size: 50 })}`);
+/** 집에서 이어 가는 웰니스 제품 (효과 · 종류 · 글자 검색). 커서 페이지네이션: 앞 응답의 next_cursor 를 cursor 로 */
+export function listProducts(
+  params: { benefit?: Benefit | null; kind?: ProductKind | null; q?: string | null; cursor?: number | null; limit?: number } = {},
+): Promise<WellnessProductList> {
+  return request<WellnessProductList>(`/wellness/products${buildQuery(params)}`);
+}
+
+// ---------- 관리자 (X-Admin-Token 머리글. 키는 관리자가 화면에 넣은 값이며 코드에 적지 않습니다) ----------
+const adminHeaders = (token: string) => ({ "X-Admin-Token": token });
+
+/** 관리자 키가 맞는지 확인 (틀리면 ApiError 401, 서버에 키가 없으면 503) */
+export function checkAdmin(token: string): Promise<{ ok: boolean }> {
+  return request<{ ok: boolean }>("/admin/check", { headers: adminHeaders(token) });
+}
+
+/** 제품 만들기 */
+export function createProduct(token: string, body: ProductInput): Promise<WellnessProduct> {
+  return request<WellnessProduct>("/admin/products", { method: "POST", headers: adminHeaders(token), body: JSON.stringify(body) });
+}
+
+/** 제품 고치기 (없으면 ApiError 404) */
+export function updateProduct(token: string, id: number, body: ProductInput): Promise<WellnessProduct> {
+  return request<WellnessProduct>(`/admin/products/${id}`, { method: "PUT", headers: adminHeaders(token), body: JSON.stringify(body) });
+}
+
+/** 제품 지우기 (없으면 ApiError 404) */
+export function deleteProduct(token: string, id: number): Promise<void> {
+  return request<void>(`/admin/products/${id}`, { method: "DELETE", headers: adminHeaders(token) });
 }
 
 /** 나에게 필요한 쉼 찾기 (몸 · 마음 · 관계 → 유형 + 혼자/함께 추천 + 제품). 답변은 서버에 저장되지 않습니다. */

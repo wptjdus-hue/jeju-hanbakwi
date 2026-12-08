@@ -417,7 +417,8 @@ export function safeMallUrl(url: string | null | undefined): string | null {
   }
 }
 
-export type WellnessProductList = { items: WellnessProduct[]; total: number; page: number; size: number };
+/** 커서 페이지네이션: next_cursor 를 다음 요청의 cursor 로 넘깁니다. null 이면 마지막 쪽 */
+export type WellnessProductList = { items: WellnessProduct[]; next_cursor: number | null; limit: number };
 
 export type ProductPick = { reason: string; reason_code?: string; reason_params?: Record<string, string>; product: WellnessProduct };
 

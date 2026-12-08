@@ -26,7 +26,7 @@ export default function CartPage() {
   useEffect(() => {
     if (!hasAny || state) return;
     let alive = true;
-    listProducts()
+    listProducts({ limit: 50 }) // 담은 제품을 id 로 찾으려고 최대치(50)를 한 번에
       .then((l) => alive && setState({ items: l.items }))
       .catch((e) => alive && setState({ error: e ?? new Error() }));
     return () => {
