@@ -18,13 +18,14 @@ class GeminiUnavailable(Exception):
     """Gemini 에 닿지 못했거나 오류 (잠시 뒤 다시)"""
 
 
-def ask_gemini(api_key: str, system: str, contents: list[dict]) -> tuple[str, int]:
-    """(답 글, 쓴 토큰 수). contents 는 [{"role": "user"|"model", "parts": [{"text": ...}]}, ...]"""
+def ask_gemini(api_key: str, system: str, contents: list[dict], *, temperature: float = 0.6, max_tokens: int = 800) -> tuple[str, int]:
+    """(답 글, 쓴 토큰 수). contents 는 [{"role": "user"|"model", "parts": [{"text": ...}]}, ...]
+    관리자 AI 처럼 정확해야 하고 답이 긴 곳은 temperature 를 낮추고 max_tokens 를 늘려 부릅니다."""
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{settings.gemini_model}:generateContent"
     body = {
         "system_instruction": {"parts": [{"text": system}]},
         "contents": contents,
-        "generationConfig": {"temperature": 0.6, "maxOutputTokens": 800, "responseMimeType": "application/json"},
+        "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens, "responseMimeType": "application/json"},
     }
     try:
         response = httpx.post(url, json=body, headers={"x-goog-api-key": api_key}, timeout=TIMEOUT_S)

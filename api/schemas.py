@@ -344,6 +344,38 @@ class ProductInput(BaseModel):
     image_url: str | None = Field(default=None, max_length=500, pattern=URL_PATTERN)
 
 
+# ---------- 관리자: AI 에게 시키기 (POST /admin/ai/plan · /admin/ai/apply) ----------
+MAX_AI_ACTIONS = 10  # 한 번에 너무 많이 바꾸지 않게
+
+
+class AdminAiRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=500)
+
+
+class AiAction(BaseModel):
+    op: Literal["create", "update", "delete"]
+    id: int | None = None          # update · delete 의 제품 번호 (create 는 None)
+    title: str = ""                # 화면에 보여 줄 이름 (지울 때는 지금 이름)
+    product: ProductInput | None = None  # create · update 의 바뀐 뒤 전체 값 (delete 는 None)
+    reason: str = Field(default="", max_length=200)
+
+
+class AdminAiPlan(BaseModel):
+    summary: str
+    actions: list[AiAction]
+
+
+class AdminAiApply(BaseModel):
+    actions: list[AiAction] = Field(min_length=1, max_length=MAX_AI_ACTIONS)
+
+
+class AdminAiResult(BaseModel):
+    created: int
+    updated: int
+    deleted: int
+    skipped: int
+
+
 # ---------- 마음 돌봄 (GET /care) ----------
 CareKind = Literal["mental", "addiction", "youth"]
 

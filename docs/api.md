@@ -82,6 +82,8 @@
 | POST | `/admin/products` | 관리자 | 제품 만들기 |
 | PUT | `/admin/products/{id}` | 관리자 | 제품 고치기 (없으면 404) |
 | DELETE | `/admin/products/{id}` | 관리자 | 제품 지우기 (없으면 404) |
+| POST | `/admin/ai/plan` | 관리자 | AI(Gemini)에게 시킬 일을 말하면 제품 변경안을 만들어 줌 (저장 안 함) |
+| POST | `/admin/ai/apply` | 관리자 | 미리 본 AI 변경안을 한 번에 적용 |
 | GET | `/wellness/beauty` | - | 뷰티 · 스파 (온천 · 스파 · 스파 숙소) |
 | GET | `/wellness/beauty/live` | - | 지도에서 찾은 제주 에스테틱 · 피부관리 (카카오맵 실시간 검색, 저장 안 함) |
 | POST | `/wellness/needs` | - | 나에게 필요한 쉼 찾기 (저장 안 함) |
@@ -372,6 +374,36 @@
 - `PUT /admin/products/{id}` 같은 본문 → 고친 WellnessProduct. 없으면 `404` `{ "detail": "제품을 찾을 수 없습니다." }`
 - `DELETE /admin/products/{id}` → `204`. 없으면 `404`.
 - 샘플 모드(DB 없이 도는 서버)에서는 고친 내용을 서버가 켜져 있는 동안만 기억합니다. 다시 켜면 처음 샘플로 돌아갑니다.
+
+### 관리자: AI 에게 시키기 (`/admin/ai`)
+
+사람이 칸을 채우는 대신, 관리자가 할 일을 글로 쓰면 AI(Gemini, 서버 키 `GEMINI_API_KEY`)가 제품 목록을 보고 변경안을 만듭니다.
+**미리보기 → 적용** 두 단계라서, 관리자가 '적용'을 누르기 전에는 아무것도 바뀌지 않습니다. 두 주소 모두 `X-Admin-Token` 이 필요합니다.
+
+`POST /admin/ai/plan` 요청: `{ "message": "제주 당근주스 15000원 추가하고, 차 종류 가격 모르는 것 정리해줘" }` (1~500자)
+
+```json
+{
+  "summary": "당근주스를 새로 만들고, 가격을 모르는 차 1개에 가격을 넣어요.",
+  "actions": [
+    { "op": "create", "id": null, "title": "제주 당근주스", "product": ProductInput, "reason": "요청한 새 제품" },
+    { "op": "update", "id": 21, "title": "제주 유기농 녹차", "product": ProductInput, "reason": "가격 모름 → 12000원" },
+    { "op": "delete", "id": 30, "title": "중복된 제품", "product": null, "reason": "같은 제품이 두 번 있음" }
+  ]
+}
+```
+
+- `op`: `create` · `update` · `delete`. `update` 의 `product` 는 고친 뒤의 전체 값(바뀌지 않은 칸은 지금 값 그대로).
+- 서버가 AI 답을 검사합니다: 없는 제품 번호, 규칙(ProductInput)에 맞지 않는 값은 버리고, 변경은 한 번에 10개까지. 할 일이 없으면 `actions: []`.
+- 오류(`{ "detail": { "code": "...", "message": "..." } }`): `503` `no_server_key`(서버에 Gemini 키 없음) · `server_key_error`, `502` `ai_error`(AI 가 답하지 못함).
+
+`POST /admin/ai/apply` 요청: `{ "actions": [ 위 plan 의 actions 그대로(관리자가 뺀 것은 빼고) ] }` (1~10개)
+
+```json
+{ "created": 1, "updated": 1, "deleted": 0, "skipped": 0 }
+```
+
+- 본문을 다시 ProductInput 규칙으로 검사합니다(틀리면 `422`). 그 사이 지워진 제품은 `skipped` 로 셉니다.
 
 ### GET /wellness/{id} · GET /wellness/stays/{id}
 
