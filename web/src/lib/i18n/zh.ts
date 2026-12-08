@@ -511,7 +511,7 @@ export const zh: Dict = {
   "rest.sound.hint": "声音由浏览器实时生成，不是录音。如果听不到，请检查设备音量以及浏览器标签页是否静音。",
   "rest.sound.wave": "小溪",
   "rest.sound.wind": "林间鸟鸣",
-  "rest.sound.rain": "水滴",
+  "rest.sound.rain": "雨声",
   "rest.sound.off": "关闭",
   "rest.sound.volume": "音量",
   "rest.sound.unsupported": "此浏览器无法播放声音。",

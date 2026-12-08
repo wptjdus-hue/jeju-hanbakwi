@@ -1,4 +1,4 @@
-// 귤멍 모드 효과음: 귤 까기 '사각' · 숨 고르기 '스-으 · 후-우'. (제주 소리 · 물방울은 sound.ts)
+// 귤멍 모드 효과음: 귤 까기 '사각' · 숨 고르기 '스-으 · 후-우'. (제주 소리 · 빗소리는 sound.ts)
 // 녹음 파일 없이 계산으로 만듭니다 → 저작권 걱정 없고 내려받을 파일도 없습니다. 앱 effects.dart 와 같은 방법.
 // 모두 순수 함수라 화면 없이 시험합니다. 트는 일은 hooks/useEffectSound.ts.
 import { BREATH_CYCLE, BREATH_IN } from "./rest";
@@ -44,9 +44,9 @@ export function makePeelSound(kind: PeelKind, sampleRate: number, random: Random
   return fitLevel(out, 0.25);
 }
 
-/** 숨소리 높이 (Hz): 들숨 끝에 가장 높고, 날숨 끝에 가장 낮음. 휴대폰 스피커도 들리는 높이(솔 → 레) */
-export const BREATH_LOW = 196;
-export const BREATH_HIGH = 294;
+/** 숨소리 높이 (Hz): 들숨 끝에 가장 높고, 날숨 끝에 가장 낮음. 아주 조금만(미 → 라) 움직여 잔잔하게 */
+export const BREATH_LOW = 165;
+export const BREATH_HIGH = 220;
 
 /**
  * 숨 한 번(10초) 안에서 t 초일 때 소리 높이와 크기 (rest.ts 의 박자: 4초 들이쉬고 6초 내쉬기).
@@ -62,18 +62,24 @@ export function breathCurve(t: number): { pitch: number; level: number } {
 
 /**
  * 숨 고르기 한 바퀴(10초) 소리 (-1 ~ 1). 숨 박자에 맞춰 되풀이해 틉니다.
- * 부드러운 소리(사인파 + 옅은 한 옥타브 위) 와 숨결 같은 '스-' 바람 소리를 같은 크기 곡선으로 섞습니다.
+ * 처음엔 '삐-' 하는 음이 커서 또렷했는데, 사용자가 더 잔잔하게 해 달라고 해서(2026-12-08) 바람 같은 숨결이 중심이 되게 바꿈:
+ *   숨결 — 들이쉴수록 밝은 '스-'(300~1600Hz), 내쉴수록 어두운 '후-'(150~500Hz) 로 천천히 바뀜
+ *   음   — 아주 옅은 낮은 사인파 하나 (배경처럼)
+ *   크기 — 곡선을 1.5 제곱해 시작 · 끝이 더 살며시, 전체도 작게(평균 0.07)
  */
-export function makeBreathLoop(sampleRate: number, random: Random = Math.random, target = 0.12): Float32Array {
+export function makeBreathLoop(sampleRate: number, random: Random = Math.random, target = 0.07): Float32Array {
   const n = BREATH_CYCLE * sampleRate;
-  const air = biquad(biquad(whiteNoise(n, random), "lowpass", 1400, sampleRate), "highpass", 300, sampleRate);
+  const white = whiteNoise(n, random);
+  // 평균 크기를 1 로 맞춤 (최고 크기 제한 없이)
+  const dark = fitLevel(biquad(biquad(white, "lowpass", 500, sampleRate), "highpass", 150, sampleRate), 1, 100);
+  const bright = fitLevel(biquad(biquad(white, "lowpass", 1600, sampleRate), "highpass", 300, sampleRate), 1, 100);
   const out = new Float32Array(n);
   let phase = 0;
   for (let i = 0; i < n; i++) {
     const { pitch, level } = breathCurve(i / sampleRate);
     phase += (2 * Math.PI * pitch) / sampleRate;
-    const tone = Math.sin(phase) + 0.2 * Math.sin(2 * phase);
-    out[i] = (tone * 0.8 + air[i] * 0.6) * level;
+    const air = dark[i] * (1 - level) + bright[i] * level;
+    out[i] = (air * 0.7 + Math.sin(phase) * 0.3) * level ** 1.5;
   }
   return fitLevel(out, target);
 }

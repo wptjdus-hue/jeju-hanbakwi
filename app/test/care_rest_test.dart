@@ -119,14 +119,17 @@ void main() {
       return math.sqrt(s / (to - from));
     }
 
-    test('시냇물은 끊이지 않고(0.25초마다 소리가 있음), 물방울은 똑 사이가 조용하다 (웹과 같음)', () {
+    test('시냇물 · 빗소리는 끊이지 않고(0.25초마다 소리가 있음), 빗소리는 잔잔하다 (웹과 같음)', () {
       List<double> parts(Float64List x, double seconds) {
         final len = (seconds * 8000).floor();
         return [for (var k = 0; k < x.length ~/ len; k++) rmsOf(x, k * len, (k + 1) * len)];
       }
 
       expect(parts(makeLoop(SoundKind.wave, sampleRate: 8000, random: math.Random(4)), 0.25).reduce(math.min), greaterThan(0.02));
-      expect(parts(makeLoop(SoundKind.rain, sampleRate: 8000, random: math.Random(4)), 0.1).reduce(math.min), lessThan(0.01));
+      final rain = parts(makeLoop(SoundKind.rain, sampleRate: 8000, random: math.Random(4)), 0.25);
+      expect(rain.reduce(math.min), greaterThan(0.02));
+      // 0.25초 조각들의 크기가 고름: 가장 큰 조각도 평균의 2배를 넘지 않음
+      expect(rain.reduce(math.max), lessThan(rain.reduce((a, b) => a + b) / rain.length * 2));
     });
 
     test('새소리 · 물방울(addTone)은 정한 자리에만, 천천히 오가는 값은 범위 안 · 끝이 처음과 이어짐', () {

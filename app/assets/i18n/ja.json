@@ -480,7 +480,7 @@
  "rest.sound.hint": "録音ではなくブラウザーが作る音です。聞こえないときは、端末の音量とブラウザーのタブがミュートになっていないか確認してください。",
  "rest.sound.wave": "小川",
  "rest.sound.wind": "森の小鳥",
- "rest.sound.rain": "しずく",
+ "rest.sound.rain": "雨音",
  "rest.sound.off": "オフ",
  "rest.sound.volume": "音量",
  "rest.sound.unsupported": "このブラウザーでは音を出せません。",

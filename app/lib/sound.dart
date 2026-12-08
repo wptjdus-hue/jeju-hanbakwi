@@ -1,11 +1,12 @@
 // 제주 소리: 녹음 파일 없이 앱이 소리를 직접 만듭니다 → 저작권 걱정 없고 파일도 필요 없습니다. (웹 lib/sound.ts 와 같은 방법)
 //   시냇물(wave) 작은 물거품 '보글' 수십 개가 끊임없이(많아졌다 적어졌다) + 아주 옅은 '졸졸' 소리
 //   숲(wind)     나뭇잎 스치는 '사락사락'(바람이 불었다 잦아듦) + 이따금 새소리('짹짹' · '삐-요')
-//   물방울(rain) 짧게 위로 휘는 '똑' 이 0.55~1.1초마다 하나씩 (수도꼭지에서 떨어지듯) + 작은 울림(메아리)
+//   빗소리(rain) 고르게 내리는 옅은 '쏴-' + 작은 빗방울 '톡톡'(1초에 70개쯤) + 이따금 가까운 '톡'
+//               (사용자: '물방울'(0.55~1.1초마다 똑)을 잔잔한 빗소리로 바꿔 달라고 함 → 2026-12-08)
 // 잡음을 거른 '쏴아' 소리는 바람처럼 들려서, 물 소리는 물거품 · 물방울 소리를 하나하나 만들어 쌓습니다.
 // 종류 이름(wave · wind · rain)은 그대로 두고, 화면 이름만 사전에서 바꿉니다.
 // 휴대폰 스피커는 아주 낮은 소리를 거의 못 내서, 모두 들리는 높이(140Hz 이상)로 만듭니다.
-// 한 바퀴(시냇물 12초 · 숲 14초 · 물방울 8초)를 미리 만들어 WAV 로 되풀이해 틉니다.
+// 한 바퀴(시냇물 12초 · 숲 14초 · 빗소리 12초)를 미리 만들어 WAV 로 되풀이해 틉니다.
 // 모두 순수 함수라 test/care_rest_test.dart 에서 시험합니다. 트는 일은 controllers/sound_controller.dart.
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -16,7 +17,7 @@ enum SoundKind { wave, wind, rain }
 int loopSeconds(SoundKind kind) => switch (kind) {
       SoundKind.wave => 12,
       SoundKind.wind => 14,
-      SoundKind.rain => 8,
+      SoundKind.rain => 12,
     };
 
 /// -1 ~ 1 사이의 하얀 잡음
@@ -146,15 +147,6 @@ void addDrop(Float64List out, int sampleRate, double at, double pitch, double ga
   }
 }
 
-/// 물방울 '똑' 과 동굴 같은 작은 울림 두 번 (멀리서 떨어지는 작은 방울은 작게)
-void _drop(Float64List out, int sampleRate, double at, math.Random rnd) {
-  final pitch = 600 + rnd.nextDouble() * 500; // 600~1100Hz 에서 시작해 1500~2750Hz 까지 올라감
-  final gain = rnd.nextDouble() < 0.2 ? 0.35 : 0.8 + rnd.nextDouble() * 0.2;
-  for (final (delay, echo) in const [(0.0, 1.0), (0.11, 0.22), (0.23, 0.08)]) {
-    addDrop(out, sampleRate, at + delay, pitch, gain * echo, rnd);
-  }
-}
-
 /// 크기 맞추기: 평균 크기를 [target] 에 맞추되, 가장 큰 값이 [peak] 를 넘지 않게 (드문드문 나는 소리가 찢어지지 않게)
 Float64List fitLevel(Float64List x, double target, {double peak = 0.9}) {
   var sum = 0.0, max = 0.0;
@@ -185,10 +177,17 @@ Float64List makeLoop(SoundKind kind, {int sampleRate = 22050, math.Random? rando
   final n = seconds * sampleRate;
   switch (kind) {
     case SoundKind.rain:
-      // 물방울: 0.55~1.1초마다 '똑' (마지막 방울의 울림이 끝을 넘지 않게)
-      final out = Float64List(n);
-      for (var t = 0.2 + rnd.nextDouble() * 0.4; t < seconds - 0.4; t += 0.55 + rnd.nextDouble() * 0.55) {
-        _drop(out, sampleRate, t, rnd);
+      // 잔잔한 빗소리: 밝게 거른 옅은 '쏴-'(4초쯤마다 아주 조금 세졌다 약해짐) 위에
+      // 작은 빗방울 '톡'(addDrop 을 높고 아주 작게) 1초에 70개쯤, 그중 5% 는 가까이 떨어지는 조금 큰 '톡'
+      final hiss = _noiseBed(n, sampleRate, 6000, 800, rnd);
+      final swell = smoothNoise(n, sampleRate * 4.0, 0.8, 1, rnd);
+      final out = Float64List.fromList([for (var i = 0; i < n; i++) hiss[i] * swell[i] * 0.1]);
+      var t = rnd.nextDouble() * 0.02;
+      while (t < seconds - 0.12) {
+        final near = rnd.nextDouble() < 0.05;
+        final pitch = near ? 1300 + rnd.nextDouble() * 500 : 2000 + rnd.nextDouble() * 1600;
+        addDrop(out, sampleRate, t, pitch, near ? 0.16 + rnd.nextDouble() * 0.06 : 0.04 + rnd.nextDouble() * 0.08, rnd);
+        t += -math.log(1 - rnd.nextDouble() * 0.999) / 70;
       }
       return fitLevel(out, 0.42);
     case SoundKind.wind:

@@ -511,7 +511,7 @@ export const ko = {
   "rest.sound.hint": "녹음이 아니라 브라우저가 직접 만드는 소리예요. 들리지 않으면 기기 소리 크기와 브라우저 탭의 음소거를 확인해 주세요.",
   "rest.sound.wave": "시냇물",
   "rest.sound.wind": "숲 새소리",
-  "rest.sound.rain": "물방울",
+  "rest.sound.rain": "빗소리",
   "rest.sound.off": "끄기",
   "rest.sound.volume": "소리 크기",
   "rest.sound.unsupported": "이 브라우저에서는 소리를 낼 수 없어요.",

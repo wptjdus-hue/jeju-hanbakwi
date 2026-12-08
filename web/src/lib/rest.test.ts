@@ -60,7 +60,7 @@ describe("제주 소리 (잡음 만들기)", () => {
     return Math.sqrt(s / (to - from));
   };
 
-  it("한 바퀴 소리: 길이 · -1~1 안 · 들을 만한 크기 (시냇물 · 숲 · 물방울)", () => {
+  it("한 바퀴 소리: 길이 · -1~1 안 · 들을 만한 크기 (시냇물 · 숲 · 빗소리)", () => {
     for (const kind of ["wave", "wind", "rain"] as const) {
       const loop = makeLoop(kind, 8000, seeded());
       expect(loop.length).toBe(LOOP_SECONDS[kind] * 8000);
@@ -77,13 +77,16 @@ describe("제주 소리 (잡음 만들기)", () => {
     }
   });
 
-  it("시냇물은 끊이지 않고(0.25초마다 소리가 있음), 물방울은 '똑' 사이가 조용함", () => {
+  it("시냇물 · 빗소리는 끊이지 않고(0.25초마다 소리가 있음), 빗소리는 잔잔함(큰 소리가 드묾)", () => {
     const parts = (x: Float32Array, seconds: number) => {
       const len = Math.floor(seconds * 8000);
       return Array.from({ length: Math.floor(x.length / len) }, (_, k) => rms(x, k * len, (k + 1) * len));
     };
     expect(Math.min(...parts(makeLoop("wave", 8000, seeded()), 0.25))).toBeGreaterThan(0.02);
-    expect(Math.min(...parts(makeLoop("rain", 8000, seeded()), 0.1))).toBeLessThan(0.01);
+    const rain = parts(makeLoop("rain", 8000, seeded()), 0.25);
+    expect(Math.min(...rain)).toBeGreaterThan(0.02);
+    // 0.25초 조각들의 크기가 고름: 가장 큰 조각도 평균의 2배를 넘지 않음 (쏟아지거나 뚝 끊기지 않음)
+    expect(Math.max(...rain)).toBeLessThan((rain.reduce((a, b) => a + b, 0) / rain.length) * 2);
   });
 
   it("천천히 오가는 값은 범위 안이고, 끝이 처음과 이어짐", () => {

@@ -60,10 +60,11 @@ type Playing = { stop: () => void };
 // 한 바퀴를 미리 만들어 되풀이합니다. 모두 순수 함수라 화면 없이 시험합니다.
 //   시냇물(wave) 작은 물거품 '보글' 수십 개가 끊임없이(많아졌다 적어졌다) + 아주 옅은 '졸졸' 소리
 //   숲(wind)     나뭇잎 스치는 '사락사락'(바람이 불었다 잦아듦) + 이따금 새소리('짹짹' · '삐-요')
-//   물방울(rain) 짧게 위로 휘는 '똑' 이 0.55~1.1초마다 하나씩 (수도꼭지에서 떨어지듯) + 작은 울림(메아리)
+//   빗소리(rain) 고르게 내리는 옅은 '쏴-' + 작은 빗방울 '톡톡'(1초에 70개쯤) + 이따금 가까운 '톡'
+//               (사용자: '물방울'(0.55~1.1초마다 똑)을 잔잔한 빗소리로 바꿔 달라고 함 → 2026-12-08)
 // (잡음을 거른 '쏴아' 소리는 바람처럼 들려서, 물 소리는 물거품 · 물방울 소리를 하나하나 만들어 쌓습니다)
 // 종류 이름(wave · wind · rain)은 저장 · 시험에서 쓰므로 그대로 두고, 화면 이름만 사전에서 바꿉니다.
-export const LOOP_SECONDS: Record<SoundKind, number> = { wave: 12, wind: 14, rain: 8 };
+export const LOOP_SECONDS: Record<SoundKind, number> = { wave: 12, wind: 14, rain: 12 };
 
 type Random = () => number;
 
@@ -111,7 +112,7 @@ export function smoothNoise(n: number, every: number, min: number, max: number, 
   return out;
 }
 
-/** 휘는 높이의 짧은 소리를 out 의 at 초에 더합니다 (새소리 · 물방울). 부드럽게 커졌다 작아짐 */
+/** 휘는 높이의 짧은 소리를 out 의 at 초에 더합니다 (새소리 · 물거품). 부드럽게 커졌다 작아짐 */
 export function addTone(out: Float32Array, sampleRate: number, at: number, seconds: number, from: number, to: number, gain: number, decay = false) {
   const start = Math.floor(at * sampleRate);
   const len = Math.floor(seconds * sampleRate);
@@ -171,15 +172,6 @@ export function addDrop(out: Float32Array, sampleRate: number, at: number, pitch
   }
 }
 
-/** 물방울 '똑' 과 동굴 같은 작은 울림 두 번 (멀리서 떨어지는 작은 방울은 작게) */
-function drop(out: Float32Array, sampleRate: number, at: number, random: Random) {
-  const pitch = 600 + random() * 500; // 600~1100Hz 에서 시작해 1500~2750Hz 까지 올라감
-  const gain = random() < 0.2 ? 0.35 : 0.8 + random() * 0.2;
-  for (const [delay, echo] of [[0, 1], [0.11, 0.22], [0.23, 0.08]]) {
-    addDrop(out, sampleRate, at + delay, pitch, gain * echo, random);
-  }
-}
-
 /** 크기 맞추기: 평균 크기를 target 에 맞추되, 가장 큰 값이 peak 를 넘지 않게 (드문드문 나는 소리가 찢어지지 않게) */
 export function fitLevel(x: Float32Array, target: number, peak = 0.9): Float32Array {
   let sum = 0, max = 0;
@@ -211,9 +203,16 @@ export function makeLoop(kind: SoundKind, sampleRate: number, random: Random = M
   const seconds = LOOP_SECONDS[kind];
   const n = seconds * sampleRate;
   if (kind === "rain") {
-    // 물방울: 0.55~1.1초마다 '똑' (마지막 방울의 울림이 끝을 넘지 않게)
-    const out = new Float32Array(n);
-    for (let t = 0.2 + random() * 0.4; t < seconds - 0.4; t += 0.55 + random() * 0.55) drop(out, sampleRate, t, random);
+    // 잔잔한 빗소리: 밝게 거른 옅은 '쏴-'(4초쯤마다 아주 조금 세졌다 약해짐) 위에
+    // 작은 빗방울 '톡'(addDrop 을 높고 아주 작게) 1초에 70개쯤, 그중 5% 는 가까이 떨어지는 조금 큰 '톡'
+    const hiss = noiseBed(n, sampleRate, 6000, 800, random);
+    const swell = smoothNoise(n, sampleRate * 4, 0.8, 1, random);
+    const out = hiss.map((v, i) => v * swell[i] * 0.1);
+    for (let t = random() * 0.02; t < seconds - 0.12; t += -Math.log(1 - random() * 0.999) / 70) {
+      const near = random() < 0.05;
+      const pitch = near ? 1300 + random() * 500 : 2000 + random() * 1600;
+      addDrop(out, sampleRate, t, pitch, near ? 0.16 + random() * 0.06 : 0.04 + random() * 0.08, random);
+    }
     return fitLevel(out, target);
   }
 
