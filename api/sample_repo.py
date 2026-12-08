@@ -46,6 +46,9 @@ class SampleRepo:
     chat_usage: list[dict] = []
     # 관리자가 고친 제품도 같은 까닭으로 클래스에 둡니다 (서버를 다시 켜면 처음 샘플로 돌아감)
     saved_products: dict[str, list[dict]] = {}
+    # 로그인한 사람의 찜 · 장바구니 (user_id → 값). 위와 같은 까닭으로 클래스에 둡니다
+    user_favorites: dict[str, list[str]] = {}
+    user_cart: dict[str, dict[str, int]] = {}
 
     def __init__(self, mode: str | None = None):
         mode = settings.wellness_data if mode is None else mode
@@ -129,6 +132,28 @@ class SampleRepo:
 
     def add_chat_usage(self, client_id, ip_hash, key_source, tokens=0):
         self.chat_usage.append({"client_id": client_id, "ip_hash": ip_hash, "key_source": key_source, "tokens": tokens})
+
+    # ---------- 로그인한 사람의 찜 · 장바구니 ----------
+    # 샘플 모드는 로그인을 확인할 Supabase 가 없어 주소가 503 이므로, 실제로는 테스트(가짜 DB)에서만 씁니다.
+    def list_user_favorites(self, user_id):
+        return list(self.user_favorites.get(user_id, []))
+
+    def add_user_favorites(self, user_id, keys):
+        saved = self.user_favorites.setdefault(user_id, [])
+        saved.extend(k for k in keys if k not in saved)
+
+    def remove_user_favorite(self, user_id, key):
+        if key in self.user_favorites.get(user_id, []):
+            self.user_favorites[user_id].remove(key)
+
+    def get_user_cart(self, user_id):
+        return dict(self.user_cart.get(user_id, {}))
+
+    def upsert_user_cart(self, user_id, lines):
+        self.user_cart.setdefault(user_id, {}).update(lines)
+
+    def remove_user_cart_item(self, user_id, product_id):
+        self.user_cart.get(user_id, {}).pop(product_id, None)
 
     # ---------- 뷰티 · 스파 ----------
     def list_beauty(self, kind=None, party=None, page=1, size=20):

@@ -1,8 +1,8 @@
 """주고받는 자료의 모양. docs/api.md 와 같아야 합니다."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 
 class Spot(BaseModel):
@@ -507,3 +507,36 @@ class ChatResponse(BaseModel):
     hotlines: list[CareHotline] = []   # 위기 표현일 때만
     source: Literal["ai", "care"]      # ai = AI 답, care = AI 없이 바로 상담 안내
     usage: ChatUsage
+
+
+# ---------- 로그인한 사람: 찜 · 장바구니 (routers/me.py) ----------
+# 찜 key 는 "종류:id" (화면의 브라우저 저장과 같은 모양). 종류는 web/src/lib/favorites.ts 의 FAVORITE_KINDS 와 같습니다.
+FAVORITE_KEY_PATTERN = r"^(program|stay|place|beauty|spot):.{1,64}$"
+MAX_FAVORITES = 300     # 한 사람당 찜 개수 상한 (끝없이 쌓아 DB 를 채우지 못하게)
+MAX_CART_LINES = 100    # 한 사람당 장바구니 줄 수 상한
+MAX_QTY = 99            # 한 제품 수량 상한 (web/src/lib/cart.ts 의 MAX_QTY 와 같음)
+
+
+class User(BaseModel):
+    """토큰을 Supabase 에 확인받아 얻은 사람. 화면이 보낸 사용자 ID 는 쓰지 않습니다."""
+    id: str
+    email: str | None = None
+
+
+class Saves(BaseModel):
+    favorites: list[str] = []           # 먼저 찜한 것이 앞
+    cart: dict[str, int] = {}           # 제품 source_id → 수량
+
+
+FavoriteKey = Annotated[str, StringConstraints(pattern=FAVORITE_KEY_PATTERN)]
+ProductId = Annotated[str, StringConstraints(min_length=1, max_length=64)]
+
+
+class SavesMerge(BaseModel):
+    """로그인 전 브라우저에 모은 것. 모양이 틀린 칸이 하나라도 있으면 422."""
+    favorites: list[FavoriteKey] = Field(default=[], max_length=MAX_FAVORITES)
+    cart: dict[ProductId, Annotated[int, Field(ge=1, le=MAX_QTY)]] = Field(default={}, max_length=MAX_CART_LINES)
+
+
+class CartQty(BaseModel):
+    qty: int = Field(ge=0, le=MAX_QTY)  # 0 이면 장바구니에서 뺌

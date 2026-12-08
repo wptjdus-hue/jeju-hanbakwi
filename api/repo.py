@@ -18,8 +18,12 @@
   list_beauty(kind, party, page, size) → (뷰티 · 스파 가게, 전체 개수)
   count_free_chats(client_id, ip_hash) → 서버 키로 답한 횟수 (그 기기 또는 그 IP)
   add_chat_usage(client_id, ip_hash, key_source, tokens) → 한 줄 적기
+  로그인한 사람의 찜 · 장바구니 (모두 user_id 조건이 붙습니다):
+  list_user_favorites(user_id) → ["stay:3", ...] 먼저 찜한 순 / add_user_favorites(user_id, keys) / remove_user_favorite(user_id, key)
+  get_user_cart(user_id) → {source_id: 수량} / upsert_user_cart(user_id, {source_id: 수량}) / remove_user_cart_item(user_id, product_id)
 """
 
+from datetime import datetime, timezone
 from functools import lru_cache
 
 from supabase import Client, create_client
@@ -151,6 +155,32 @@ class SupabaseRepo:
         self.db.table("chat_usage").insert(
             {"client_id": client_id, "ip_hash": ip_hash, "key_source": key_source, "tokens": tokens}
         ).execute()
+
+    # ---------- 로그인한 사람의 찜 · 장바구니 ----------
+    # 서버는 비밀 키로 접속해 RLS 를 건너뜁니다. 그래서 모든 질의에 user_id 조건을 직접 붙입니다.
+    def list_user_favorites(self, user_id: str) -> list[str]:
+        rows = self.db.table("user_favorites").select("item_key").eq("user_id", user_id).order("id").execute().data
+        return [r["item_key"] for r in rows]
+
+    def add_user_favorites(self, user_id: str, keys: list[str]) -> None:
+        rows = [{"user_id": user_id, "item_key": k} for k in keys]
+        # 이미 찜한 것은 건너뜁니다 (같은 요청이 두 번 와도 오류 없이)
+        self.db.table("user_favorites").upsert(rows, on_conflict="user_id,item_key", ignore_duplicates=True).execute()
+
+    def remove_user_favorite(self, user_id: str, key: str) -> None:
+        self.db.table("user_favorites").delete().eq("user_id", user_id).eq("item_key", key).execute()
+
+    def get_user_cart(self, user_id: str) -> dict[str, int]:
+        rows = self.db.table("user_cart").select("product_id,qty").eq("user_id", user_id).order("updated_at").execute().data
+        return {r["product_id"]: r["qty"] for r in rows}
+
+    def upsert_user_cart(self, user_id: str, lines: dict[str, int]) -> None:
+        now = datetime.now(timezone.utc).isoformat()
+        rows = [{"user_id": user_id, "product_id": pid, "qty": qty, "updated_at": now} for pid, qty in lines.items()]
+        self.db.table("user_cart").upsert(rows, on_conflict="user_id,product_id").execute()
+
+    def remove_user_cart_item(self, user_id: str, product_id: str) -> None:
+        self.db.table("user_cart").delete().eq("user_id", user_id).eq("product_id", product_id).execute()
 
     # ---------- 뷰티 · 스파 ----------
     def list_beauty(self, kind=None, party=None, page=1, size=20):

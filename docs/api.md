@@ -65,12 +65,11 @@
 | GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
 | POST | `/agent/plan` | - | AI 일정 짜기 |
 | GET | `/me` | 필요 | 로그인한 사용자 |
-| GET | `/me/favorites` | 필요 | 찜한 관광지 목록 |
-| POST | `/me/favorites` | 필요 | 찜 추가 |
-| DELETE | `/me/favorites/{spot_id}` | 필요 | 찜 삭제 |
-| GET | `/me/trips` | 필요 | 저장한 일정 목록 |
-| POST | `/me/trips` | 필요 | 일정 저장 |
-| DELETE | `/me/trips/{id}` | 필요 | 일정 삭제 |
+| GET | `/me/saves` | 필요 | 내 찜 + 장바구니 한 번에 |
+| POST | `/me/saves/merge` | 필요 | 로그인 전 브라우저에 모은 찜 · 장바구니를 계정에 합치기 |
+| PUT | `/me/favorites/{key}` | 필요 | 찜 추가 (`key` 예: `stay:3`) |
+| DELETE | `/me/favorites/{key}` | 필요 | 찜 빼기 |
+| PUT | `/me/cart/{product_id}` | 필요 | 장바구니 수량 정하기 (0 이면 빼기) |
 | GET | `/wellness/meta` | - | 웰니스 주제 요약 · 선택지 · 안내 글 |
 | GET | `/wellness` | - | 웰니스 체험 프로그램 목록 |
 | GET | `/wellness/{id}` | - | 프로그램 하나 (숫자만, 없으면 404) |
@@ -191,17 +190,26 @@
 { "id": "사용자 UUID", "email": "user@example.com" }
 ```
 
-### 찜
+- 서버에 DB(Supabase)가 연결돼 있지 않으면(샘플 모드) 로그인 주소는 모두 `503` 입니다. 화면은 이때 브라우저 저장으로 계속 동작합니다.
 
-- `GET /me/favorites` → `[ Spot, ... ]` (최근에 찜한 순)
-- `POST /me/favorites` 요청 `{ "spot_id": 12 }` → `201` `{ "spot_id": 12 }` (이미 찜했어도 201, 없는 관광지면 404)
-- `DELETE /me/favorites/12` → `204` (본문 없음)
+### 찜 · 장바구니 (계정에 저장)
 
-### 저장한 일정
+로그인 전에는 화면이 브라우저(localStorage)에 저장하고, 로그인하면 이 주소들로 계정에 저장합니다. 모양은 브라우저 저장과 같습니다.
 
-- `GET /me/trips` → `[ { "id": 3, "title": "부모님과 제주", "itinerary": [ ... ], "created_at": "2026-12-01T03:00:00+00:00" } ]`
-- `POST /me/trips` 요청 `{ "title": "부모님과 제주", "itinerary": [ ... ] }` → `201` 저장된 일정
-- `DELETE /me/trips/3` → `204` (내 일정이 아니면 404)
+- 찜 `key`: `"종류:id"` — 종류는 `program` · `stay` · `place` · `beauty` · `spot`, id 는 1~64자 (예: `stay:3`, `place:KT2862094`)
+- 장바구니: `{ "제품 source_id": 수량 }` — 수량 1~99
+- 한 사람당 찜 300개 · 장바구니 100줄까지. 넘으면 `400`
+
+```json
+// GET /me/saves → 200
+{ "favorites": ["stay:3", "program:12"], "cart": { "JP-001": 2 } }
+```
+
+- `favorites` 는 먼저 찜한 것이 앞입니다.
+- `POST /me/saves/merge` 요청 `{ "favorites": [...], "cart": { ... } }` → `200` 합친 뒤의 `{ favorites, cart }`. 찜은 합집합(계정에 있던 것이 앞), 같은 제품의 수량은 큰 쪽을 남깁니다. 같은 요청을 두 번 보내도 결과가 같습니다.
+- `PUT /me/favorites/stay:3` → `204` (이미 찜했어도 204). 모양이 틀리면 `422`
+- `DELETE /me/favorites/stay:3` → `204` (없어도 204)
+- `PUT /me/cart/JP-001` 요청 `{ "qty": 3 }` → `200` `{ "product_id": "JP-001", "qty": 3 }`. `qty` 0 이면 장바구니에서 뺍니다.
 
 ## 웰니스 (내 주제)
 
