@@ -85,9 +85,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                   children: [
                     Text(s.t('fav.lead'), style: const TextStyle(color: AppColors.muted)),
                     const SizedBox(height: 4),
-                    Text(s.t('fav.note'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                    Text(s.t(favorites.usesAccount ? 'fav.note_account' : 'fav.note'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                     const SizedBox(height: 16),
-                    ..._content(context, s, list),
+                    if (favorites.loading) LoadingView(message: s.t('auth.syncing')) else ..._content(context, s, list),
                   ],
                 ),
               ),

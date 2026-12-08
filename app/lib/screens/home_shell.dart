@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_scope.dart';
 import '../i18n/i18n.dart';
 import '../theme.dart';
+import '../widgets/account_button.dart';
 import '../widgets/gyul_logo.dart';
 import 'cart_screen.dart';
 import 'favorites_screen.dart';
@@ -44,12 +45,20 @@ class HomeShell extends StatelessWidget {
         final index = shell.tab.index;
         // IndexedStack: 탭을 바꿔도 각 화면이 상태(검색 결과, 입력 중인 답)를 유지합니다.
         // 탭을 바꾸면 새 화면이 0.45초 동안 살며시 나타납니다 (웹 page-enter).
-        final body = PageEnter(
-          changeKey: index,
-          child: IndexedStack(
-            index: index,
-            children: const [HomeScreen(), RestScreen(), NeedsScreen(), WellnessScreen(), CourseScreen()],
-          ),
+        // 맨 위에는 계정 저장에 문제가 있을 때만 한 줄 안내 (AccountNotice)
+        final body = Column(
+          children: [
+            const AccountNotice(),
+            Expanded(
+              child: PageEnter(
+                changeKey: index,
+                child: IndexedStack(
+                  index: index,
+                  children: const [HomeScreen(), RestScreen(), NeedsScreen(), WellnessScreen(), CourseScreen()],
+                ),
+              ),
+            ),
+          ],
         );
         final appBar = AppBar(
           // 로고(멍하니 쉬는 귤) + 이름 — 웹 머리글과 같은 모양
@@ -80,6 +89,7 @@ class HomeShell extends StatelessWidget {
               icon: const Icon(Icons.volunteer_activism_outlined, color: AppColors.pinCare),
               onPressed: () => CareScreen.open(context),
             ),
+            const AccountButton(),
             const LanguageMenu(),
             const SizedBox(width: 8),
           ],

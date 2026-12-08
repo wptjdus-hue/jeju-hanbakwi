@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'api/api_client.dart';
 import 'app.dart';
+import 'auth/auth_service.dart';
 import 'i18n/i18n.dart';
 import 'i18n/lang_store.dart';
 
@@ -18,9 +19,13 @@ Future<void> main() async {
   final strings = await loadStrings();
   final saved = await loadSavedLang();
 
-  // 2) API 클라이언트. 서버 주소는 env.json 의 API_URL (lib/config.dart).
+  // 2) 구글 로그인 준비 (env.json 에 SUPABASE_URL · SUPABASE_ANON_KEY 가 없으면 로그인 없이 시작)
+  final auth = await createAuthService();
+
+  // 3) API 클라이언트. 서버 주소는 env.json 의 API_URL (lib/config.dart).
   runApp(JejuApp(
     api: ApiClient(),
+    auth: auth,
     strings: saved == null ? strings : strings.withLang(saved),
     onLangChanged: saveLang,
   ));

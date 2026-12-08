@@ -146,6 +146,30 @@ class ApiClient {
         'size': '50',
       };
 
+  // ---- 로그인한 사람의 찜 · 장바구니 (/me) ----
+  // token 은 구글 로그인으로 받은 Supabase 토큰입니다. 서버가 이 토큰으로 누구인지 확인합니다.
+
+  /// 로그인 전 이 기기에 모은 찜 · 장바구니를 계정에 합치고, 합친 결과를 받습니다 (POST /me/saves/merge).
+  Future<({List<String> favorites, Map<String, int> cart})> mergeMySaves(String token,
+      {required List<String> favorites, required Map<String, int> cart}) async {
+    final json = await _send('POST', '/me/saves/merge',
+        headers: _bearer(token), body: {'favorites': favorites, 'cart': cart});
+    return (
+      favorites: [for (final k in json['favorites'] as List) k as String],
+      cart: {for (final e in (json['cart'] as Map).entries) e.key as String: (e.value as num).toInt()},
+    );
+  }
+
+  /// 찜 추가 · 빼기 (PUT · DELETE /me/favorites/{key}). key 예: "stay:3"
+  Future<void> setMyFavorite(String token, String key, {required bool on}) =>
+      _send(on ? 'PUT' : 'DELETE', '/me/favorites/${Uri.encodeComponent(key)}', headers: _bearer(token));
+
+  /// 장바구니 수량 정하기 (PUT /me/cart/{id}). 0 이면 뺍니다.
+  Future<void> setMyCartQty(String token, String productId, int qty) =>
+      _send('PUT', '/me/cart/${Uri.encodeComponent(productId)}', headers: _bearer(token), body: {'qty': qty});
+
+  static Map<String, String> _bearer(String token) => {'Authorization': 'Bearer $token'};
+
   Future<Map<String, dynamic>> _get(String path, [Map<String, String>? query]) => _send('GET', path, query: query);
 
   Future<Map<String, dynamic>> _send(String method, String path,
@@ -170,6 +194,7 @@ class ApiClient {
     // 한글이 깨지지 않도록 바이트를 직접 UTF-8 로 풉니다.
     final text = utf8.decode(response.bodyBytes);
     if (response.statusCode >= 200 && response.statusCode < 300) {
+      if (text.isEmpty) return const {}; // 204 처럼 본문이 없는 응답
       return jsonDecode(text) as Map<String, dynamic>;
     }
     throw ApiException('요청을 처리하지 못했어요. (오류 ${response.statusCode})',

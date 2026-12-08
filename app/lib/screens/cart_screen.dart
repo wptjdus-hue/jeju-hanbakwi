@@ -57,9 +57,9 @@ class _CartScreenState extends State<CartScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(s.t('cart.note'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                    Text(s.t(cart.usesAccount ? 'cart.note_account' : 'cart.note'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                     const SizedBox(height: 16),
-                    ..._content(context, s, cart),
+                    if (cart.loading) LoadingView(message: s.t('auth.syncing')) else ..._content(context, s, cart),
                   ],
                 ),
               ),

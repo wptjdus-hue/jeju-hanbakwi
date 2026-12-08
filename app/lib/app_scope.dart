@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'api/api_client.dart';
+import 'auth/auth_service.dart';
+import 'controllers/account_controller.dart';
 import 'controllers/cart_controller.dart';
 import 'controllers/course_controller.dart';
 import 'controllers/explore_controller.dart';
@@ -15,21 +17,50 @@ enum AppTab { home, rest, needs, wellness, course }
 /// 탐색 · 웰니스 · 맞춤 코스 컨트롤러를 여기 두는 까닭: 다른 탭에서 "이 조건으로 보여 줘" 하고 값을 넘겨야 하기 때문입니다.
 ///   홈의 검색 · 테마 칩 → 탐색(열 때마다 같은 조건 · 결과를 이어 씀),  홈의 '전체 보기'(누구와) → 웰니스,  쉼 찾기 결과 → 맞춤 코스
 class ShellController extends ChangeNotifier {
-  ShellController(ApiClient api)
+  ShellController(ApiClient api, {AuthService? auth}) : this._(api, auth ?? AuthService.disabled(), AccountController(api));
+
+  ShellController._(ApiClient api, this.auth, this.account)
       : explore = ExploreController(api),
         wellness = FilteredListController(
           (f) => api.listWellness(category: f['category'], season: f['season'], party: f['party'], intensity: f['intensity']),
         ),
         course = CourseController(api),
-        favorites = FavoritesController()..load(),
-        cart = CartController()..load();
+        favorites = FavoritesController(account),
+        cart = CartController(account) {
+    // 이 기기의 찜 · 장바구니를 다 읽은 뒤에 로그인 상태를 봐야 합칠 것을 빠뜨리지 않습니다
+    _localLoaded = Future.wait([favorites.load(), cart.load()]);
+    auth.addListener(syncAccount);
+    syncAccount();
+  }
+
+  final AuthService auth; // 구글 로그인 (설정이 없으면 꺼진 상태)
+  final AccountController account; // 로그인한 동안의 찜 · 장바구니 (계정 저장)
+  late final Future<void> _localLoaded;
 
   final ExploreController explore;
   final FilteredListController<WellnessProgram> wellness;
   final CourseController course;
-  final FavoritesController favorites; // 찜 (이 기기에만 저장)
-  final CartController cart; // 장바구니 (이 기기에만 저장)
+  final FavoritesController favorites; // 찜 (로그인 전 이 기기, 로그인하면 계정)
+  final CartController cart; // 장바구니 (로그인 전 이 기기, 로그인하면 계정)
   AppTab tab = AppTab.home;
+
+  /// 로그인되면 이 기기의 것을 계정에 합치고, 로그아웃되면 이 기기 저장으로. 합치기 실패 뒤 '다시 시도'도 이것.
+  Future<void> syncAccount() async {
+    await _localLoaded;
+    final token = auth.accessToken;
+    final userId = auth.userId;
+    if (token != null && userId != null) {
+      await account.start(token, userId,
+          localFavorites: favorites.localList,
+          localCart: cart.localCart,
+          clearLocal: () {
+            favorites.clearLocal();
+            cart.clearLocal();
+          });
+    } else if (account.status != AccountStatus.off) {
+      account.stop();
+    }
+  }
 
   void go(AppTab next) {
     tab = next;
@@ -53,8 +84,10 @@ class ShellController extends ChangeNotifier {
     explore.dispose();
     wellness.dispose();
     course.dispose();
+    auth.removeListener(syncAccount);
     favorites.dispose();
     cart.dispose();
+    account.dispose();
     super.dispose();
   }
 }
