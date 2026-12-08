@@ -23,8 +23,12 @@ class ProductsScreen extends StatefulWidget {
 
 class _ProductsScreenState extends State<ProductsScreen> with OfficialLink {
   late final _list = FilteredListController<WellnessProduct>(
-    (f) => AppScope.of(context).api.listProducts(benefit: f['benefit']),
+    (f) => AppScope.of(context).api.listProducts(benefit: f['benefit'], limit: pageSize),
+    // 커서 페이지네이션: '더 보기'는 마지막으로 받은 제품 id(nextCursor) 다음부터
+    fetchMore: (f, cursor) => AppScope.of(context).api.listProducts(benefit: f['benefit'], cursor: cursor, limit: pageSize),
   );
+
+  static const pageSize = 12;
 
   @override
   void initState() {
@@ -78,7 +82,8 @@ class _ProductsScreenState extends State<ProductsScreen> with OfficialLink {
         loadingText: s.t('products.loading'),
         emptyTitle: s.t('products.empty'),
         emptyHint: s.t('products.empty_hint'),
-        totalText: (n) => s.t('products.total', {'n': n}),
+        totalText: (n) => s.t('products.shown', {'n': n}),
+        moreText: s.t('products.more'),
         card: (p) => ProductCard(product: p),
       ),
     );

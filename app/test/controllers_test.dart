@@ -65,6 +65,53 @@ void main() {
     expect(list.data!.items.single.title, '교래 숲속 쉼 스테이');
   });
 
+  group('FilteredListController 커서 더 보기 (제품)', () {
+    FilteredListController<WellnessProduct> products(FakeServer server) => FilteredListController<WellnessProduct>(
+          (f) => server.api.listProducts(benefit: f['benefit'], limit: 2),
+          fetchMore: (f, cursor) => server.api.listProducts(benefit: f['benefit'], cursor: cursor, limit: 2),
+        );
+
+    test('next_cursor 를 따라 겹침 없이 끝까지 잇고, 마지막 쪽이면 더 보기가 없다', () async {
+      server.productCount = 5;
+      final list = products(server);
+      await list.reload();
+      expect(list.data!.items.map((p) => p.id), [1, 2]);
+      expect(list.canLoadMore, isTrue);
+      await list.loadMore();
+      await list.loadMore();
+      expect(list.data!.items.map((p) => p.id), [1, 2, 3, 4, 5]);
+      expect(list.data!.total, 5);
+      expect(list.canLoadMore, isFalse);
+      final cursors = server.calls('/wellness/products').map((r) => r.url.queryParameters['cursor']).toList();
+      expect(cursors, [null, '2', '4']);
+      await list.loadMore(); // 마지막 쪽에서는 서버에 묻지 않음
+      expect(server.calls('/wellness/products').length, 3);
+    });
+
+    test('칩을 바꾸면 처음부터, 더 보기 실패는 목록을 지우지 않고 오류만', () async {
+      server.productCount = 3;
+      final list = products(server);
+      await list.reload();
+      await list.setFilter('benefit', '수면');
+      expect(server.calls('/wellness/products').last.url.queryParameters, {'benefit': '수면', 'limit': '2'});
+      server.down = true;
+      await list.loadMore();
+      expect(list.moreError, isNotNull);
+      expect(list.data!.items.length, 2);
+      expect(list.loadingMore, isFalse);
+    });
+
+    test('다시 불러오는 사이에 온 옛 더 보기 응답은 버린다', () async {
+      server.productCount = 5;
+      final list = products(server);
+      await list.reload();
+      final more = list.loadMore();
+      final again = list.reload();
+      await Future.wait([more, again]);
+      expect(list.data!.items.map((p) => p.id), [1, 2]);
+    });
+  });
+
   group('HomeController', () {
     test('줄마다 따로 불러오고, 누구와를 바꾸면 세 줄만 다시', () async {
       final home = HomeController(server.api);

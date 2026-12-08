@@ -23,6 +23,7 @@ class FilteredListBody<T> extends StatelessWidget {
     required this.totalText,
     required this.card,
     this.footer,
+    this.moreText,
   });
 
   final FilteredListController<T> controller;
@@ -36,6 +37,9 @@ class FilteredListBody<T> extends StatelessWidget {
 
   /// 목록 아래에 덧붙이는 위젯 (뷰티의 '지도에서 찾은 근처 에스테틱' 같은 것)
   final Widget? footer;
+
+  /// 커서 '더 보기' 버튼 글자 (컨트롤러에 fetchMore 가 있을 때만 보임)
+  final String? moreText;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +60,21 @@ class FilteredListBody<T> extends StatelessWidget {
             Text(totalText(list.total), style: const TextStyle(color: AppColors.muted)),
             const SizedBox(height: 10),
             CardGrid(children: [for (final item in list.items) card(item)]),
+            if (controller.moreError != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(errorText(s, controller.moreError), style: const TextStyle(color: AppColors.danger)),
+              ),
+            if (controller.canLoadMore)
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: Center(
+                  child: OutlinedButton(
+                    onPressed: controller.loadingMore ? null : controller.loadMore,
+                    child: Text(controller.loadingMore ? loadingText : (moreText ?? s.t('live.more'))),
+                  ),
+                ),
+              ),
           ]);
         }
         return RefreshIndicator(

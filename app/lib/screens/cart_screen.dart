@@ -27,7 +27,7 @@ class CartScreen extends StatefulWidget {
 }
 
 class _CartScreenState extends State<CartScreen> {
-  late final _products = Loader<PageList<WellnessProduct>>(() => AppScope.of(context).api.listProducts());
+  late final _products = Loader<PageList<WellnessProduct>>(() => AppScope.of(context).api.listProducts(limit: 50)); // 담은 제품을 id 로 찾으려고 최대치를 한 번에
   bool _asked = false;
 
   @override

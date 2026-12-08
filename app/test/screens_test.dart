@@ -150,6 +150,25 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('제품 화면: 12개씩 보이고 더 보기로 커서 다음 쪽을 잇는다', (tester) async {
+    server.productCount = 13;
+    await pumpApp(tester, server);
+    final title = find.text('집에서 이어 가는 웰니스');
+    await tester.ensureVisible(title);
+    await settle(tester);
+    await tester.tap(find.descendant(of: find.ancestor(of: title, matching: find.byType(Row)).first, matching: find.text('전체 보기')));
+    await settle(tester);
+    expect(find.text('12개 보는 중'), findsOneWidget);
+    final more = find.text('더 보기');
+    await tester.ensureVisible(more);
+    await settle(tester);
+    await tester.tap(more);
+    await settle(tester);
+    expect(find.text('13개 보는 중'), findsOneWidget);
+    expect(more, findsNothing); // 마지막 쪽
+    expect(server.calls('/wellness/products').last.url.queryParameters['cursor'], '12');
+  });
+
   testWidgets('숙소 · 카페/식당 · 제품 · 지도 화면이 열린다', (tester) async {
     await pumpApp(tester, server);
     Future<void> openAndBack(String seeAllTitle, String expectText) async {
@@ -170,7 +189,7 @@ void main() {
 
     await openAndBack('웰니스 숙소', '총 1곳');
     await openAndBack('웰니스 카페 · 식당', '총 1곳 · 카드를 누르면 구글 지도로 열려요');
-    await openAndBack('집에서 이어 가는 웰니스', '총 1개 제품');
+    await openAndBack('집에서 이어 가는 웰니스', '1개 보는 중');
 
     final full = find.text('크게 보기');
     await tester.scrollUntilVisible(full, 200, scrollable: homeList);

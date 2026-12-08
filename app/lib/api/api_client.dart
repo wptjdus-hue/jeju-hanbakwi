@@ -88,9 +88,15 @@ class ApiClient {
   Future<LivePlaceList> listBeautyLive({int page = 1}) async =>
       LivePlaceList.fromJson(await _get('/wellness/beauty/live', {'page': '$page'}));
 
-  /// 집에서 이어 가는 웰니스 제품 (효과로 거르기)
-  Future<PageList<WellnessProduct>> listProducts({String? benefit}) async => PageList.fromJson(
-        await _get('/wellness/products', _query({'benefit': benefit})),
+  /// 집에서 이어 가는 웰니스 제품 (효과로 거르기). 커서 페이지네이션: 앞 응답의 nextCursor 를 [cursor] 로
+  Future<PageList<WellnessProduct>> listProducts({String? benefit, int? cursor, int limit = 20}) async =>
+      PageList.fromJson(
+        // _query 는 page/size 목록용(size=50 을 붙임)이라 쓰지 않습니다
+        await _get('/wellness/products', {
+          if (benefit != null && benefit.isNotEmpty) 'benefit': benefit,
+          if (cursor != null) 'cursor': '$cursor',
+          'limit': '$limit',
+        }),
         WellnessProduct.fromJson,
       );
 

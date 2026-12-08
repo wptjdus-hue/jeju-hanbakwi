@@ -239,6 +239,18 @@ class FakeServer {
   /// 경로별 응답을 바꾸고 싶을 때: {'/wellness/9': (404, {...})}
   final Map<String, (int, Object)> overrides = {};
 
+  /// 가짜 제품 개수 (id 1 부터). 제품 목록은 진짜 서버처럼 cursor · limit 로 잘라 next_cursor 를 줍니다.
+  int productCount = 1;
+
+  Map<String, dynamic> _productPage() {
+    final q = requests.last.url.queryParameters;
+    final cursor = int.tryParse(q['cursor'] ?? '') ?? 0;
+    final limit = int.tryParse(q['limit'] ?? '') ?? 20;
+    final rest = [for (var id = cursor + 1; id <= productCount; id++) productJson(id: id)];
+    final items = rest.take(limit).toList();
+    return {'items': items, 'next_cursor': rest.length > limit ? items.last['id'] : null, 'limit': limit};
+  }
+
   late final ApiClient api = ApiClient(baseUrl: 'http://fake', client: MockClient(_handle));
 
   Future<http.Response> _handle(http.Request req) async {
@@ -258,7 +270,7 @@ class FakeServer {
     if (path == '/wellness/stays') return (200, pageJson([stayJson()]));
     if (path.startsWith('/wellness/stays/')) return (200, stayJson(programs: [programJson()]));
     if (path == '/wellness/places') return (200, pageJson([placeJson()]));
-    if (path == '/wellness/products') return (200, pageJson([productJson()]));
+    if (path == '/wellness/products') return (200, _productPage());
     if (path == '/wellness/beauty/live') {
       // 카카오맵 실시간 검색(가짜): 1쪽에 한 곳 + 더 보기, 2쪽에 한 곳
       final page = int.parse(requests.last.url.queryParameters['page'] ?? '1');

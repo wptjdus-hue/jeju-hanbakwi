@@ -50,15 +50,23 @@ class Spot {
       );
 }
 
-/// 쪽 나눔 목록 `{ items, total, page, size }`. 관광지 · 웰니스 목록이 모두 이 모양입니다.
+/// 쪽 나눔 목록 `{ items, total, page, size }`. 관광지 · 웰니스 목록이 이 모양입니다.
+/// 제품 목록은 커서 페이지네이션 `{ items, next_cursor, limit }` — total 이 없으면 받은 개수, [nextCursor] 가 null 이면 마지막 쪽.
 class PageList<T> {
   final List<T> items;
   final int total;
+  final int? nextCursor;
 
-  const PageList({required this.items, required this.total});
+  const PageList({required this.items, required this.total, this.nextCursor});
 
-  factory PageList.fromJson(Map<String, dynamic> json, T Function(Map<String, dynamic>) parse) => PageList(
-        items: (json['items'] as List).map((e) => parse(e as Map<String, dynamic>)).toList(),
-        total: (json['total'] ?? 0) as int,
-      );
+  factory PageList.fromJson(Map<String, dynamic> json, T Function(Map<String, dynamic>) parse) {
+    final items = (json['items'] as List).map((e) => parse(e as Map<String, dynamic>)).toList();
+    return PageList(items: items, total: (json['total'] ?? items.length) as int, nextCursor: json['next_cursor'] as int?);
+  }
+
+  /// '더 보기'로 받은 다음 쪽을 뒤에 잇습니다. 커서는 새 쪽의 것을 씁니다.
+  PageList<T> appended(PageList<T> more) {
+    final items = [...this.items, ...more.items];
+    return PageList(items: items, total: items.length, nextCursor: more.nextCursor);
+  }
 }
