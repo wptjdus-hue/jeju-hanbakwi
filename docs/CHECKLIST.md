@@ -396,6 +396,7 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 - [ ] 공공데이터포털에서 한국관광공사 국문 관광정보 서비스(TourAPI) 키 신청 → `api/.env` 의 `TOUR_API_KEY`
 - [ ] Supabase 프로젝트 만들기 → SQL Editor 에서 `supabase/migrations/` 의 SQL 을 번호 순서대로(001 → 002) 실행
 - [ ] Google Cloud OAuth 클라이언트 만들기 → Supabase 구글 로그인 켜기 (README "구글 로그인 켜기")
+- [ ] 찜 · 장바구니 계정 저장: Supabase 에서 `112_user_saves.sql` 실행 → 구글 로그인 켜기 · Redirect URLs · Vercel 환경 변수 → 서버 · 웹 · 앱 다시 배포 (`docs/deploy.md` 4단계)
 - [ ] Vercel 계정에 프로젝트 3개(web · api · app 웹 빌드) 연결
 
 ## 남은 작업

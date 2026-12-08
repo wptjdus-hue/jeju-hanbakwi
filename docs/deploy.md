@@ -78,18 +78,27 @@ Supabase 의 Table Editor 에서 `spots` 에 68줄이 들어갔는지 봅니다.
 3. Deploy 후 주소(예: `https://jeju-web-xxxx.vercel.app`)를 적어 둡니다.
 4. 서버 프로젝트(①)의 `ALLOWED_ORIGINS` 에 이 주소를 넣고, 서버를 **다시 배포**합니다. (환경변수는 다시 배포해야 반영됩니다)
 
-## 4. 구글 로그인
+## 4. 구글 로그인 (찜 · 장바구니를 계정에 저장)
 
-1. Google Cloud Console 에서 OAuth 클라이언트(웹 애플리케이션)를 만들고, 승인된 리디렉션 URI 에 `https://<프로젝트>.supabase.co/auth/v1/callback` 을 넣습니다.
-2. Supabase 의 Authentication → Providers → Google 에 클라이언트 ID 와 비밀을 넣습니다.
-3. Supabase 의 Authentication → URL Configuration 에서:
+로그인하지 않아도 찜 · 장바구니는 브라우저(앱은 기기)에 저장됩니다. 로그인하면 그것을 계정에 합치고, 다른 브라우저 · 기기에서도 같은 찜 · 장바구니를 봅니다.
+키 값은 채팅 · 캡처 · 코드에 붙여 넣지 말고, 아래 화면에 직접 넣습니다.
+
+1. **표 만들기**: Supabase SQL Editor 에서 [`112_user_saves.sql`](../supabase/migrations/112_user_saves.sql) 을 실행합니다. (여러 번 실행해도 안전)
+2. **Google Cloud Console** → API 및 서비스 → 사용자 인증 정보 → OAuth 클라이언트 ID 만들기(웹 애플리케이션). 처음이면 OAuth 동의 화면부터 만듭니다(외부 · 테스트 사용자에 내 구글 계정 추가).
+   - 승인된 리디렉션 URI: `https://<프로젝트>.supabase.co/auth/v1/callback`
+3. **Supabase** → Authentication → Sign In / Providers → Google 을 켜고, 2의 클라이언트 ID 와 클라이언트 보안 비밀을 넣고 저장합니다.
+4. **Supabase** → Authentication → URL Configuration:
 
 | 항목 | 값 |
 |---|---|
-| Site URL | 웹 주소 |
-| Redirect URLs | `http://localhost:3000/my`, `http://localhost:3000/planner`, `<웹 주소>/my`, `<웹 주소>/planner`, `com.goldmagnet.jejuhanbakwi://login-callback` |
+| Site URL | 웹 주소 (예: `https://jeju-hanbakwi-wellness.vercel.app`) |
+| Redirect URLs | `http://localhost:3000/**`, `https://jeju-hanbakwi-wellness.vercel.app/**`, `https://jeju-hanbakwi-wellness-app.vercel.app/**`, `com.goldmagnet.jejuhanbakwi://login-callback` |
 
-Redirect URLs 에 없는 주소로는 돌아오지 못합니다. 로그인 뒤 엉뚱한 화면이 열리면 여기를 먼저 봅니다.
+로그인하면 보던 화면으로 돌아오므로 주소 끝에 `/**` 를 붙입니다. Redirect URLs 에 없는 주소로는 돌아오지 못합니다. 로그인 뒤 엉뚱한 화면이 열리면 여기를 먼저 봅니다.
+
+5. **Vercel 환경 변수**: 웹 프로젝트(②)에 `NEXT_PUBLIC_SUPABASE_URL`(Project URL) · `NEXT_PUBLIC_SUPABASE_ANON_KEY`(공개 키). 서버 프로젝트(①)에는 이미 있는 `SUPABASE_URL` · `SUPABASE_SERVICE_ROLE_KEY` 를 그대로 씁니다(서버가 이 값으로 로그인 토큰을 확인합니다).
+6. **다시 배포**: 서버 → 웹 순서로 (환경 변수는 다시 배포해야 반영됩니다). 앱 웹 빌드는 아래 5단계 명령에 `SUPABASE_URL` · `SUPABASE_ANON_KEY` 를 넣어 다시 빌드 · 배포합니다.
+7. **확인**: 배포 웹에서 '로그인' → 구글 → 하트 · 담기 → 다른 브라우저(시크릿 창)에서 같은 계정으로 로그인해도 그대로 → 로그아웃.
 
 ## 5. 앱 (Flutter)
 
