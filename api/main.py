@@ -9,7 +9,7 @@
   deps.py    주소들이 함께 쓰는 "주입할 것"
 """
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
@@ -27,6 +27,25 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# 모든 응답에 붙이는 보안 머리글 (OWASP A05 점검에서 빠져 있던 것).
+# 서버는 JSON 만 돌려주므로 iframe · 파일 종류 짐작 · 캐시에 남기기를 모두 막아도 됩니다.
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+}
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    for key, value in SECURITY_HEADERS.items():
+        response.headers.setdefault(key, value)
+    # 로그인 · 관리자 응답(찜 · 장바구니 · 제품 관리)은 브라우저 · 중간 서버에 저장하지 않게
+    if request.url.path.startswith(("/me", "/admin")):
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
 # 주소 묶음을 끼웁니다. 새 주소 묶음을 만들면 여기에 한 줄 더합니다.
 app.include_router(system.router)   # /health
