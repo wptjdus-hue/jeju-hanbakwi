@@ -9,6 +9,8 @@ export const BRAND = {
   sub: "지금 컨디션에 맞는 숲 · 바다 · 오름의 쉼을 찾아 드려요",
   // 메인 화면에 보이는 만든 사람 이름
   author: "Seoyeon",
+  // 개인정보처리방침(/privacy)의 문의 이메일. 비워 두면 연락처 칸을 그리지 않습니다.
+  contactEmail: "wptjdus@naver.com",
 };
 
 // 상단 메뉴·하단 탭에서 함께 쓰는 메뉴 목록. 화면에 보이는 이름은 번역 사전의 nav.{key} 입니다.

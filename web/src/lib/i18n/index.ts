@@ -81,6 +81,7 @@ const TAB_ROUTES: [RegExp, MessageKey][] = [
   [/^\/beauty\/?$/, "tab.beauty"],
   [/^\/chat\/?$/, "tab.chat"],
   [/^\/rest\/?$/, "tab.rest"],
+  [/^\/privacy\/?$/, "tab.privacy"],
 ];
 
 /** 주소에 맞는 탭 제목 사전 키. 모르는 주소면 null (서버가 정한 제목을 그대로 둠) */

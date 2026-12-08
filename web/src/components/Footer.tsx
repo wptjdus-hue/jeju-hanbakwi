@@ -20,6 +20,9 @@ export function Footer() {
           <LogoMark size={18} />
           {t("footer.rest")}
         </Link>
+        <Link href="/privacy" className="hover:text-secondary hover:underline">
+          {t("footer.privacy")}
+        </Link>
       </div>
     </footer>
   );

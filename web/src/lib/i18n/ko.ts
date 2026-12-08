@@ -596,6 +596,22 @@ export const ko = {
   "home.row_beauty": "뷰티 · 스파",
   "home.row_beauty_sub": "걷고 쉰 몸을 풀어 주는 온천 · 스파 · 스파 숙소",
   "map.layer.beauty": "뷰티 · 스파",
+  "footer.privacy": "개인정보처리방침",
+  "tab.privacy": "개인정보처리방침",
+  "privacy.title": "개인정보처리방침",
+  "privacy.updated": "시행일: 2026년 12월 8일",
+  "privacy.intro": "귤멍은 제주에서 쉼을 찾도록 돕는 학습용 서비스예요. 꼭 필요한 정보만 받고, 아래 목적에만 써요.",
+  "privacy.collect.title": "받는 정보",
+  "privacy.collect.body": "구글로 로그인하면 구글 계정의 이메일 주소와 계정 식별 번호를 받아요. 로그인한 동안 누른 찜(하트)과 장바구니(제품 · 수량)를 계정에 저장해요. 로그인하지 않으면 찜과 장바구니는 이 브라우저에만 저장되고 서버로 보내지 않아요.",
+  "privacy.use.title": "쓰는 곳",
+  "privacy.use.body": "로그인 상태를 확인하고, 다른 기기에서도 같은 찜 · 장바구니를 보여 주는 데만 써요. 광고나 마케팅에 쓰지 않고, 다른 곳에 팔지 않아요.",
+  "privacy.keep.title": "보관 기간",
+  "privacy.keep.body": "찜과 장바구니는 직접 지우거나 삭제를 요청할 때까지 보관해요. 계정을 지우면 저장된 찜 · 장바구니도 함께 지워져요.",
+  "privacy.share.title": "맡기는 곳",
+  "privacy.share.body": "로그인은 Google, 데이터 저장과 로그인 확인은 Supabase, 화면과 서버 운영은 Vercel 이 맡아요. 법에 따른 요청이 있을 때를 빼고 다른 사람에게 주지 않아요.",
+  "privacy.delete.title": "지우는 방법",
+  "privacy.delete.body": "찜과 장바구니는 화면에서 언제든 하나씩 지울 수 있어요. 로그아웃하면 이 기기의 로그인 정보가 지워져요. 구글 계정 설정의 '타사 앱 및 서비스'에서 귤멍 연결을 끊을 수도 있고, 계정과 저장된 정보를 모두 지우고 싶으면 아래 연락처로 알려 주세요.",
+  "privacy.contact.title": "문의",
 } as const;
 
 export type MessageKey = keyof typeof ko;
