@@ -17,7 +17,7 @@ type State = { items?: WellnessProduct[]; error?: unknown };
 
 export default function CartPage() {
   const { t, price, content } = useI18n();
-  const { cart, change } = useCart();
+  const { cart, change, loading, account } = useCart();
   const [state, setState] = useState<State | null>(null);
   const ids = Object.keys(cart);
   const hasAny = ids.length > 0;
@@ -37,10 +37,18 @@ export default function CartPage() {
   const head = (
     <div className="space-y-1">
       <h1 className="title-page">{t("cart.title")}</h1>
-      <p className="text-xs text-muted">{t("cart.note")}</p>
+      <p className="text-xs text-muted">{t(account ? "cart.note_account" : "cart.note")}</p>
     </div>
   );
 
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        {head}
+        <Loading text={t("auth.syncing")} />
+      </div>
+    );
+  }
   if (!hasAny) {
     return (
       <div className="space-y-6">

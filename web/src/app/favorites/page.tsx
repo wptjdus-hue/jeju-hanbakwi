@@ -26,9 +26,11 @@ const GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-
 
 export default function FavoritesPage() {
   const { t } = useI18n();
-  const { list } = useFavorites();
+  const { list, loading, account } = useFavorites();
   const [state, setState] = useState<State | null>(null);
   const hasAny = list.length > 0;
+  // 로그인했으면 계정에 저장된다는 안내로
+  const note = t(account ? "fav.note_account" : "fav.note");
 
   // 찜이 하나라도 있을 때만 서버에서 목록을 받습니다 (한 번만)
   useEffect(() => {
@@ -42,10 +44,11 @@ export default function FavoritesPage() {
     };
   }, [hasAny, state]);
 
-  if (!hasAny) return <Wrap lead={t("fav.lead")} note={t("fav.note")} title={t("fav.title")}><Empty title={t("fav.empty")} hint={t("fav.empty_hint")} /></Wrap>;
-  if (!state) return <Wrap lead={t("fav.lead")} note={t("fav.note")} title={t("fav.title")}><Loading /></Wrap>;
+  if (loading) return <Wrap lead={t("fav.lead")} note={note} title={t("fav.title")}><Loading text={t("auth.syncing")} /></Wrap>;
+  if (!hasAny) return <Wrap lead={t("fav.lead")} note={note} title={t("fav.title")}><Empty title={t("fav.empty")} hint={t("fav.empty_hint")} /></Wrap>;
+  if (!state) return <Wrap lead={t("fav.lead")} note={note} title={t("fav.title")}><Loading /></Wrap>;
   if (!state.all) {
-    return <Wrap lead={t("fav.lead")} note={t("fav.note")} title={t("fav.title")}><Empty title={t("fav.load_failed")} hint={errorMessage(state.error, t)} /></Wrap>;
+    return <Wrap lead={t("fav.lead")} note={note} title={t("fav.title")}><Empty title={t("fav.load_failed")} hint={errorMessage(state.error, t)} /></Wrap>;
   }
 
   const { all } = state;
@@ -70,7 +73,7 @@ export default function FavoritesPage() {
   ].sort((a, b) => list.indexOf(a.key) - list.indexOf(b.key));
 
   return (
-    <Wrap lead={t("fav.lead")} note={t("fav.note")} title={t("fav.title")}>
+    <Wrap lead={t("fav.lead")} note={note} title={t("fav.title")}>
       {shown === 0 && <Empty title={t("fav.empty")} hint={t("fav.empty_hint")} />}
       {shown > 0 && <FavRoute items={routeItems} />}
       <Section label={t("fav.program")} count={programs.length}>{programs.map((p) => <WellnessCard key={p.id} program={p} />)}</Section>

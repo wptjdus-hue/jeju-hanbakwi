@@ -191,3 +191,26 @@ export function sendChat(body: ChatRequest, clientId: string, ownKey?: string | 
 export function getChatUsage(clientId: string): Promise<ChatUsage> {
   return request<ChatUsage>("/chat/usage", { headers: chatHeaders(clientId) });
 }
+
+// ---------- 로그인한 사람의 찜 · 장바구니 (/me) ----------
+// token 은 구글 로그인으로 받은 Supabase 토큰입니다. 서버가 이 토큰으로 누구인지 확인합니다.
+export type Saves = { favorites: string[]; cart: Record<string, number> };
+
+function bearer(token: string) {
+  return { Authorization: `Bearer ${token}` };
+}
+
+/** 로그인 전 브라우저에 모은 찜 · 장바구니를 계정에 합치고, 합친 결과를 받습니다 (POST /me/saves/merge). 빈 것을 보내면 불러오기와 같습니다. */
+export function mergeMySaves(token: string, local: Saves): Promise<Saves> {
+  return request<Saves>("/me/saves/merge", { method: "POST", headers: bearer(token), body: JSON.stringify(local) });
+}
+
+/** 찜 추가 · 빼기 (PUT · DELETE /me/favorites/{key}). key 예: "stay:3" */
+export function setMyFavorite(token: string, key: string, on: boolean): Promise<void> {
+  return request<void>(`/me/favorites/${encodeURIComponent(key)}`, { method: on ? "PUT" : "DELETE", headers: bearer(token) });
+}
+
+/** 장바구니 수량 정하기 (PUT /me/cart/{id}). 0 이면 뺍니다. */
+export function setMyCartQty(token: string, productId: string, qty: number): Promise<{ product_id: string; qty: number }> {
+  return request(`/me/cart/${encodeURIComponent(productId)}`, { method: "PUT", headers: bearer(token), body: JSON.stringify({ qty }) });
+}

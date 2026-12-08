@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Serif_KR } from "next/font/google";
 import "./globals.css";
+import { AccountNotice } from "@/components/AccountNotice";
+import { AuthProvider } from "@/components/AuthProvider";
 import { ChatButton } from "@/components/ChatButton";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -32,11 +34,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen antialiased">
         {/* 언어(한국어 · English · 简体中文 · 日本語)를 화면 전체가 함께 씁니다 */}
         <I18nProvider>
-          <Header />
-          <main className="mx-auto w-full max-w-6xl px-4 pb-10 pt-6 md:pb-12">{children}</main>
-          {/* 하단 탭에 가리지 않게 하는 여백(pb-24)은 이제 맨 아래 Footer 가 가집니다 */}
-          <Footer />
-          <ChatButton />
+          {/* 구글 로그인 상태 · 로그인하면 찜 · 장바구니를 계정에 저장 */}
+          <AuthProvider>
+            <Header />
+            <AccountNotice />
+            <main className="mx-auto w-full max-w-6xl px-4 pb-10 pt-6 md:pb-12">{children}</main>
+            {/* 하단 탭에 가리지 않게 하는 여백(pb-24)은 이제 맨 아래 Footer 가 가집니다 */}
+            <Footer />
+            <ChatButton />
+          </AuthProvider>
         </I18nProvider>
       </body>
     </html>

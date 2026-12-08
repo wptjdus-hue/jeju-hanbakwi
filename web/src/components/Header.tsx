@@ -8,6 +8,7 @@ import { NAV_ITEMS } from "@/lib/brand";
 import { useCart } from "@/hooks/useCart";
 import { useI18n } from "./I18nProvider";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { LoginButton } from "./LoginButton";
 import { Logo, LogoMark } from "./Logo";
 
 // 하단 탭 그림. 귤멍 탭은 로고 그림(멍하니 쉬는 귤)을 그대로 씁니다.
@@ -34,7 +35,13 @@ export function Header() {
       <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
           <Link href="/" className="shrink-0" aria-label={t("brand.name")}>
-            <Logo />
+            {/* 아주 좁은 휴대폰에서는 로그인 버튼 자리를 내려고 그림만 */}
+            <span className="min-[440px]:hidden">
+              <LogoMark size={30} />
+            </span>
+            <span className="hidden min-[440px]:inline">
+              <Logo />
+            </span>
           </Link>
           <div className="flex items-center gap-2">
             {/* 넓은 화면에서만 보이는 상단 메뉴 */}
@@ -80,6 +87,7 @@ export function Header() {
             >
               <Heart size={18} aria-hidden="true" />
             </Link>
+            <LoginButton />
             <LanguageSwitcher />
           </div>
         </div>
