@@ -367,6 +367,7 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 서버: 일반 사용자 구글 로그인용 `/me` · 찜 · 장바구니 계정 저장 — `GET /me` · `GET /me/saves` · `POST /me/saves/merge`(합집합 · 수량은 큰 쪽) · `PUT·DELETE /me/favorites/{key}` · `PUT /me/cart/{id}`, `deps.get_current_user`(Supabase `/auth/v1/user` 로 토큰 확인, DB 없으면 503), 마이그레이션 `112_user_saves.sql`(RLS 켜고 anon · authenticated 권한 없음) (2026-12-08) | ✅ pytest 149 통과(18개 추가: 토큰 없음 · 틀림 401, Supabase 꺼짐 503, 다른 사람 것 안 보임, 모양 · 상한 검사, 합치기 두 번 같은 결과). ✅ 로컬 Docker DB 에 112 를 두 번 실행(두 번째는 건너뜀) → 진짜 repo 함수로 찜 · 수량 · 합치기 · 지우기, 모양 틀린 찜(`hotel:1`)은 DB 가 거절. ✅ 로컬 서버에 가짜 토큰 → 401. ⏳ 진짜 구글 토큰 · 클라우드 Supabase 에 112 적용은 사용자 설정 뒤 |
 | 웹: 구글 로그인 버튼(머리글, Supabase 는 로그인에만) · 로그인하면 브라우저 찜 · 장바구니를 계정에 합치고(`POST /me/saves/merge`) 이후 서버 저장, 저장 실패 시 되돌리고 알림, 서버 꺼짐 · 토큰 거절이면 브라우저 저장으로 계속 + '다시 시도' (2026-12-08) | ✅ tsc · lint · vitest 146(13개 추가: 합치기 · 토큰 갱신 · 늦은 답 버리기 · 실패 되돌리기 · /me 주소) · build 통과. ✅ 로컬 빌드(Supabase 자리 값) + 로컬 서버: 로그인 전 찜이 브라우저에서 그대로, '로그인' 버튼 보임 → 브라우저에 가짜 세션을 넣으면 서버가 401 → '계정에 연결하지 못해 지금은 이 브라우저에 저장해요 · 다시 시도', 찜 화면 유지 → 계정 메뉴(이메일 · 로그아웃) → 로그아웃 후 '로그인' 버튼. ✅ 폭 375 에서 로그인 버튼 때문에 16px 넘치던 머리글 → 좁은 화면은 로고 그림만, 한국어 · English 모두 넘침 없음. ⏳ 진짜 구글 로그인 → 계정 저장 → 다른 브라우저에서 같은 찜(Supabase · Google 설정 필요). 성공 흐름은 단위 테스트와 서버 · DB 실측으로만 확인 |
 | 앱: 구글 로그인(`supabase_flutter`, 위쪽 막대 로그인 · 계정 메뉴) · 로그인하면 이 기기 찜 · 장바구니를 계정에 합치고 이후 서버 저장(`AccountController`), 서버 꺼짐 · 토큰 거절이면 이 기기 저장 + '다시 시도', 번역 사전 다시 내보냄 (2026-12-08) | ✅ flutter analyze 0 · flutter test 164(12개 추가: /me 주소 · 합치기 · 토큰 갱신 · 실패 되돌리기 · 로그인 전/후/로그아웃 저장소 바뀜 · 돌아올 주소). ✅ 앱 웹 빌드(Supabase 자리 값) + 로컬 서버: 로그인 아이콘 → 가짜 세션이면 서버 401 → 'T' 동그라미 · '계정에 연결하지 못해…' · 다시 시도 → 계정 메뉴 → 로그아웃 → 로그인 아이콘, 폭 375 넘침 없음(이름 글자는 줄어 로고만). ⏳ 진짜 구글 로그인(웹 빌드 · 안드로이드 딥링크 `com.goldmagnet.jejuhanbakwi://login-callback`)은 Supabase · Google 설정 뒤 |
+| 배포: 구글 로그인 · 찜 · 장바구니 계정 저장 (2026-12-08, 사용자가 Google OAuth 클라이언트 · Supabase Google 켜기 · URL Configuration · `112_user_saves.sql` 실행 · 웹 Vercel 환경 변수 · 재배포) | ✅ Supabase authorize → 302 accounts.google.com. ✅ 배포 웹(브라우저 실측): 로그인 전 찜 MJ리조트 · 녹차 ×2 → 구글 로그인(사용자가 계정 선택) → 배포 웹으로 돌아옴 → 계정에 합쳐지고 브라우저 저장은 비움, 문구 '계정에 저장돼 다른 기기에서도 보여요' → 서귀포 치유의 숲 찜 → `GET /me/saves` 에 찜 2 · 장바구니 1줄(2개) → 로그아웃하면 찜 · 장바구니 비고 '로그인' 버튼. ✅ 사용자가 다른 브라우저(Edge)에서 같은 계정으로 로그인 → 같은 찜 2개 · 장바구니 2 보임. 처음엔 Site URL 이 기본값 localhost:3000 이라 그쪽으로 돌아갔고, 112 를 안 돌려 표가 없어 '계정에 연결하지 못해…' 가 떴음(화면은 브라우저 저장으로 계속) → 설정 후 해결. ⏳ 앱(웹 빌드 · 안드로이드)은 `SUPABASE_URL` · `SUPABASE_ANON_KEY` 넣어 다시 빌드 · 배포 뒤 확인 |
 
 ## 확인하다 찾아 고친 것
 
@@ -395,8 +396,9 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 
 - [ ] 공공데이터포털에서 한국관광공사 국문 관광정보 서비스(TourAPI) 키 신청 → `api/.env` 의 `TOUR_API_KEY`
 - [ ] Supabase 프로젝트 만들기 → SQL Editor 에서 `supabase/migrations/` 의 SQL 을 번호 순서대로(001 → 002) 실행
-- [ ] Google Cloud OAuth 클라이언트 만들기 → Supabase 구글 로그인 켜기 (README "구글 로그인 켜기")
-- [ ] 찜 · 장바구니 계정 저장: Supabase 에서 `112_user_saves.sql` 실행 → 구글 로그인 켜기 · Redirect URLs · Vercel 환경 변수 → 서버 · 웹 · 앱 다시 배포 (`docs/deploy.md` 4단계)
+- [x] Google Cloud OAuth 클라이언트 만들기 → Supabase 구글 로그인 켜기 (README "구글 로그인 켜기")
+- [x] 찜 · 장바구니 계정 저장: Supabase 에서 `112_user_saves.sql` 실행 → 구글 로그인 켜기 · Redirect URLs · Vercel 환경 변수 → 서버 · 웹 다시 배포 (`docs/deploy.md` 4단계)
+- [ ] 앱 웹 빌드를 `--dart-define=SUPABASE_URL=… --dart-define=SUPABASE_ANON_KEY=…` 로 다시 빌드 · 배포 → 앱 구글 로그인 확인
 - [ ] Vercel 계정에 프로젝트 3개(web · api · app 웹 빌드) 연결
 
 ## 남은 작업
