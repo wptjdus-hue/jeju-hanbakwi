@@ -359,6 +359,7 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 앱(7-3): 제품 화면 커서 '더 보기'(12개씩, `FilteredListController.fetchMore` · `PageList.nextCursor`) · 장바구니 limit 50 · 번역 `products.shown` · `products.more` 옮김. 관리자 화면은 웹에만 (2026-12-08) | ✅ flutter analyze · test 153 통과(커서 컨트롤러 3 + 제품 화면 '더 보기' 탭 1 추가), 로컬 서버 주소로 앱 웹 빌드 성공. ⏳ 앱 웹 빌드를 브라우저 · 에뮬레이터로 띄워 보기는 못 함(이 세션은 .claude/launch.json 에 정적 서버를 더할 수 없음) |
 | 배포: 관리자 · 커서 페이지네이션 서버 · 웹 (2026-12-08, 사용자가 `npx.cmd vercel deploy --prod` 실행) | ✅ 배포 API `/wellness/products?limit=2` 가 `next_cursor` · `limit` 로 응답, `/admin/check` 는 `ADMIN_TOKEN` 이 없어 설계대로 503. ✅ 배포 웹 /products 12개 → 더 보기 두 번 → 31개(DB 제품 수) · 버튼 사라짐(브라우저 실측), /admin 열림. ⏳ Vercel 에 `ADMIN_TOKEN` 넣고 다시 배포한 뒤 관리자 로그인 · 쓰기, 앱 웹 빌드 배포는 아직 |
 | 배포: Vercel API 에 `ADMIN_TOKEN`(Secret) 넣고 다시 배포 (2026-12-08, 사용자가 실행) | ✅ 배포 API `/admin/check` 가 키 없음 · 틀린 키 모두 401(503 아님 → 키 적용됨). ✅ 배포 웹 /admin 에 틀린 키 → '관리자 키가 맞지 않아요'(브라우저 실측). ✅ 키를 새로 바꾸고 다시 배포한 뒤 사용자가 배포 웹 /admin 에 맞는 키로 로그인함. ✅ 사용자가 배포 웹 /admin 에서 시험 제품으로 만들기 · 고치기 · 지우기 확인 |
+| 배포: 앱 웹 빌드 커서 '더 보기' (2026-12-08, 사용자가 `flutter build web` → `npx.cmd vercel deploy build/web --prod` 실행) | ✅ 배포 앱 웹 빌드를 폭 420 에서 열어 제품 화면 '12개 보는 중' → 맨 아래 '더 보기' 탭 → 13번째 카드가 이어 붙음, 요청 `limit=12` → `cursor=26&limit=12`(첫 쪽 마지막 제품 id) 확인. 브라우저가 예전 빌드를 저장해 두어(처음엔 '총 0개 제품') 저장분을 지운 뒤 확인함. ⏳ 에뮬레이터 · 실제 기기 |
 
 ## 확인하다 찾아 고친 것
 
