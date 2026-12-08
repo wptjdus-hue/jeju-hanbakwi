@@ -1,14 +1,11 @@
 "use client";
 
 // 숨 고르기 타이머: 1 · 3 · 5분 중에 고르면, 그동안 큰 원과 함께 숨을 쉽니다(4초 들이쉬고 6초 내쉬기).
-// 들이쉴 때 올라가고 내쉴 때 내려가는 부드러운 소리가 같은 박자로 납니다 (hooks/useEffectSound, 끄기는 EffectToggle).
 // 원의 움직임은 표지와 같은 globals.css 의 .breathe, 글자(들이쉬고/내쉬고)는 같은 박자로 lib/rest.ts 가 정합니다.
 import { useEffect, useState } from "react";
 import { Play, Square } from "lucide-react";
 import { BREATH_MINUTES, breathPhase, formatTime } from "@/lib/rest";
-import { startBreath, stopBreath, unlockEffects } from "@/hooks/useEffectSound";
 import { useI18n } from "../I18nProvider";
-import { EffectToggle } from "./EffectToggle";
 
 type Run = { minutes: number; startedAt: number };
 
@@ -18,13 +15,6 @@ export function BreathTimer() {
   const [run, setRun] = useState<Run | null>(null);
   const [now, setNow] = useState(0);
   const [finished, setFinished] = useState<number | null>(null); // 끝낸 분
-
-  // 숨소리: 시작하면 틀고, 그만하기 · 끝 · 화면을 떠나면 끔
-  useEffect(() => {
-    if (!run) return;
-    startBreath(run.startedAt);
-    return () => stopBreath();
-  }, [run]);
 
   useEffect(() => {
     if (!run) return;
@@ -41,7 +31,6 @@ export function BreathTimer() {
   }, [run]);
 
   function start() {
-    unlockEffects();
     const startedAt = Date.now();
     setFinished(null);
     setNow(startedAt);
@@ -105,7 +94,6 @@ export function BreathTimer() {
         </button>
       )}
       <p className="text-xs text-muted">{t("rest.breath.hint")}</p>
-      <EffectToggle />
     </div>
   );
 }

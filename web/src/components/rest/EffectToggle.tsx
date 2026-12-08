@@ -1,6 +1,6 @@
 "use client";
 
-// 효과음 켜기 · 끄기 (귤 까기 · 숨 고르기가 같은 스위치를 씁니다)
+// 귤 까기 효과음 켜기 · 끄기
 import { Volume2, VolumeX } from "lucide-react";
 import { useEffectSound } from "@/hooks/useEffectSound";
 import { useI18n } from "../I18nProvider";

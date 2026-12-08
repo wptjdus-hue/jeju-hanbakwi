@@ -157,7 +157,7 @@ void main() {
     });
   });
 
-  group('물방울 · 귤 까기 · 숨 고르기 소리 (웹 effects.test.ts 와 같은 경우)', () {
+  group('물방울 · 귤 까기 소리 (웹 effects.test.ts 와 같은 경우)', () {
     double rmsOf(Float64List x, int from, int to) {
       var s = 0.0;
       for (var i = from; i < to; i++) {
@@ -195,30 +195,6 @@ void main() {
         expect(x.every((v) => v.abs() <= 1), isTrue);
       }
       expect(crossings(peel) / peel.length, greaterThan(crossings(seg) / seg.length * 1.5));
-    });
-
-    test('숨 고르기: 들이쉬는 4초 동안 올라가고, 내쉬는 6초 동안 내려감', () {
-      expect(breathCurve(0).pitch, breathLow);
-      expect(breathCurve(0).level, 0);
-      expect(breathCurve(2).pitch, greaterThan(breathCurve(1).pitch));
-      expect(breathCurve(3).level, greaterThan(breathCurve(1).level));
-      expect(breathCurve(4).pitch, closeTo(breathHigh, 1e-9));
-      expect(breathCurve(4).level, closeTo(1, 1e-9));
-      expect(breathCurve(6).pitch, lessThan(breathCurve(5).pitch));
-      expect(breathCurve(9).level, lessThan(breathCurve(7).level));
-      expect(breathCurve(10), breathCurve(0));
-    });
-
-    test('숨 고르기 한 바퀴 10초: 처음 · 끝이 조용하고 숨 끝(4초)에 가장 큼', () {
-      const sr = 8000;
-      final loop = makeBreathLoop(sampleRate: sr, random: math.Random(4));
-      expect(loop.length, 10 * sr);
-      expect(loop.every((v) => v.abs() <= 1), isTrue);
-      expect(loop.first.abs(), lessThan(0.01));
-      expect(loop.last.abs(), lessThan(0.01));
-      double at(double sec) => rmsOf(loop, ((sec - 0.2) * sr).floor(), ((sec + 0.2) * sr).floor());
-      expect(at(4), greaterThan(at(1) * 2));
-      expect(at(4), greaterThan(at(9) * 2));
     });
   });
 }

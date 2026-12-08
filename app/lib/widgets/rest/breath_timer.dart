@@ -2,21 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
-import '../../controllers/effects_controller.dart';
 import '../../i18n/i18n.dart';
 import '../../motion.dart';
 import '../../rest.dart';
 import '../../theme.dart';
 import '../choice_row.dart';
-import 'effect_toggle.dart';
 
 /// 숨 고르기 타이머 (웹 BreathTimer): 1 · 3 · 5분 중에 고르면, 그동안 큰 원과 함께 숨을 쉽니다(4초 들이쉬고 6초 내쉬기).
 /// 시간은 화면이 그려질 때마다 받는 Ticker 로 셉니다 → 시험에서 시간을 앞당겨 확인할 수 있습니다.
 /// 끝나면 살짝 진동으로 알려 줍니다(눈을 감고 있어도 알 수 있게).
-/// [effects] 가 있으면 들이쉴 때 올라가고 내쉴 때 내려가는 부드러운 소리가 같은 박자로 납니다.
 class BreathTimer extends StatefulWidget {
-  const BreathTimer({super.key, this.effects});
-  final EffectsController? effects;
+  const BreathTimer({super.key});
 
   @override
   State<BreathTimer> createState() => _BreathTimerState();
@@ -39,7 +35,6 @@ class _BreathTimerState extends State<BreathTimer> with SingleTickerProviderStat
     final seconds = elapsed.inMilliseconds / 1000;
     if (seconds >= _minutes * 60) {
       _ticker.stop();
-      widget.effects?.stopBreath();
       HapticFeedback.mediumImpact();
       setState(() {
         _running = false;
@@ -57,18 +52,15 @@ class _BreathTimerState extends State<BreathTimer> with SingleTickerProviderStat
       _finished = null;
     });
     _ticker.start();
-    widget.effects?.startBreath();
   }
 
   void _stop() {
     _ticker.stop();
-    widget.effects?.stopBreath();
     setState(() => _running = false);
   }
 
   @override
   void dispose() {
-    if (_running) widget.effects?.stopBreath();
     _ticker.dispose();
     super.dispose();
   }
@@ -140,7 +132,6 @@ class _BreathTimerState extends State<BreathTimer> with SingleTickerProviderStat
                 onPressed: _start, icon: const Icon(Icons.play_arrow, size: 18), label: Text(s.t('rest.breath.start'))),
         const SizedBox(height: 8),
         Text(s.t('rest.breath.hint'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-        if (widget.effects != null) EffectToggle(controller: widget.effects!),
       ],
     );
   }

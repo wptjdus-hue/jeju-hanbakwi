@@ -4,7 +4,7 @@ import '../../controllers/effects_controller.dart';
 import '../../i18n/i18n.dart';
 import '../../theme.dart';
 
-/// 효과음 켜기 · 끄기 (웹 EffectToggle). 귤 까기 · 숨 고르기가 같은 [EffectsController] 를 씁니다.
+/// 귤 까기 효과음 켜기 · 끄기 (웹 EffectToggle)
 class EffectToggle extends StatelessWidget {
   const EffectToggle({super.key, required this.controller});
   final EffectsController controller;

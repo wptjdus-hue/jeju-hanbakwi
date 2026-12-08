@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BREATH_HIGH, BREATH_LOW, breathCurve, makeBreathLoop, makePeelSound } from "./effects";
+import { makePeelSound } from "./effects";
 
 const seeded = () => {
   let seed = 11;
@@ -32,29 +32,5 @@ describe("귤 까기 효과음", () => {
     const peel = makePeelSound("peel", 22050, seeded());
     const seg = makePeelSound("segment", 22050, seeded());
     expect(crossings(peel) / peel.length).toBeGreaterThan((crossings(seg) / seg.length) * 1.5);
-  });
-});
-
-describe("숨 고르기 효과음", () => {
-  it("들이쉬는 4초 동안 높이 · 크기가 올라가고, 내쉬는 6초 동안 내려감", () => {
-    expect(breathCurve(0)).toEqual({ pitch: BREATH_LOW, level: 0 });
-    expect(breathCurve(2).pitch).toBeGreaterThan(breathCurve(1).pitch);
-    expect(breathCurve(3).level).toBeGreaterThan(breathCurve(1).level);
-    expect(breathCurve(4).pitch).toBeCloseTo(BREATH_HIGH);
-    expect(breathCurve(4).level).toBeCloseTo(1);
-    expect(breathCurve(6).pitch).toBeLessThan(breathCurve(5).pitch);
-    expect(breathCurve(9).level).toBeLessThan(breathCurve(7).level);
-    expect(breathCurve(10)).toEqual(breathCurve(0)); // 10초마다 되풀이
-  });
-  it("한 바퀴 10초, 처음 · 끝이 조용해 이음매가 매끈하고, 숨 끝(4초)에 가장 큼", () => {
-    const sr = 8000;
-    const loop = makeBreathLoop(sr, seeded());
-    expect(loop.length).toBe(10 * sr);
-    expect(loop.every((v) => Math.abs(v) <= 1)).toBe(true);
-    expect(Math.abs(loop[0])).toBeLessThan(0.01);
-    expect(Math.abs(loop[loop.length - 1])).toBeLessThan(0.01);
-    const at = (sec: number) => rms(loop, Math.floor((sec - 0.2) * sr), Math.floor((sec + 0.2) * sr));
-    expect(at(4)).toBeGreaterThan(at(1) * 2);
-    expect(at(4)).toBeGreaterThan(at(9) * 2);
   });
 });

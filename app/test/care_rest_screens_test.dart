@@ -48,15 +48,6 @@ class FakeEffectPlayer implements EffectPlayer {
   }
 
   @override
-  Future<void> playLoop(Uint8List wav, Duration from) async {
-    if (broken) throw Exception('소리 장치 없음');
-    calls.add('loop ${from.inSeconds}');
-  }
-
-  @override
-  Future<void> stopLoop() async => calls.add('stop');
-
-  @override
   void dispose() => calls.add('dispose');
 }
 
@@ -273,49 +264,27 @@ void main() {
       fx.toggle();
       expect(fx.on, isFalse);
       fx.peel(PeelKind.peel);
-      expect(player.calls.length, 3); // 끌 때 숨소리 멈춤(stop)만 더해짐
-      expect(player.calls.last, 'stop');
+      expect(player.calls.length, 2);
       fx.dispose();
       expect(player.calls.last, 'dispose');
-    });
-
-    test('숨 고르기 소리: 시작 · 그만하기, 도중에 끄고 켜면 지금 박자부터', () {
-      var now = DateTime(2026, 12, 8, 10);
-      final player = FakeEffectPlayer();
-      final fx = EffectsController(player: player, now: () => now);
-      fx.startBreath();
-      expect(player.calls, ['loop 0']);
-      now = now.add(const Duration(seconds: 13));
-      expect(fx.breathPosition, const Duration(seconds: 3)); // 10초 한 바퀴 안에서 3초째
-      fx.toggle(); // 끄기
-      fx.toggle(); // 다시 켜기
-      expect(player.calls, ['loop 0', 'stop', 'loop 3']);
-      fx.stopBreath();
-      expect(fx.breathPosition, isNull);
-      fx.toggle();
-      fx.toggle(); // 숨 고르기 중이 아니면 켜도 숨소리는 안 남
-      expect(player.calls.where((c) => c.startsWith('loop')).length, 2);
     });
 
     test('소리를 못 내는 기기여도 멈추지 않음', () {
       final fx = EffectsController(player: FakeEffectPlayer()..broken = true);
       fx.peel(PeelKind.peel);
-      fx.startBreath();
-      fx.stopBreath();
       expect(fx.on, isTrue);
     });
 
-    testWidgets('귤 까기 · 숨 고르기마다 효과음 스위치가 있고, 하나를 끄면 둘 다 꺼짐', (tester) async {
+    testWidgets('귤 까기에 효과음 스위치가 있고, 누르면 꺼짐 (숨 고르기에는 소리 없음)', (tester) async {
       await pumpApp(tester, server);
       await tapTab(tester, '귤멍');
-      expect(find.text('효과음 켜짐'), findsNWidgets(2));
+      expect(find.text('효과음 켜짐'), findsOneWidget);
       // 아래 탭 막대에 가리지 않게 화면 가운데로
-      Scrollable.ensureVisible(tester.element(find.text('효과음 켜짐').first), alignment: 0.5);
+      Scrollable.ensureVisible(tester.element(find.text('효과음 켜짐')), alignment: 0.5);
       await settle(tester);
-      await tester.tap(find.text('효과음 켜짐').first);
+      await tester.tap(find.text('효과음 켜짐'));
       await tester.pump();
-      expect(find.text('효과음 꺼짐'), findsNWidgets(2));
-      expect(find.text('효과음 켜짐'), findsNothing);
+      expect(find.text('효과음 꺼짐'), findsOneWidget);
     });
   });
 }

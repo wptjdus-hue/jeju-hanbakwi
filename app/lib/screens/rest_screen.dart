@@ -29,7 +29,7 @@ class RestScreen extends StatefulWidget {
 
 class _RestScreenState extends State<RestScreen> {
   late final _sound = SoundController(player: widget.player);
-  late final _effects = EffectsController(player: widget.effectPlayer); // 귤 까기 · 숨 고르기 효과음
+  late final _effects = EffectsController(player: widget.effectPlayer); // 귤 까기 효과음
   final _mood = MoodController(); // 쉼 전후 기분 (위 · 아래 카드가 함께 씀)
 
   @override
@@ -88,7 +88,7 @@ class _RestScreenState extends State<RestScreen> {
                   icon: Icons.timer_outlined,
                   color: AppColors.primary,
                   title: s.t('rest.breath.title'),
-                  child: BreathTimer(effects: _effects),
+                  child: const BreathTimer(),
                 ),
               ),
               Reveal(
