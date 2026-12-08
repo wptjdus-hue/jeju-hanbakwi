@@ -129,9 +129,13 @@ class _TangerinePeelState extends State<TangerinePeel> {
           const SizedBox(height: 12),
           FilledButton.icon(onPressed: _again, icon: const Icon(Icons.replay, size: 18), label: Text(s.t('rest.peel.again'))),
         ] else ...[
+          // 폭을 260 으로 묶어 두 줄로: 한 줄로 길게 펴지면 휴대폰에서 오른쪽 아래 '쉼 도우미' 버튼에 끝 글자가 가립니다
           if (segments)
-            Text(s.t('rest.seg.hint'),
-                textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.accent)),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 260),
+              child: Text(s.t('rest.seg.hint'),
+                  textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.accent)),
+            ),
           Text(progress, style: const TextStyle(color: AppColors.muted)),
           const SizedBox(height: 8),
           // 화면 읽기 프로그램 · 문지르기 어려운 사람은 이 버튼으로 한 조각씩

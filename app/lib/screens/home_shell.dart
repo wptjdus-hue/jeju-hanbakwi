@@ -85,15 +85,25 @@ class HomeShell extends StatelessWidget {
           ],
         );
         void select(int i) => shell.go(_tabs[i].tab);
-        // 어느 탭에서나 오른쪽 아래에 떠 있는 '쉼 도우미' 버튼 (웹 ChatButton 과 같음)
-        final chatButton = FloatingActionButton.extended(
-          heroTag: 'chat',
-          onPressed: () => ChatScreen.open(context),
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          icon: const Icon(Icons.chat_bubble_outline),
-          label: Text(s.t('tab.chat')),
-        );
+        // 어느 탭에서나 오른쪽 아래에 떠 있는 '쉼 도우미' 버튼 (웹 ChatButton 과 같음).
+        // 휴대폰 폭(640 미만)에서는 글자를 빼고 동그란 아이콘만: 글자까지 넣으면 넓어져 귤 까기 안내 같은 내용을 가립니다.
+        final chatButton = MediaQuery.sizeOf(context).width < 640
+            ? FloatingActionButton(
+                heroTag: 'chat',
+                onPressed: () => ChatScreen.open(context),
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                tooltip: s.t('chat.fab'),
+                child: const Icon(Icons.chat_bubble_outline),
+              )
+            : FloatingActionButton.extended(
+                heroTag: 'chat',
+                onPressed: () => ChatScreen.open(context),
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                icon: const Icon(Icons.chat_bubble_outline),
+                label: Text(s.t('tab.chat')),
+              );
 
         if (MediaQuery.sizeOf(context).width >= 768) {
           return Scaffold(

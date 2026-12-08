@@ -116,10 +116,22 @@ void main() {
   });
 
   group('화면', () {
+    testWidgets('휴대폰 폭에서는 떠 있는 버튼이 아이콘만, 넓은 화면에서는 글자까지 (내용을 덜 가리게)', (tester) async {
+      final server = FakeServer();
+      await pumpApp(tester, server); // 폭 420
+      expect(find.byTooltip('쉼 도우미에게 묻기'), findsOneWidget);
+      expect(find.descendant(of: find.byType(FloatingActionButton), matching: find.text('쉼 도우미')), findsNothing);
+      final fab = tester.getSize(find.byType(FloatingActionButton));
+      expect(fab.width, lessThanOrEqualTo(56));
+
+      await pumpApp(tester, server, size: const Size(1280, 900));
+      expect(find.descendant(of: find.byType(FloatingActionButton), matching: find.text('쉼 도우미')), findsOneWidget);
+    });
+
     testWidgets('떠 있는 버튼 → 예시 질문 → 추천 카드 · 남은 횟수', (tester) async {
       final server = FakeServer();
       await pumpApp(tester, server);
-      await tester.tap(find.text('쉼 도우미'));
+      await tester.tap(find.byTooltip('쉼 도우미에게 묻기'));
       await settle(tester);
 
       expect(find.text('무료 질문 3 / 3번 남았어요'), findsOneWidget);
@@ -136,7 +148,7 @@ void main() {
       final server = FakeServer();
       server.overrides['/chat'] = (429, {'detail': {'code': 'free_limit', 'message': '다 씀'}});
       await pumpApp(tester, server);
-      await tester.tap(find.text('쉼 도우미'));
+      await tester.tap(find.byTooltip('쉼 도우미에게 묻기'));
       await settle(tester);
 
       await tester.enterText(find.byKey(const Key('chat-input')), '네 번째 질문');
@@ -165,7 +177,7 @@ void main() {
     testWidgets('추천 → 이대로 하루 코스 만들기 → 맞춤 코스 탭에 분류가 채워짐', (tester) async {
       final server = FakeServer();
       await pumpApp(tester, server);
-      await tester.tap(find.text('쉼 도우미'));
+      await tester.tap(find.byTooltip('쉼 도우미에게 묻기'));
       await settle(tester);
       await tester.tap(find.text('몸이 지쳐서 혼자 조용히 쉬고 싶어요'));
       await settle(tester);
@@ -186,7 +198,7 @@ void main() {
       final server = FakeServer();
       server.overrides['/chat'] = (200, chatJson(care: true, remaining: 3));
       await pumpApp(tester, server);
-      await tester.tap(find.text('쉼 도우미'));
+      await tester.tap(find.byTooltip('쉼 도우미에게 묻기'));
       await settle(tester);
       await tester.enterText(find.byKey(const Key('chat-input')), '너무 힘들어요');
       await tester.tap(find.byKey(const Key('chat-send')));
@@ -200,7 +212,7 @@ void main() {
     testWidgets('서버가 꺼져 있어도 죽지 않고 안내', (tester) async {
       final server = FakeServer()..down = true;
       await pumpApp(tester, server);
-      await tester.tap(find.text('쉼 도우미'));
+      await tester.tap(find.byTooltip('쉼 도우미에게 묻기'));
       await settle(tester);
       await tester.enterText(find.byKey(const Key('chat-input')), '쉬고 싶어요');
       await tester.tap(find.byKey(const Key('chat-send')));

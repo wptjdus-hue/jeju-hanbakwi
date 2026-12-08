@@ -125,6 +125,8 @@ void main() {
       await settle(tester);
       // 껍질을 다 까면 알맹이 떼기
       expect(find.text('껍질을 다 깠어요. 이제 알맹이를 하나씩 떼어 보세요.'), findsOneWidget);
+      // 안내 문구가 오른쪽 아래 떠 있는 버튼까지 길게 펴지지 않음
+      expect(tester.getSize(find.text('껍질을 다 깠어요. 이제 알맹이를 하나씩 떼어 보세요.')).width, lessThanOrEqualTo(260));
       expect(find.text('알맹이 0 / 8'), findsOneWidget);
       final seg = find.text('알맹이 하나 떼기');
       for (var i = 0; i < 8; i++) {
