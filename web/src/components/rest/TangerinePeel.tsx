@@ -3,11 +3,14 @@
 // 귤 까기: 껍질 8조각을 손가락(마우스)으로 문지르거나 눌러서 하나씩 벗기고, 다 까면 알맹이 8조각을 하나씩 뗍니다.
 // 알맹이까지 다 떼면 한 줄 문장 (앱 tangerine_peel.dart 와 같은 흐름).
 // 이기고 지는 것 없이 손만 천천히 움직이는 놀이라 '멍'해지기 좋습니다.
+// 한 조각 벗길 때마다 '사각' 하는 껍질 소리, 알맹이를 뗄 때는 부드러운 '쪽' 소리 (hooks/useEffectSound).
 // 터치로 문지를 때는 손가락이 처음 누른 조각에 붙잡히므로, 움직일 때마다 손가락 아래 조각을 직접 찾습니다(elementFromPoint).
 import { useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { nextPiece, PEEL_PIECES, peelStage, pickMessage, type PeelStage } from "@/lib/rest";
+import { playPeel, unlockEffects } from "@/hooks/useEffectSound";
 import { useI18n } from "../I18nProvider";
+import { EffectToggle } from "./EffectToggle";
 
 const SIZE = 240;
 const C = SIZE / 2; // 가운데
@@ -53,6 +56,7 @@ export function TangerinePeel() {
   /** 지금 단계에 맞게 n 번째 껍질을 벗기거나 알맹이를 뗍니다. */
   function touch(n: number) {
     const set = segments ? setTaken : setPeeled;
+    if (!(segments ? taken : peeled)[n]) playPeel(segments ? "segment" : "peel");
     set((prev) => (prev[n] ? prev : prev.map((v, i) => (i === n ? true : v))));
   }
 
@@ -82,6 +86,7 @@ export function TangerinePeel() {
           startStage.current = stage;
         }}
         onPointerDown={(e) => {
+          unlockEffects();
           setPressing(true);
           startStage.current = stage;
           touchAt(e.clientX, e.clientY);
@@ -141,6 +146,7 @@ export function TangerinePeel() {
         )}
       </svg>
 
+      <EffectToggle />
       {segments && <p className="text-center text-sm font-bold text-accent-dark">{t("rest.seg.hint")}</p>}
       <p className="text-sm text-muted" aria-live="polite">
         {finished ? "" : progress}
@@ -159,6 +165,7 @@ export function TangerinePeel() {
         <button
           type="button"
           onClick={() => {
+            unlockEffects();
             const n = nextPiece(segments ? taken : peeled);
             if (n >= 0) touch(n);
           }}

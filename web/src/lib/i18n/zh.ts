@@ -515,6 +515,8 @@ export const zh: Dict = {
   "rest.sound.off": "关闭",
   "rest.sound.volume": "音量",
   "rest.sound.unsupported": "此浏览器无法播放声音。",
+  "rest.sfx.on": "音效已开启",
+  "rest.sfx.off": "音效已关闭",
 
   // ---------- 쉼 전후 기분 기록 ----------
   "mood.before_title": "休息前的心情",

@@ -3,15 +3,20 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../controllers/effects_controller.dart';
+import '../../effects.dart';
 import '../../i18n/i18n.dart';
 import '../../rest.dart';
 import '../../theme.dart';
+import 'effect_toggle.dart';
 
 /// 귤 까기 (웹 TangerinePeel): 껍질 8조각을 손가락으로 문지르거나 눌러서 하나씩 벗기고,
 /// 다 까면 알맹이 8조각을 하나씩 떼어 냅니다. 알맹이까지 다 떼면 한 줄 문장.
 /// 앱에서는 한 조각 벗길 때마다 살짝 진동해 손끝으로도 '까는' 느낌이 납니다.
+/// [effects] 가 있으면 껍질은 '사각', 알맹이는 '쪽' 소리도 납니다 (없으면 소리 없이).
 class TangerinePeel extends StatefulWidget {
-  const TangerinePeel({super.key});
+  const TangerinePeel({super.key, this.effects});
+  final EffectsController? effects;
 
   @override
   State<TangerinePeel> createState() => _TangerinePeelState();
@@ -38,6 +43,7 @@ class _TangerinePeelState extends State<TangerinePeel> {
     if (list[n]) return;
     final next = [for (var i = 0; i < peelPieces; i++) i == n || list[i]];
     setState(() => segments ? _taken = next : _peeled = next);
+    widget.effects?.peel(segments ? PeelKind.segment : PeelKind.peel);
     // 껍질을 다 깐 순간 · 알맹이를 다 뗀 순간은 조금 더 크게 진동
     if (_stage != stage) {
       HapticFeedback.mediumImpact();
@@ -147,6 +153,7 @@ class _TangerinePeelState extends State<TangerinePeel> {
             child: Text(s.t(segments ? 'rest.seg.one' : 'rest.peel.one')),
           ),
         ],
+        if (widget.effects != null) EffectToggle(controller: widget.effects!),
       ],
     );
   }

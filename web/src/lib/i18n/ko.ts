@@ -515,6 +515,8 @@ export const ko = {
   "rest.sound.off": "끄기",
   "rest.sound.volume": "소리 크기",
   "rest.sound.unsupported": "이 브라우저에서는 소리를 낼 수 없어요.",
+  "rest.sfx.on": "효과음 켜짐",
+  "rest.sfx.off": "효과음 꺼짐",
 
   // ---------- 쉼 전후 기분 기록 ----------
   "mood.before_title": "쉬기 전 마음 날씨",

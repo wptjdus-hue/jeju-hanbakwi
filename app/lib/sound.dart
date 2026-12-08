@@ -1,7 +1,7 @@
 // 제주 소리: 녹음 파일 없이 앱이 소리를 직접 만듭니다 → 저작권 걱정 없고 파일도 필요 없습니다. (웹 lib/sound.ts 와 같은 방법)
 //   시냇물(wave) 작은 물거품 '보글' 수십 개가 끊임없이(많아졌다 적어졌다) + 아주 옅은 '졸졸' 소리
 //   숲(wind)     나뭇잎 스치는 '사락사락'(바람이 불었다 잦아듦) + 이따금 새소리('짹짹' · '삐-요')
-//   물방울(rain) 맑은 '똑' 이 0.3~1초마다 하나씩 + 작은 울림(메아리)
+//   물방울(rain) 짧게 위로 휘는 '똑' 이 0.55~1.1초마다 하나씩 (수도꼭지에서 떨어지듯) + 작은 울림(메아리)
 // 잡음을 거른 '쏴아' 소리는 바람처럼 들려서, 물 소리는 물거품 · 물방울 소리를 하나하나 만들어 쌓습니다.
 // 종류 이름(wave · wind · rain)은 그대로 두고, 화면 이름만 사전에서 바꿉니다.
 // 휴대폰 스피커는 아주 낮은 소리를 거의 못 내서, 모두 들리는 높이(140Hz 이상)로 만듭니다.
@@ -127,12 +127,31 @@ void _bubble(Float64List out, int sampleRate, double at, math.Random rnd) {
   addTone(out, sampleRate, at, 0.025 + size * 0.05, pitch, pitch * 1.9, 0.25 + size * 0.45, decay: true);
 }
 
-/// 물방울 '똑': 맑은 높은 소리가 위로 휘며 사라지고, 작은 울림 두 번 (멀리서 떨어지는 작은 방울은 작게)
+/// 물방울 하나 '똑' 을 [out] 의 [at] 초에 더합니다 (웹 addDrop 과 같음).
+/// 진짜 물방울은 물에 닿는 순간 작은 공기 방울이 울리며 높이가 '뾰-옥' 하고 빠르게 올라가고 0.05초 안에 사라집니다.
+/// 처음엔 0.12초 동안 길게 끌어 '삐요' 처럼 들려서, 아주 짧게 · 높이는 위로 휘게 바꿨습니다.
+///   ① 닿는 순간의 짧은 '틱'(잡음 2ms)  ② [pitch] → [pitch]×2.5 로 올라가며 빨리 사라지는 맑은 소리
+void addDrop(Float64List out, int sampleRate, double at, double pitch, double gain, math.Random rnd) {
+  final start = (at * sampleRate).floor();
+  final len = (0.09 * sampleRate).floor();
+  final tick = (0.002 * sampleRate).floor();
+  var phase = 0.0;
+  for (var i = 0; i < len && start + i < out.length; i++) {
+    final sec = i / sampleRate;
+    phase += 2 * math.pi * pitch * math.pow(2.5, i / len) / sampleRate;
+    final env = math.min(1.0, i / (sampleRate * 0.0008)) * math.exp(-sec / 0.022);
+    var v = math.sin(phase) * env;
+    if (i < tick) v += (rnd.nextDouble() * 2 - 1) * 0.25 * (1 - i / tick);
+    out[start + i] += v * gain;
+  }
+}
+
+/// 물방울 '똑' 과 동굴 같은 작은 울림 두 번 (멀리서 떨어지는 작은 방울은 작게)
 void _drop(Float64List out, int sampleRate, double at, math.Random rnd) {
-  final pitch = 900 + rnd.nextDouble() * 1300;
-  final gain = rnd.nextDouble() < 0.25 ? 0.3 : 0.8 + rnd.nextDouble() * 0.2;
-  for (final (delay, echo) in const [(0.0, 1.0), (0.09, 0.28), (0.2, 0.1)]) {
-    addTone(out, sampleRate, at + delay, 0.12, pitch, pitch * 1.7, gain * echo, decay: true);
+  final pitch = 600 + rnd.nextDouble() * 500; // 600~1100Hz 에서 시작해 1500~2750Hz 까지 올라감
+  final gain = rnd.nextDouble() < 0.2 ? 0.35 : 0.8 + rnd.nextDouble() * 0.2;
+  for (final (delay, echo) in const [(0.0, 1.0), (0.11, 0.22), (0.23, 0.08)]) {
+    addDrop(out, sampleRate, at + delay, pitch, gain * echo, rnd);
   }
 }
 
@@ -166,9 +185,9 @@ Float64List makeLoop(SoundKind kind, {int sampleRate = 22050, math.Random? rando
   final n = seconds * sampleRate;
   switch (kind) {
     case SoundKind.rain:
-      // 물방울: 0.3~1초마다 '똑' (마지막 방울의 울림이 끝을 넘지 않게)
+      // 물방울: 0.55~1.1초마다 '똑' (마지막 방울의 울림이 끝을 넘지 않게)
       final out = Float64List(n);
-      for (var t = 0.2 + rnd.nextDouble() * 0.4; t < seconds - 0.4; t += 0.3 + rnd.nextDouble() * 0.7) {
+      for (var t = 0.2 + rnd.nextDouble() * 0.4; t < seconds - 0.4; t += 0.55 + rnd.nextDouble() * 0.55) {
         _drop(out, sampleRate, t, rnd);
       }
       return fitLevel(out, 0.42);

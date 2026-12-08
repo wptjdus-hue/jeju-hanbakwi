@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { breathPhase, formatTime, nextPiece, peelStage, pickMessage, REST_MESSAGES } from "./rest";
-import { addTone, brownNoise, LOOP_SECONDS, makeLoop, setPlaybackAudioSession, silentWav, smoothNoise, whiteNoise } from "./sound";
+import { addDrop, addTone, brownNoise, LOOP_SECONDS, makeLoop, setPlaybackAudioSession, silentWav, smoothNoise, whiteNoise } from "./sound";
 
 describe("귤 까기", () => {
   it("다 깔 때마다 문장이 돌아가며 바뀐다", () => {
@@ -98,6 +98,24 @@ describe("제주 소리 (잡음 만들기)", () => {
     expect(out.slice(0, 4000).every((v) => v === 0)).toBe(true);
     expect(rms(out, 4000, 4800)).toBeGreaterThan(0.2);
     expect(out.slice(4800).every((v) => v === 0)).toBe(true);
+  });
+
+  it("물방울 '똑'(addDrop): 0.1초 안에 사라지고, 높이가 위로 휨", () => {
+    const sr = 48000;
+    const out = new Float32Array(sr / 2);
+    addDrop(out, sr, 0.1, 800, 1, seeded());
+    expect(out.slice(0, 4800).every((v) => v === 0)).toBe(true);
+    expect(out.slice(4800 + Math.floor(0.09 * sr)).every((v) => v === 0)).toBe(true);
+    // 앞쪽보다 뒤쪽이 0 을 더 자주 지남 = 소리가 높아짐 (처음 2ms '틱' 은 빼고 셈)
+    const crossings = (from: number, to: number) => {
+      let c = 0;
+      for (let i = from + 1; i < to; i++) if (Math.sign(out[i]) !== Math.sign(out[i - 1])) c++;
+      return c;
+    };
+    const s = 4800 + 200;
+    expect(crossings(s + 1200, s + 2400)).toBeGreaterThan(crossings(s, s + 1200) * 1.15);
+    // 0.02초 뒤에는 처음보다 훨씬 작음 ('뚜우-' 하고 끌지 않음)
+    expect(rms(out, s + 1500, s + 2400)).toBeLessThan(rms(out, s, s + 600) * 0.6);
   });
 
   it("아이폰 무음 스위치용 무음 WAV: 올바른 머리글 · 소리 값은 모두 0", () => {

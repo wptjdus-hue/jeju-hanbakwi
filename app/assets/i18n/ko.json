@@ -484,6 +484,8 @@
  "rest.sound.off": "끄기",
  "rest.sound.volume": "소리 크기",
  "rest.sound.unsupported": "이 브라우저에서는 소리를 낼 수 없어요.",
+ "rest.sfx.on": "효과음 켜짐",
+ "rest.sfx.off": "효과음 꺼짐",
  "mood.before_title": "쉬기 전 마음 날씨",
  "mood.before_q": "지금 기분은 어때요? 하나만 골라 주세요.",
  "mood.before_picked": "시작할 때 기분: {face} {label}. 이제 귤을 까거나 숨을 골라 보세요.",

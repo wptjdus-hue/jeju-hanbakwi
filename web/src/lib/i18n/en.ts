@@ -515,6 +515,8 @@ export const en: Dict = {
   "rest.sound.off": "Off",
   "rest.sound.volume": "Volume",
   "rest.sound.unsupported": "Sound isn't available in this browser.",
+  "rest.sfx.on": "Sound effects on",
+  "rest.sfx.off": "Sound effects off",
 
   // ---------- 쉼 전후 기분 기록 ----------
   "mood.before_title": "Your mood before resting",

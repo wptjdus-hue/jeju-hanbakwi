@@ -484,6 +484,8 @@
  "rest.sound.off": "オフ",
  "rest.sound.volume": "音量",
  "rest.sound.unsupported": "このブラウザーでは音を出せません。",
+ "rest.sfx.on": "効果音オン",
+ "rest.sfx.off": "効果音オフ",
  "mood.before_title": "休む前の心の天気",
  "mood.before_q": "いまの気分はどうですか？ひとつ選んでください。",
  "mood.before_picked": "はじめの気分：{face} {label}。みかんをむいたり、呼吸を整えたりしてみましょう。",

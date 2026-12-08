@@ -60,7 +60,7 @@ type Playing = { stop: () => void };
 // 한 바퀴를 미리 만들어 되풀이합니다. 모두 순수 함수라 화면 없이 시험합니다.
 //   시냇물(wave) 작은 물거품 '보글' 수십 개가 끊임없이(많아졌다 적어졌다) + 아주 옅은 '졸졸' 소리
 //   숲(wind)     나뭇잎 스치는 '사락사락'(바람이 불었다 잦아듦) + 이따금 새소리('짹짹' · '삐-요')
-//   물방울(rain) 맑은 '똑' 이 0.3~1초마다 하나씩 + 작은 울림(메아리)
+//   물방울(rain) 짧게 위로 휘는 '똑' 이 0.55~1.1초마다 하나씩 (수도꼭지에서 떨어지듯) + 작은 울림(메아리)
 // (잡음을 거른 '쏴아' 소리는 바람처럼 들려서, 물 소리는 물거품 · 물방울 소리를 하나하나 만들어 쌓습니다)
 // 종류 이름(wave · wind · rain)은 저장 · 시험에서 쓰므로 그대로 두고, 화면 이름만 사전에서 바꿉니다.
 export const LOOP_SECONDS: Record<SoundKind, number> = { wave: 12, wind: 14, rain: 8 };
@@ -151,12 +151,32 @@ function bubble(out: Float32Array, sampleRate: number, at: number, random: Rando
   addTone(out, sampleRate, at, seconds, pitch, pitch * 1.9, 0.25 + size * 0.45, true);
 }
 
-/** 물방울 '똑': 맑은 높은 소리가 위로 휘며 사라지고, 작은 울림 두 번 (멀리서 떨어지는 작은 방울은 작게) */
+/**
+ * 물방울 하나 '똑' (at 초에 더함). 진짜 물방울은 물에 닿는 순간 작은 공기 방울이 울리며 높이가 '뾰-옥' 하고 빠르게 올라가고
+ * 0.05초 안에 사라집니다. 처음엔 소리를 0.12초 동안 길게 끌어 '삐요' 처럼 들려서, 아주 짧게 · 높이는 위로 휘게 바꿨습니다.
+ *   ① 닿는 순간의 짧은 '틱'(잡음 2ms)  ② pitch → pitch×2.5 로 올라가며 빨리 사라지는 맑은 소리
+ */
+export function addDrop(out: Float32Array, sampleRate: number, at: number, pitch: number, gain: number, random: Random) {
+  const start = Math.floor(at * sampleRate);
+  const len = Math.floor(0.09 * sampleRate);
+  const tick = Math.floor(0.002 * sampleRate);
+  let phase = 0;
+  for (let i = 0; i < len && start + i < out.length; i++) {
+    const sec = i / sampleRate;
+    phase += (2 * Math.PI * pitch * 2.5 ** (i / len)) / sampleRate;
+    const env = Math.min(1, i / (sampleRate * 0.0008)) * Math.exp(-sec / 0.022);
+    let v = Math.sin(phase) * env;
+    if (i < tick) v += (random() * 2 - 1) * 0.25 * (1 - i / tick);
+    out[start + i] += v * gain;
+  }
+}
+
+/** 물방울 '똑' 과 동굴 같은 작은 울림 두 번 (멀리서 떨어지는 작은 방울은 작게) */
 function drop(out: Float32Array, sampleRate: number, at: number, random: Random) {
-  const pitch = 900 + random() * 1300;
-  const gain = random() < 0.25 ? 0.3 : 0.8 + random() * 0.2;
-  for (const [delay, echo] of [[0, 1], [0.09, 0.28], [0.2, 0.1]]) {
-    addTone(out, sampleRate, at + delay, 0.12, pitch, pitch * 1.7, gain * echo, true);
+  const pitch = 600 + random() * 500; // 600~1100Hz 에서 시작해 1500~2750Hz 까지 올라감
+  const gain = random() < 0.2 ? 0.35 : 0.8 + random() * 0.2;
+  for (const [delay, echo] of [[0, 1], [0.11, 0.22], [0.23, 0.08]]) {
+    addDrop(out, sampleRate, at + delay, pitch, gain * echo, random);
   }
 }
 
@@ -191,9 +211,9 @@ export function makeLoop(kind: SoundKind, sampleRate: number, random: Random = M
   const seconds = LOOP_SECONDS[kind];
   const n = seconds * sampleRate;
   if (kind === "rain") {
-    // 물방울: 0.3~1초마다 '똑' (마지막 방울의 울림이 끝을 넘지 않게)
+    // 물방울: 0.55~1.1초마다 '똑' (마지막 방울의 울림이 끝을 넘지 않게)
     const out = new Float32Array(n);
-    for (let t = 0.2 + random() * 0.4; t < seconds - 0.4; t += 0.3 + random() * 0.7) drop(out, sampleRate, t, random);
+    for (let t = 0.2 + random() * 0.4; t < seconds - 0.4; t += 0.55 + random() * 0.55) drop(out, sampleRate, t, random);
     return fitLevel(out, target);
   }
 

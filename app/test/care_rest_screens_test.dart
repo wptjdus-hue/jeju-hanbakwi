@@ -3,8 +3,11 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/controllers/effects_controller.dart';
 import 'package:jeju_hanbakwi/controllers/sound_controller.dart';
 import 'package:jeju_hanbakwi/controllers/wellness_map_controller.dart';
+import 'package:jeju_hanbakwi/effects.dart';
+import 'package:jeju_hanbakwi/widgets/rest/tangerine_peel.dart';
 import 'package:jeju_hanbakwi/map_points.dart';
 import 'package:jeju_hanbakwi/sound.dart';
 
@@ -32,6 +35,34 @@ class FakeLoopPlayer implements LoopPlayer {
   @override
   void dispose() => calls.add('dispose');
 }
+
+/// 효과음도 소리 없이 무엇을 부탁받았는지만 적음
+class FakeEffectPlayer implements EffectPlayer {
+  final calls = <String>[];
+  bool broken = false;
+
+  @override
+  Future<void> playOnce(Uint8List wav) async {
+    if (broken) throw Exception('소리 장치 없음');
+    calls.add('once ${wav.length}');
+  }
+
+  @override
+  Future<void> playLoop(Uint8List wav, Duration from) async {
+    if (broken) throw Exception('소리 장치 없음');
+    calls.add('loop ${from.inSeconds}');
+  }
+
+  @override
+  Future<void> stopLoop() async => calls.add('stop');
+
+  @override
+  void dispose() => calls.add('dispose');
+}
+
+/// 귤 까기의 귤 그림 (문지르는 곳)
+Finder fruitOf(WidgetTester tester) =>
+    find.descendant(of: find.byType(TangerinePeel), matching: find.byType(GestureDetector)).first;
 
 void main() {
   late FakeServer server;
@@ -143,8 +174,8 @@ void main() {
     testWidgets('귤을 손가락으로 문지르면 조각이 벗겨진다', (tester) async {
       await pumpApp(tester, server);
       await tapTab(tester, '귤멍');
-      final peel = find.bySemanticsLabel(RegExp('귤 까기'));
-      final center = tester.getCenter(peel);
+      // 귤 그림(손가락을 대는 곳)의 가운데. 카드 전체 가운데는 아래 효과음 버튼 때문에 귤과 어긋남
+      final center = tester.getCenter(fruitOf(tester));
       // 가운데에서 오른쪽 위로 반 바퀴 문지르기
       final gesture = await tester.startGesture(center + const Offset(10, -70));
       for (final o in [const Offset(60, -40), const Offset(70, 10), const Offset(40, 60)]) {
@@ -166,10 +197,9 @@ void main() {
         await tester.tap(one);
         await tester.pump(const Duration(milliseconds: 50));
       }
-      final fruit = find.bySemanticsLabel(RegExp('귤 까기'));
-      await tester.ensureVisible(fruit);
+      await tester.ensureVisible(fruitOf(tester));
       await settle(tester);
-      final center = tester.getCenter(fruit);
+      final center = tester.getCenter(fruitOf(tester));
       // 남은 마지막 껍질(11시 쪽)에서 시작해 귤 위를 문지름
       final gesture = await tester.startGesture(center + const Offset(-30, -70));
       for (final o in [const Offset(-70, -30), const Offset(-70, 30), const Offset(0, 70)]) {
@@ -229,6 +259,63 @@ void main() {
       await sound.choose(SoundKind.wave);
       expect(sound.playing, isNull);
       expect(sound.failed, isTrue);
+    });
+  });
+
+  group('귤멍 효과음 (소리 없는 가짜 플레이어)', () {
+    test('귤 까기 소리: 껍질 · 알맹이마다 한 번, 끄면 나지 않음', () {
+      final player = FakeEffectPlayer();
+      final fx = EffectsController(player: player);
+      fx.peel(PeelKind.peel);
+      fx.peel(PeelKind.segment);
+      expect(player.calls.length, 2);
+      expect(player.calls.every((c) => c.startsWith('once ')), isTrue);
+      fx.toggle();
+      expect(fx.on, isFalse);
+      fx.peel(PeelKind.peel);
+      expect(player.calls.length, 3); // 끌 때 숨소리 멈춤(stop)만 더해짐
+      expect(player.calls.last, 'stop');
+      fx.dispose();
+      expect(player.calls.last, 'dispose');
+    });
+
+    test('숨 고르기 소리: 시작 · 그만하기, 도중에 끄고 켜면 지금 박자부터', () {
+      var now = DateTime(2026, 12, 8, 10);
+      final player = FakeEffectPlayer();
+      final fx = EffectsController(player: player, now: () => now);
+      fx.startBreath();
+      expect(player.calls, ['loop 0']);
+      now = now.add(const Duration(seconds: 13));
+      expect(fx.breathPosition, const Duration(seconds: 3)); // 10초 한 바퀴 안에서 3초째
+      fx.toggle(); // 끄기
+      fx.toggle(); // 다시 켜기
+      expect(player.calls, ['loop 0', 'stop', 'loop 3']);
+      fx.stopBreath();
+      expect(fx.breathPosition, isNull);
+      fx.toggle();
+      fx.toggle(); // 숨 고르기 중이 아니면 켜도 숨소리는 안 남
+      expect(player.calls.where((c) => c.startsWith('loop')).length, 2);
+    });
+
+    test('소리를 못 내는 기기여도 멈추지 않음', () {
+      final fx = EffectsController(player: FakeEffectPlayer()..broken = true);
+      fx.peel(PeelKind.peel);
+      fx.startBreath();
+      fx.stopBreath();
+      expect(fx.on, isTrue);
+    });
+
+    testWidgets('귤 까기 · 숨 고르기마다 효과음 스위치가 있고, 하나를 끄면 둘 다 꺼짐', (tester) async {
+      await pumpApp(tester, server);
+      await tapTab(tester, '귤멍');
+      expect(find.text('효과음 켜짐'), findsNWidgets(2));
+      // 아래 탭 막대에 가리지 않게 화면 가운데로
+      Scrollable.ensureVisible(tester.element(find.text('효과음 켜짐').first), alignment: 0.5);
+      await settle(tester);
+      await tester.tap(find.text('효과음 켜짐').first);
+      await tester.pump();
+      expect(find.text('효과음 꺼짐'), findsNWidgets(2));
+      expect(find.text('효과음 켜짐'), findsNothing);
     });
   });
 }

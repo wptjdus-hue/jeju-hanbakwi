@@ -515,6 +515,8 @@ export const ja: Dict = {
   "rest.sound.off": "オフ",
   "rest.sound.volume": "音量",
   "rest.sound.unsupported": "このブラウザーでは音を出せません。",
+  "rest.sfx.on": "効果音オン",
+  "rest.sfx.off": "効果音オフ",
 
   // ---------- 쉼 전후 기분 기록 ----------
   "mood.before_title": "休む前の心の天気",

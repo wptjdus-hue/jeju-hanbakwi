@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/effects.dart';
 import 'package:jeju_hanbakwi/models/care.dart';
 import 'package:jeju_hanbakwi/motion.dart';
 import 'package:jeju_hanbakwi/rest.dart';
@@ -150,6 +151,71 @@ void main() {
       expect(b.getUint32(40, Endian.little), 6);
       expect(b.getInt16(46, Endian.little), 32767);
       expect(wav.length, 44 + 6);
+    });
+  });
+
+  group('물방울 · 귤 까기 · 숨 고르기 소리 (웹 effects.test.ts 와 같은 경우)', () {
+    double rmsOf(Float64List x, int from, int to) {
+      var s = 0.0;
+      for (var i = from; i < to; i++) {
+        s += x[i] * x[i];
+      }
+      return math.sqrt(s / math.max(1, to - from));
+    }
+
+    int crossings(Float64List x, [int from = 0, int? to]) {
+      var c = 0;
+      for (var i = from + 1; i < (to ?? x.length); i++) {
+        if (x[i].sign != x[i - 1].sign) c++;
+      }
+      return c;
+    }
+
+    test("물방울 '똑'(addDrop): 0.1초 안에 사라지고, 높이가 위로 휨", () {
+      const sr = 48000;
+      final out = Float64List(sr ~/ 2);
+      addDrop(out, sr, 0.1, 800, 1, math.Random(5));
+      expect(out.sublist(0, 4800).every((v) => v == 0), isTrue);
+      expect(out.sublist(4800 + (0.09 * sr).floor()).every((v) => v == 0), isTrue);
+      const s = 4800 + 200; // 처음 2ms '틱' 은 빼고
+      expect(crossings(out, s + 1200, s + 2400), greaterThan(crossings(out, s, s + 1200) * 1.15));
+      expect(rmsOf(out, s + 1500, s + 2400), lessThan(rmsOf(out, s, s + 600) * 0.6));
+    });
+
+    test('귤 까기: 껍질 0.22초 · 알맹이 0.14초, -1 ~ 1 안, 껍질이 더 높고 바삭함', () {
+      final peel = makePeelSound(PeelKind.peel, sampleRate: 22050, random: math.Random(3));
+      final seg = makePeelSound(PeelKind.segment, sampleRate: 22050, random: math.Random(3));
+      expect(peel.length, (0.22 * 22050).floor());
+      expect(seg.length, (0.14 * 22050).floor());
+      for (final x in [peel, seg]) {
+        expect(rmsOf(x, 0, x.length), greaterThan(0.1));
+        expect(x.every((v) => v.abs() <= 1), isTrue);
+      }
+      expect(crossings(peel) / peel.length, greaterThan(crossings(seg) / seg.length * 1.5));
+    });
+
+    test('숨 고르기: 들이쉬는 4초 동안 올라가고, 내쉬는 6초 동안 내려감', () {
+      expect(breathCurve(0).pitch, breathLow);
+      expect(breathCurve(0).level, 0);
+      expect(breathCurve(2).pitch, greaterThan(breathCurve(1).pitch));
+      expect(breathCurve(3).level, greaterThan(breathCurve(1).level));
+      expect(breathCurve(4).pitch, closeTo(breathHigh, 1e-9));
+      expect(breathCurve(4).level, closeTo(1, 1e-9));
+      expect(breathCurve(6).pitch, lessThan(breathCurve(5).pitch));
+      expect(breathCurve(9).level, lessThan(breathCurve(7).level));
+      expect(breathCurve(10), breathCurve(0));
+    });
+
+    test('숨 고르기 한 바퀴 10초: 처음 · 끝이 조용하고 숨 끝(4초)에 가장 큼', () {
+      const sr = 8000;
+      final loop = makeBreathLoop(sampleRate: sr, random: math.Random(4));
+      expect(loop.length, 10 * sr);
+      expect(loop.every((v) => v.abs() <= 1), isTrue);
+      expect(loop.first.abs(), lessThan(0.01));
+      expect(loop.last.abs(), lessThan(0.01));
+      double at(double sec) => rmsOf(loop, ((sec - 0.2) * sr).floor(), ((sec + 0.2) * sr).floor());
+      expect(at(4), greaterThan(at(1) * 2));
+      expect(at(4), greaterThan(at(9) * 2));
     });
   });
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../controllers/effects_controller.dart';
 import '../controllers/mood_controller.dart';
 import '../controllers/sound_controller.dart';
 import '../i18n/i18n.dart';
@@ -16,10 +17,11 @@ import 'care_screen.dart';
 /// 서버 없이 앱 안에서만 돌아가 서버가 꺼져 있어도, 비행기 모드여도 쓸 수 있습니다.
 /// 소리는 다른 탭으로 옮겨 가도 계속 납니다(음악 앱처럼). 끄기는 '끄기' 칩으로.
 class RestScreen extends StatefulWidget {
-  const RestScreen({super.key, this.player});
+  const RestScreen({super.key, this.player, this.effectPlayer});
 
   /// 시험에서 소리 없는 가짜를 넣을 때
   final LoopPlayer? player;
+  final EffectPlayer? effectPlayer;
 
   @override
   State<RestScreen> createState() => _RestScreenState();
@@ -27,6 +29,7 @@ class RestScreen extends StatefulWidget {
 
 class _RestScreenState extends State<RestScreen> {
   late final _sound = SoundController(player: widget.player);
+  late final _effects = EffectsController(player: widget.effectPlayer); // 귤 까기 · 숨 고르기 효과음
   final _mood = MoodController(); // 쉼 전후 기분 (위 · 아래 카드가 함께 씀)
 
   @override
@@ -38,6 +41,7 @@ class _RestScreenState extends State<RestScreen> {
   @override
   void dispose() {
     _sound.dispose();
+    _effects.dispose();
     _mood.dispose();
     super.dispose();
   }
@@ -77,14 +81,14 @@ class _RestScreenState extends State<RestScreen> {
                 color: AppColors.accent,
                 title: s.t('rest.peel.title'),
                 hint: s.t('rest.peel.hint'),
-                child: const TangerinePeel(),
+                child: TangerinePeel(effects: _effects),
               ),
               Reveal(
                 child: _Section(
                   icon: Icons.timer_outlined,
                   color: AppColors.primary,
                   title: s.t('rest.breath.title'),
-                  child: const BreathTimer(),
+                  child: BreathTimer(effects: _effects),
                 ),
               ),
               Reveal(
