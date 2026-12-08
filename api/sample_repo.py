@@ -13,6 +13,7 @@ from pathlib import Path
 
 from config import settings
 from constants import ALL_SEASONS
+from repo import clean_search, cursor_page
 
 DATA_DIR = Path(__file__).parent / "data"
 
@@ -43,6 +44,8 @@ def _page(rows: list[dict], page: int, size: int):
 class SampleRepo:
     # 샘플 모드의 챗봇 사용량: 요청마다 새 저장소를 만들므로 클래스에 두어 서버가 켜져 있는 동안 기억합니다
     chat_usage: list[dict] = []
+    # 관리자가 고친 제품도 같은 까닭으로 클래스에 둡니다 (서버를 다시 켜면 처음 샘플로 돌아감)
+    saved_products: dict[str, list[dict]] = {}
 
     def __init__(self, mode: str | None = None):
         mode = settings.wellness_data if mode is None else mode
@@ -51,7 +54,10 @@ class SampleRepo:
         self.wellness = [{"id": i, **item} for i, item in enumerate(_load(wellness_file("wellness_programs.json", mode))["items"], start=1)]
         self.stays = [{"id": i, **item} for i, item in enumerate(_load(wellness_file("wellness_stays.json", mode))["items"], start=1)]
         self.places = [{"id": i, **item} for i, item in enumerate(_load(wellness_file("wellness_places.json", mode))["items"], start=1)]
-        self.products = [{"id": i, **item} for i, item in enumerate(_load(wellness_file("wellness_products.json", mode))["items"], start=1)]
+        products_file = wellness_file("wellness_products.json", mode)
+        if products_file not in self.saved_products:
+            self.saved_products[products_file] = [{"id": i, **item} for i, item in enumerate(_load(products_file)["items"], start=1)]
+        self.products = self.saved_products[products_file]
         self.care_centers = [{"id": i, **item} for i, item in enumerate(_load("care_centers.json")["items"], start=1)]
         self.beauty = [{"id": i, **item} for i, item in enumerate(_load(wellness_file("wellness_beauty.json", mode))["items"], start=1)]
 
@@ -88,9 +94,34 @@ class SampleRepo:
         return next((s for s in self.stays if s["id"] == stay_id), None)
 
     # ---------- 집에서 이어 가는 웰니스 제품 ----------
-    def list_products(self, kind=None, benefit=None, page=1, size=20):
-        rows = [p for p in self.products if (not kind or p["kind"] == kind) and (not benefit or benefit in p["benefits"])]
-        return _page(rows, page, size)
+    def list_products(self, kind=None, benefit=None, q=None, cursor=None, limit=20):
+        word = clean_search(q).lower()
+
+        def matches(p):
+            text = " ".join(str(p.get(k) or "") for k in ("title", "overview", "brand")).lower()
+            return (not kind or p["kind"] == kind) and (not benefit or benefit in p["benefits"])                 and (not word or word in text) and (not cursor or p["id"] > cursor)
+
+        return cursor_page([p for p in self.products if matches(p)], limit)
+
+    # 샘플 모드의 쓰기: 서버가 켜져 있는 동안만 기억합니다 (DB 에 저장되지 않음). 목록을 그 자리에서 바꿔야 다음 요청도 봅니다.
+    def create_product(self, row):
+        product = {**row, "id": max((p["id"] for p in self.products), default=0) + 1}
+        self.products.append(product)
+        return product
+
+    def update_product(self, product_id, row):
+        for p in self.products:
+            if p["id"] == product_id:
+                p.update(row)
+                return p
+        return None
+
+    def delete_product(self, product_id):
+        for i, p in enumerate(self.products):
+            if p["id"] == product_id:
+                del self.products[i]
+                return True
+        return False
 
     # ---------- 챗봇 사용량 ----------
     def count_free_chats(self, client_id, ip_hash):

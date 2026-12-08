@@ -38,6 +38,9 @@ class Settings:
     # 카카오 로컬 검색(REST API 키). 비밀 값 → api/.env 와 배포 서비스의 환경변수에만 (services/kakao_local.py 가 씀)
     kakao_rest_api_key = _env("KAKAO_REST_API_KEY")
 
+    # 관리자 키(제품 만들기 · 고치기 · 지우기). 비밀 값 → api/.env 와 배포 서비스의 환경변수에만. 비면 관리자 기능 꺼짐
+    admin_token = _env("ADMIN_TOKEN")
+
     # DB 없이 도는 서버(샘플 모드)가 읽을 웰니스 데이터: sample · real (api/data/real)
     wellness_data = _env("WELLNESS_DATA", "sample")
 

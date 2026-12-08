@@ -77,7 +77,11 @@
 | GET | `/wellness/stays` | - | 웰니스 숙소 목록 |
 | GET | `/wellness/stays/{id}` | - | 숙소 하나 + 운영하는 프로그램 (없으면 404) |
 | GET | `/wellness/places` | - | 웰니스 카페 · 식당 목록 |
-| GET | `/wellness/products` | - | 집에서 이어 가는 웰니스 제품 |
+| GET | `/wellness/products` | - | 집에서 이어 가는 웰니스 제품 (글자 검색 `q` · 커서 페이지네이션) |
+| GET | `/admin/check` | 관리자 | 관리자 키가 맞는지 확인 |
+| POST | `/admin/products` | 관리자 | 제품 만들기 |
+| PUT | `/admin/products/{id}` | 관리자 | 제품 고치기 (없으면 404) |
+| DELETE | `/admin/products/{id}` | 관리자 | 제품 지우기 (없으면 404) |
 | GET | `/wellness/beauty` | - | 뷰티 · 스파 (온천 · 스파 · 스파 숙소) |
 | GET | `/wellness/beauty/live` | - | 지도에서 찾은 제주 에스테틱 · 피부관리 (카카오맵 실시간 검색, 저장 안 함) |
 | POST | `/wellness/needs` | - | 나에게 필요한 쉼 찾기 (저장 안 함) |
@@ -322,12 +326,52 @@
 | `GET /wellness` | `category`, `season`('사계절' 프로그램도 함께 나옴), `party`, `intensity`, `page`, `size` |
 | `GET /wellness/stays` | `category`, `party`, `page`, `size` |
 | `GET /wellness/places` | `kind`, `party`, `page`, `size` |
-| `GET /wellness/products` | `kind`, `benefit`, `page`, `size` |
 | `GET /wellness/beauty` | `kind`(`spa` 온천 · 스파 · `stay` 스파 숙소), `party`, `page`, `size` |
 | `GET /wellness/beauty/live` | `kind`(`esthetic` 에스테틱 · 피부관리, 기본값이자 유일한 값), `page`(1~3, 15개씩) |
 
 - `page` 는 1부터, `size` 는 1~50(기본 20). 응답은 관광지 목록과 같은 모양입니다: `{ "items": [ ... ], "total": 20, "page": 1, "size": 20 }`
 - 정해진 값이 아닌 쿼리(예: `category=mountain`)는 `422`.
+
+### GET /wellness/products — 제품 목록 · 검색 (커서 페이지네이션)
+
+| 쿼리(모두 선택) | 뜻 |
+|---|---|
+| `kind` | `tea` · `aroma` · `bath` · `sleep` · `move` · `care` · `mind` · `together` |
+| `benefit` | `마음 안정` · `수면` · `몸 이완` · `활력` · `기분 전환` · `관계·소속감` |
+| `q` | 글자 검색 1~50자. 이름(`title`) · 소개(`overview`) · 업체(`brand`)에 들어 있으면 나옴 (대소문자 무시) |
+| `cursor` | 앞 응답의 `next_cursor`. 처음에는 비움 |
+| `limit` | 1~50 (기본 20) |
+
+```json
+{ "items": [ WellnessProduct, ... ], "next_cursor": 20, "limit": 20 }
+```
+
+- 제품을 `id` 순서로 줍니다. `cursor` 를 주면 **그 id 보다 큰 것부터** `limit` 개 (offset 이 아니라서 중간에 제품이 더해지거나 지워져도 겹치거나 빠지지 않음).
+- `next_cursor` 가 `null` 이면 마지막 쪽입니다. 화면은 이 값을 그대로 `cursor` 로 넘겨 '더 보기'를 합니다.
+- 다른 목록(프로그램 · 숙소 · 카페/식당 · 뷰티 · 관광지)은 아직 `page` · `size` 방식입니다.
+
+### 관리자: 제품 고치기 (`/admin/products`)
+
+- 관리자 주소는 `X-Admin-Token: <관리자 키>` 머리글이 있어야 합니다. 키는 서버의 `api/.env` 의 `ADMIN_TOKEN` (비밀 값, 화면 코드에 적지 않음 — 관리자가 화면에 직접 입력).
+  - 머리글이 없거나 틀리면 `401` `{ "detail": "관리자 키가 맞지 않아요." }`
+  - 서버에 `ADMIN_TOKEN` 이 비어 있으면 `503` `{ "detail": "관리자 기능이 꺼져 있어요. (ADMIN_TOKEN)" }`
+- 읽기 · 검색은 `GET /wellness/products?q=...` 를 함께 씁니다.
+- `GET /admin/check` → `{ "ok": true }` (키 확인용)
+- `POST /admin/products` 요청 본문(ProductInput) → `201` + 만든 WellnessProduct
+
+```json
+{
+  "kind": "tea", "title": "제주 귤피차", "overview": "", "how_to": "",
+  "benefits": ["마음 안정"], "intensity": "static", "social": "solo",
+  "price": 12000, "brand": null, "buy_url": null, "image_url": null
+}
+```
+
+  - `title` 1~80자, `kind` · `benefits` 는 위 목록 값만, `price` 0 이상 또는 `null`(가격 모름), `buy_url` · `image_url` 은 `http(s)://` 로 시작. 틀리면 `422`.
+  - `source_id` 는 서버가 `ADM-...` 로 붙입니다.
+- `PUT /admin/products/{id}` 같은 본문 → 고친 WellnessProduct. 없으면 `404` `{ "detail": "제품을 찾을 수 없습니다." }`
+- `DELETE /admin/products/{id}` → `204`. 없으면 `404`.
+- 샘플 모드(DB 없이 도는 서버)에서는 고친 내용을 서버가 켜져 있는 동안만 기억합니다. 다시 켜면 처음 샘플로 돌아갑니다.
 
 ### GET /wellness/{id} · GET /wellness/stays/{id}
 

@@ -12,7 +12,8 @@
   list_stays(category, page, size, party) → (숙소 목록, 전체 개수)
   get_stay(stay_id) → 한 숙소 또는 None
   list_places(kind, party, page, size) → (카페 · 식당 목록, 전체 개수)
-  list_products(kind, benefit, page, size) → (집에서 쓰는 웰니스 제품, 전체 개수)
+  list_products(kind, benefit, q, cursor, limit) → (집에서 쓰는 웰니스 제품, next_cursor)  ← 커서 페이지네이션
+  create_product(row) → 만든 제품 / update_product(product_id, row) → 고친 제품 또는 None / delete_product(product_id) → 지웠는지
   list_care_centers(kind) → 제주 공공 상담센터 목록 (몇 곳뿐이라 쪽 나눔 없음)
   list_beauty(kind, party, page, size) → (뷰티 · 스파 가게, 전체 개수)
   count_free_chats(client_id, ip_hash) → 서버 키로 답한 횟수 (그 기기 또는 그 IP)
@@ -25,6 +26,20 @@ from supabase import Client, create_client
 
 from config import settings
 from constants import ALL_SEASONS
+
+
+def cursor_page(rows: list[dict], limit: int):
+    """limit 보다 1개 더 받아 온 rows 를 잘라 (목록, next_cursor) 로. 하나 더 있으면 다음 쪽이 있다는 뜻입니다.
+    offset(건너뛸 개수) 대신 '마지막으로 본 id' 를 커서로 쓰면, 그 사이 줄이 더해지거나 지워져도 겹치거나 빠지지 않습니다."""
+    items = rows[:limit]
+    next_cursor = items[-1]["id"] if len(rows) > limit else None
+    return items, next_cursor
+
+
+def clean_search(q: str | None) -> str:
+    """검색어에서 PostgREST 조건 글자(쉼표 · 괄호 · % · * · 따옴표 · 역슬래시)를 지웁니다.
+    or_( ) 안에 그대로 넣으면 조건을 바꿔 끼울 수 있어서입니다."""
+    return "".join(ch for ch in (q or "") if ch not in ',()%*"\\').strip()
 
 
 @lru_cache
@@ -97,15 +112,30 @@ class SupabaseRepo:
         return result.data[0] if result.data else None
 
     # ---------- 집에서 이어 가는 웰니스 제품 ----------
-    def list_products(self, kind=None, benefit=None, page=1, size=20):
-        query = self.db.table("wellness_products").select("*", count="exact")
+    def list_products(self, kind=None, benefit=None, q=None, cursor=None, limit=20):
+        """id 순서로 cursor(마지막으로 본 id) 다음부터 limit 개. q 는 이름 · 소개 · 업체에서 찾습니다. → (목록, next_cursor)"""
+        query = self.db.table("wellness_products").select("*")
         if kind:
             query = query.eq("kind", kind)
         if benefit:
             query = query.contains("benefits", [benefit])
-        start = (page - 1) * size
-        result = query.order("id").range(start, start + size - 1).execute()
-        return result.data, result.count or 0
+        word = clean_search(q)
+        if word:
+            query = query.or_(f"title.ilike.%{word}%,overview.ilike.%{word}%,brand.ilike.%{word}%")
+        if cursor:
+            query = query.gt("id", cursor)
+        rows = query.order("id").limit(limit + 1).execute().data
+        return cursor_page(rows, limit)
+
+    def create_product(self, row: dict) -> dict:
+        return self.db.table("wellness_products").insert(row).execute().data[0]
+
+    def update_product(self, product_id: int, row: dict):
+        result = self.db.table("wellness_products").update(row).eq("id", product_id).execute()
+        return result.data[0] if result.data else None
+
+    def delete_product(self, product_id: int) -> bool:
+        return bool(self.db.table("wellness_products").delete().eq("id", product_id).execute().data)
 
     # ---------- 챗봇 사용량 ----------
     def count_free_chats(self, client_id: str, ip_hash: str) -> int:

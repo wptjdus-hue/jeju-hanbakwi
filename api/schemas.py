@@ -305,10 +305,10 @@ class WellnessProduct(BaseModel):
 
 
 class WellnessProductList(BaseModel):
+    """커서 페이지네이션: next_cursor 를 다음 요청의 cursor 로 넘깁니다. None 이면 마지막 쪽."""
     items: list[WellnessProduct]
-    total: int
-    page: int
-    size: int
+    next_cursor: int | None
+    limit: int
 
 
 class ProductPick(BaseModel):
@@ -324,6 +324,24 @@ NeedsResult.model_rebuild()
 
 ProductKind = Literal["tea", "aroma", "bath", "sleep", "move", "care", "mind", "together"]
 Benefit = Literal["마음 안정", "수면", "몸 이완", "활력", "기분 전환", "관계·소속감"]
+
+
+# 관리자가 만들고 고칠 때 보내는 제품 (POST · PUT /admin/products). id · source_id 는 서버가 정합니다.
+URL_PATTERN = r"^https?://"
+
+
+class ProductInput(BaseModel):
+    kind: ProductKind
+    title: str = Field(min_length=1, max_length=80)
+    overview: str = Field(default="", max_length=500)
+    how_to: str = Field(default="", max_length=200)
+    benefits: list[Benefit] = Field(default=[], max_length=6)
+    intensity: Literal["static", "light", "active"] = "static"
+    social: Literal["solo", "together", "both"] = "solo"
+    price: int | None = Field(default=0, ge=0, le=10_000_000)
+    brand: str | None = Field(default=None, max_length=60)
+    buy_url: str | None = Field(default=None, max_length=500, pattern=URL_PATTERN)
+    image_url: str | None = Field(default=None, max_length=500, pattern=URL_PATTERN)
 
 
 # ---------- 마음 돌봄 (GET /care) ----------

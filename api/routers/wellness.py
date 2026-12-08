@@ -8,7 +8,7 @@
   GET /wellness/places?kind=cafe&party=solo  웰니스 카페 · 식당 목록
   (목록 세 곳 모두 party=solo|group 으로 혼자 · 단체에 맞는 것만 거를 수 있습니다)
   POST /wellness/needs                      나에게 필요한 쉼 찾기 (몸 · 마음 · 관계 → 유형 + 혼자/함께 추천 + 집에서 쓰는 제품, 저장 안 함)
-  GET /wellness/products?benefit=수면         집에서 이어 가는 웰니스 제품
+  GET /wellness/products?benefit=수면&q=귤&cursor=20&limit=20   집에서 이어 가는 웰니스 제품 · 검색 (커서 페이지네이션)
   POST /wellness/course                     컨디션 · 선호도로 나만의 웰니스 코스 (일은 services/wellness_course.py)
   GET /wellness/beauty?kind=spa&party=solo       뷰티 · 스파 (온천·스파 · 스파 숙소)
   GET /wellness/beauty/live?kind=esthetic&page=1 지도에서 찾은 제주 에스테틱 · 피부관리 (카카오맵 실시간 검색, 저장 안 함)
@@ -136,7 +136,7 @@ def wellness_needs(request: NeedsRequest, repo=Depends(get_repo)):
     """
     programs, _ = repo.list_wellness(season=request.season, size=50)
     result = recommend(programs, request)
-    products, _ = repo.list_products(size=50)
+    products, _ = repo.list_products(limit=50)
     return {**result, "products": recommend_products(products, request, result["type"]["id"])}
 
 
@@ -144,13 +144,14 @@ def wellness_needs(request: NeedsRequest, repo=Depends(get_repo)):
 def list_products(
     kind: ProductKind | None = Query(default=None, description="tea · aroma · bath · sleep · move · care · mind · together"),
     benefit: Benefit | None = Query(default=None, description="마음 안정 · 수면 · 몸 이완 · 활력 · 기분 전환 · 관계·소속감"),
-    page: int = Query(default=1, ge=1),
-    size: int = Query(default=20, ge=1, le=50),
+    q: str | None = Query(default=None, min_length=1, max_length=50, description="이름 · 소개 · 업체에서 찾을 글자"),
+    cursor: int | None = Query(default=None, ge=1, description="앞 응답의 next_cursor (처음에는 비움)"),
+    limit: int = Query(default=20, ge=1, le=50),
     repo=Depends(get_repo),
 ):
-    """집에서 이어 가는 웰니스 제품 (학습용 샘플 · 의약품 아님)"""
-    items, total = repo.list_products(kind=kind, benefit=benefit, page=page, size=size)
-    return {"items": items, "total": total, "page": page, "size": size}
+    """집에서 이어 가는 웰니스 제품 · 검색. 커서 페이지네이션: next_cursor 를 다음 cursor 로 넘깁니다."""
+    items, next_cursor = repo.list_products(kind=kind, benefit=benefit, q=q, cursor=cursor, limit=limit)
+    return {"items": items, "next_cursor": next_cursor, "limit": limit}
 
 
 @router.get("/beauty", response_model=WellnessBeautyList)

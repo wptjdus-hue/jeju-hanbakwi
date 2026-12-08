@@ -13,10 +13,10 @@ def state(**changes):
 
 
 def test_products_list_and_filters(client):
-    body = client.get("/wellness/products").json()
-    assert body["total"] == 14
+    body = client.get("/wellness/products", params={"limit": 50}).json()
+    assert len(body["items"]) == 14 and body["next_cursor"] is None
     sleep = client.get("/wellness/products", params={"benefit": "수면"}).json()
-    assert sleep["total"] > 0 and all("수면" in p["benefits"] for p in sleep["items"])
+    assert sleep["items"] and all("수면" in p["benefits"] for p in sleep["items"])
     tea = client.get("/wellness/products", params={"kind": "tea"}).json()
     assert {p["kind"] for p in tea["items"]} == {"tea"}
     assert client.get("/wellness/products", params={"kind": "wine"}).status_code == 422
