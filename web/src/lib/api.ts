@@ -4,7 +4,7 @@ import { buildQuery } from "./format";
 import type { BeautyKind, LivePlaceList, WellnessBeautyList } from "./beauty";
 import type { CareInfo, CareKind } from "./care";
 import type { ChatReply, ChatRequest, ChatUsage } from "./chat";
-import type { ProductInput } from "./admin";
+import type { AiAction, AiPlan, AiResult, ProductInput } from "./admin";
 import type { Spot } from "./types";
 import type {
   Benefit,
@@ -135,6 +135,16 @@ export function createProduct(token: string, body: ProductInput): Promise<Wellne
 /** 제품 고치기 (없으면 ApiError 404) */
 export function updateProduct(token: string, id: number, body: ProductInput): Promise<WellnessProduct> {
   return request<WellnessProduct>(`/admin/products/${id}`, { method: "PUT", headers: adminHeaders(token), body: JSON.stringify(body) });
+}
+
+/** AI 에게 시킬 일 → 제품 변경안 (저장 안 함). 서버에 Gemini 키가 없으면 ApiError 503(code no_server_key) */
+export function planAdminAi(token: string, message: string): Promise<AiPlan> {
+  return request<AiPlan>("/admin/ai/plan", { method: "POST", headers: adminHeaders(token), body: JSON.stringify({ message }) });
+}
+
+/** 미리 본 AI 변경안 적용 */
+export function applyAdminAi(token: string, actions: AiAction[]): Promise<AiResult> {
+  return request<AiResult>("/admin/ai/apply", { method: "POST", headers: adminHeaders(token), body: JSON.stringify({ actions }) });
 }
 
 /** 제품 지우기 (없으면 ApiError 404) */

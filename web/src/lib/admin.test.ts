@@ -90,3 +90,33 @@ describe("제품 목록 · 관리자 주소 (lib/api.ts)", () => {
     await expect(checkAdmin("wrong")).rejects.toMatchObject({ status: 401 });
   });
 });
+
+describe("관리자 AI 미리보기 · 결과 문구", () => {
+  it("고치기는 바뀌는 칸만 '전 → 후' 로 보여 준다", async () => {
+    const { changedFields } = await import("./admin");
+    const before = product(1, { price: 12000, benefits: ["수면"] });
+    const after = { ...productToForm(before), price: 9900, benefits: ["수면", "활력"] as ("수면" | "활력")[], brand: null, buy_url: null, image_url: null };
+    expect(changedFields(before, after)).toEqual(["가격: 12,000원 → 9,900원", "효과: 수면 → 수면, 활력"]);
+    expect(changedFields(before, { ...after, price: null })).toContain("가격: 12,000원 → 가격 모름");
+    expect(changedFields(undefined, after)).toEqual([]);
+  });
+
+  it("적용 결과를 한 줄로, 서버 오류 코드는 할 일을 알려 줌", async () => {
+    const { aiResultText } = await import("./admin");
+    expect(aiResultText({ created: 1, updated: 2, deleted: 0, skipped: 1 })).toBe("AI 변경안을 적용했어요: 1개 만듦 · 2개 고침 · 1개 건너뜀(그 사이 없어짐)");
+    expect(aiResultText({ created: 0, updated: 0, deleted: 0, skipped: 0 })).toContain("바뀐 것 없음");
+    expect(adminErrorMessage(new ApiError(503, "", "no_server_key"))).toContain("GEMINI_API_KEY");
+    expect(adminErrorMessage(new ApiError(502, "", "ai_error"))).toContain("AI 가 답하지 못했어요");
+  });
+
+  it("plan · apply 는 관리자 머리글과 함께 POST 한다", async () => {
+    const { planAdminAi, applyAdminAi } = await import("./api");
+    const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ summary: "", actions: [] }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await planAdminAi("key", "정리해줘");
+    await applyAdminAi("key", [{ op: "delete", id: 3, title: "차", product: null, reason: "" }]);
+    const [[planUrl, planInit], [applyUrl, applyInit]] = fetchMock.mock.calls;
+    expect([planUrl, planInit.method, planInit.headers["X-Admin-Token"], JSON.parse(planInit.body)]).toEqual([`${API_URL}/admin/ai/plan`, "POST", "key", { message: "정리해줘" }]);
+    expect([applyUrl, JSON.parse(applyInit.body).actions[0].id]).toEqual([`${API_URL}/admin/ai/apply`, 3]);
+  });
+});

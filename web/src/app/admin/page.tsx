@@ -1,9 +1,10 @@
 "use client";
 
-// 관리자 화면: 관리자 키 넣기 → 제품 검색 · 목록(커서 '더 보기') → 만들기 · 고치기 · 지우기.
+// 관리자 화면: 관리자 키 넣기 → AI 에게 시키기(변경안 미리보기 → 적용) · 제품 검색 · 목록(커서 '더 보기') → 만들기 · 고치기 · 지우기.
 // 관리자만 쓰는 화면이라 한국어로만 보여 줍니다.
 import { useState } from "react";
 import { AlertCircle, LogOut, Plus, Search } from "lucide-react";
+import { AdminAiPanel } from "@/components/AdminAiPanel";
 import { AdminProductForm } from "@/components/AdminProductForm";
 import { Empty, Loading } from "@/components/States";
 import { btnOutline, btnPrimary, card, inputClass } from "@/components/ui";
@@ -119,6 +120,8 @@ function ProductAdmin({ admin }: { admin: ReturnType<typeof useAdmin> }) {
           onCancel={() => setEditing(null)}
         />
       ) : null}
+
+      {admin.token ? <AdminAiPanel token={admin.token} products={pages.items} onApplied={pages.reload} /> : null}
 
       <form
         role="search"

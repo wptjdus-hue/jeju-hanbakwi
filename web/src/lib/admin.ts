@@ -99,9 +99,46 @@ export function toggleBenefit(list: Benefit[], b: Benefit): Benefit[] {
   return list.includes(b) ? list.filter((x) => x !== b) : [...list, b];
 }
 
+// ---------- AI 에게 시키기 (POST /admin/ai/plan · /admin/ai/apply) ----------
+export type AiAction = { op: "create" | "update" | "delete"; id: number | null; title: string; product: ProductInput | null; reason: string };
+export type AiPlan = { summary: string; actions: AiAction[] };
+export type AiResult = { created: number; updated: number; deleted: number; skipped: number };
+
+export const AI_OP_LABEL: Record<AiAction["op"], string> = { create: "만들기", update: "고치기", delete: "지우기" };
+
+const FIELD_LABEL: Partial<Record<keyof ProductInput, string>> = {
+  title: "이름", kind: "종류", price: "가격", benefits: "효과", brand: "업체", overview: "소개", how_to: "쓰는 방법", buy_url: "판매 주소", image_url: "사진 주소",
+};
+
+function show(key: keyof ProductInput, value: unknown): string {
+  if (key === "price") return value === null || value === undefined ? "가격 모름" : `${Number(value).toLocaleString("en-US")}원`;
+  if (Array.isArray(value)) return value.length ? value.join(", ") : "없음";
+  return value === null || value === undefined || value === "" ? "없음" : String(value);
+}
+
+/** 고치기 미리보기: 지금 제품과 비교해 바뀌는 칸만 "가격: 12,000원 → 9,900원" 처럼. 지금 제품을 모르면 빈 목록 */
+export function changedFields(before: WellnessProduct | undefined, after: ProductInput): string[] {
+  if (!before) return [];
+  const lines: string[] = [];
+  for (const key of Object.keys(FIELD_LABEL) as (keyof ProductInput)[]) {
+    const from = (before as Record<string, unknown>)[key] ?? null;
+    const to = after[key] ?? null;
+    if (JSON.stringify(from) !== JSON.stringify(to)) lines.push(`${FIELD_LABEL[key]}: ${show(key, from)} → ${show(key, to)}`);
+  }
+  return lines;
+}
+
+/** 적용 결과 한 줄 */
+export function aiResultText(r: AiResult): string {
+  const parts = [r.created && `${r.created}개 만듦`, r.updated && `${r.updated}개 고침`, r.deleted && `${r.deleted}개 지움`, r.skipped && `${r.skipped}개 건너뜀(그 사이 없어짐)`];
+  return `AI 변경안을 적용했어요: ${parts.filter(Boolean).join(" · ") || "바뀐 것 없음"}`;
+}
+
 /** 관리자 화면에 보여 줄 오류 문구 (상태 번호마다 할 일을 알려 줌) */
 export function adminErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
+    if (error.code === "no_server_key" || error.code === "server_key_error") return "서버의 Gemini 키(GEMINI_API_KEY)가 없거나 쓸 수 없어 AI 를 부를 수 없어요.";
+    if (error.code === "ai_error") return "AI 가 답하지 못했어요. 잠시 뒤 다시 시켜 주세요.";
     if (error.status === 0) return "서버에 연결하지 못했어요. 서버가 켜져 있는지 확인해 주세요.";
     if (error.status === 401) return "관리자 키가 맞지 않아요.";
     if (error.status === 503) return "서버에 관리자 키(ADMIN_TOKEN)가 없어 관리자 기능이 꺼져 있어요.";
