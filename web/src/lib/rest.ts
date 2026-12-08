@@ -17,6 +17,15 @@ export function nextPiece(peeled: boolean[]): number {
   return peeled.findIndex((p) => !p);
 }
 
+/** 귤 까기 단계: 껍질 까기 → 알맹이 떼기(껍질과 같은 8조각) → 다 뗌(한 줄 문장). 앱 rest.dart 의 peelStage 와 같음 */
+export type PeelStage = "peel" | "segments" | "done";
+
+export function peelStage(peeled: boolean[], taken: boolean[]): PeelStage {
+  if (peeled.includes(false)) return "peel";
+  if (taken.includes(false)) return "segments";
+  return "done";
+}
+
 /** 초 → "m:ss" */
 export function formatTime(seconds: number): string {
   const s = Math.max(0, Math.ceil(seconds));

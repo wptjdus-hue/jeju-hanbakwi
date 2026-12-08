@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { breathPhase, formatTime, nextPiece, pickMessage, REST_MESSAGES } from "./rest";
+import { breathPhase, formatTime, nextPiece, peelStage, pickMessage, REST_MESSAGES } from "./rest";
 import { addTone, brownNoise, LOOP_SECONDS, makeLoop, setPlaybackAudioSession, silentWav, smoothNoise, whiteNoise } from "./sound";
 
 describe("귤 까기", () => {
@@ -12,6 +12,12 @@ describe("귤 까기", () => {
   it("키보드로 깔 다음 조각", () => {
     expect(nextPiece([true, false, false])).toBe(1);
     expect(nextPiece([true, true])).toBe(-1);
+  });
+  it("껍질을 다 까야 알맹이 단계, 알맹이까지 다 떼야 끝", () => {
+    expect(peelStage([true, false], [false, false])).toBe("peel");
+    expect(peelStage([true, true], [false, false])).toBe("segments");
+    expect(peelStage([true, true], [true, false])).toBe("segments");
+    expect(peelStage([true, true], [true, true])).toBe("done");
   });
 });
 
