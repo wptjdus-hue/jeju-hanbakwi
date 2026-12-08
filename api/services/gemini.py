@@ -27,10 +27,13 @@ def ask_gemini(api_key: str, system: str, contents: list[dict], *, temperature: 
         "contents": contents,
         "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens, "responseMimeType": "application/json"},
     }
-    try:
-        response = httpx.post(url, json=body, headers={"x-goog-api-key": api_key}, timeout=TIMEOUT_S)
-    except httpx.HTTPError as error:
-        raise GeminiUnavailable(str(error)) from error
+    for _attempt in range(2):  # 503(요청이 몰려 잠깐 바쁨)은 자주 오고 금방 풀려서 한 번 더 묻습니다
+        try:
+            response = httpx.post(url, json=body, headers={"x-goog-api-key": api_key}, timeout=TIMEOUT_S)
+        except httpx.HTTPError as error:
+            raise GeminiUnavailable(str(error)) from error
+        if response.status_code != 503:
+            break
     # 키 문제: 401 · 403, 또는 400 인데 오류 글에 'API key' 가 들어 있을 때 (틀린 키는 400 으로 오기도 합니다)
     key_problem = response.status_code in (401, 403) or (response.status_code == 400 and "API key" in response.text)
     if key_problem:

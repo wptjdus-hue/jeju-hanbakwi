@@ -17,6 +17,7 @@ from services.chat import extract_json
 
 KIND_IDS = "tea · aroma · bath · sleep · move · care · mind · together"
 INPUT_FIELDS = list(ProductInput.model_fields)
+NULLABLE_FIELDS = {"price", "brand", "buy_url", "image_url"}
 
 
 def catalog(products: list[dict]) -> str:
@@ -74,6 +75,11 @@ def build_plan(data: dict, products: list[dict]) -> dict:
             continue
         op, reason = raw.get("op"), str(raw.get("reason") or "")[:200]
         changes = raw.get("product") if isinstance(raw.get("product"), dict) else {}
+        # AI 는 모르는 글 칸(소개 · 쓰는 법 등)을 null 로 보내곤 함 → '안 줌'으로 보고 기본값 · 지금 값을 씀.
+        # 가격 · 업체 · 주소는 null 이 '모름'이라는 뜻이라 그대로 둡니다.
+        changes = {k: v for k, v in changes.items() if v is not None or k in NULLABLE_FIELDS}
+        if isinstance(changes.get("benefits"), str):  # 효과 하나를 목록 대신 글자로 보낼 때
+            changes["benefits"] = [changes["benefits"]]
         if op == "create":
             product = _valid_product(changes)
             if product:

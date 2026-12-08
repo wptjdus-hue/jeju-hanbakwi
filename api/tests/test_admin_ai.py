@@ -74,6 +74,37 @@ def test_plan_keeps_only_valid_actions_and_saves_nothing(client, ai, repo):
     assert repo.products == before  # plan 은 저장하지 않음
 
 
+def test_null_text_fields_from_ai_are_treated_as_not_given(client, ai, repo):
+    # 실제 Gemini 가 보낸 답: 소개 · 쓰는 법을 null 로 → 버리지 말고 빈 글자 / 지금 값으로
+    first = repo.products[0]
+    ai.answer = {"actions": [
+        {"op": "create", "product": {"kind": "care", "title": "제주 한라봉 비누", "overview": None, "how_to": None,
+                                     "benefits": ["기분 전환"], "price": 8000, "brand": None}},
+        {"op": "update", "id": first["id"], "product": {"overview": None, "price": None}},
+    ]}
+    created, updated = plan(client).json()["actions"]
+    assert created["product"]["overview"] == "" and created["product"]["price"] == 8000
+    assert updated["product"]["overview"] == first["overview"]  # null 글 칸은 안 바꿈
+    assert updated["product"]["price"] is None                  # 가격 null 은 '가격 모름'
+
+
+def test_single_benefit_as_text_becomes_list(client, ai):
+    ai.answer = {"actions": [{"op": "create", "product": {"kind": "care", "title": "비누", "benefits": "기분 전환"}}]}
+    assert plan(client).json()["actions"][0]["product"]["benefits"] == ["기분 전환"]
+
+
+def test_gemini_busy_503_is_asked_once_more(monkeypatch):
+    import httpx
+    from services import gemini
+    answers = [httpx.Response(503, text="busy"),
+               httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "{}"}]}}]})]
+    monkeypatch.setattr(gemini.httpx, "post", lambda *a, **k: answers.pop(0))
+    assert gemini.ask_gemini("k", "s", [])[0] == "{}"
+    monkeypatch.setattr(gemini.httpx, "post", lambda *a, **k: httpx.Response(503, text="busy"))
+    with pytest.raises(GeminiUnavailable):
+        gemini.ask_gemini("k", "s", [])
+
+
 def test_plan_caps_at_ten_actions(client, ai):
     ai.answer = {"actions": [{"op": "create", "product": {"kind": "tea", "title": f"차{i}"}} for i in range(15)]}
     assert len(plan(client).json()["actions"]) == 10
