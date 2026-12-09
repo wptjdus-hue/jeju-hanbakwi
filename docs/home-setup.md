@@ -73,8 +73,9 @@ npx.cmd vercel deploy --prod --cwd C:\work\jeju\jeju-hanbakwi\api
 
 대화 기록은 컴퓨터를 따라오지 않습니다. 대신 저장소 문서가 기억 역할을 합니다.
 
+- `docs/HANDOFF.md` — 인수인계: 지금 상태 · 남은 일 · 기록 (가장 먼저)
 - `AGENTS.md` — 규칙 (Claude 가 자동으로 읽음)
 - `docs/CHECKLIST.md` — 무엇을 확인했고 무엇이 ⏳ 인지
 - 남은 일: 과제 제출용 정리(7-2 · 7-3 · 프롬프트 3), 안드로이드 실기기 확인
 
-첫 말로 "docs/CHECKLIST.md 를 읽고 남은 일을 알려 줘" 라고 하면 됩니다.
+첫 말로 "docs/HANDOFF.md 를 읽고 남은 일을 이어서 해 줘" 라고 하면 됩니다.
